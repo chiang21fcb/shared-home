@@ -249,4 +249,21 @@ export const esCL: Record<MessageKey, string> = {
   'error.emptyNote': 'Escribe un mensajito o elige al menos un sticker antes de pegarlo.',
   'error.offlineWriteBlocked':
     'Estás sin conexión; esta acción se sincronizará cuando vuelva internet para evitar conflictos.',
+  'error.cloudUnauthorized':
+    'El acceso de este dispositivo fue revocado o no está vinculado. Abre nuevamente tu enlace privado.',
+  'error.cloudSyncFailed':
+    'No pudimos conectar con la nube ahora mismo. Intenta de nuevo en unos segundos; tus datos están a salvo.',
+  'cloud.inviteHeading': 'Recibiste tu llave privada de casa',
+  'cloud.inviteConfirmDesc':
+    'Este enlace privado abre tu lugar en la casita compartida. Al confirmar, este dispositivo recordará tu acceso y ocultará el código del enlace.',
+  'cloud.inviteSeatLocked': 'Lugar asignado por este enlace: {city}',
+  'cloud.inviteButton': 'Confirmar y entrar a casa',
+  'cloud.inviteRequiredTitle': 'Esta es una casita privada para dos',
+  'cloud.inviteRequiredDesc':
+    'Abre tu enlace personal de invitación para entrar, o pega tu código privado aquí abajo para vincular este dispositivo.',
+  'cloud.invitePlaceholder': 'Pega tu código o enlace privado...',
+  'cloud.inviteSubmit': 'Verificar llave',
+  'cloud.inviteInvalid':
+    'El enlace o código no es válido, expiró o fue revocado. Pídele a tu amigo un enlace nuevo.',
+  'cloud.checking': 'Conectando con la casita y verificando tu llave…',
 };

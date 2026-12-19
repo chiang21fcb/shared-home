@@ -28,6 +28,7 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom'],
           state: ['zustand', 'idb', 'suncalc'],
+          supabase: ['@supabase/supabase-js'],
         },
       },
     },

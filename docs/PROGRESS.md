@@ -1,6 +1,6 @@
 # 开发进度跟踪（PROGRESS）
 
-- **当前阶段**：阶段 4 准备就绪（阶段 1、2、3 已全部开发完成并通过测试与浏览器视觉验收）
+- **当前阶段**：阶段 4（Supabase 云端建库与真实双人联调）— 工程代码、SQL 迁移与中文建库指南已全部就绪，等待用户创建 Supabase 项目并填入公开配置后执行双浏览器真实联调
 - **阶段 1 人工验收状态**：✅ 已通过用户人工验收（2026-12-20，用户确认「没问题」）
 - **最后更新时间**：2026-12-20
 
@@ -29,16 +29,25 @@
   - `tsc --noEmit` 0 错误、`vitest run` **16/16 PASS**、`vite build` 正常（总 gzip ~130 kB）
   - Chromium CDP 实测 9 档视口（`360×800`～`1920×1080`）0 控制台报错、0 坏图、0 中西文溢出，双标签同步与同席位防误判全部通过
 
-## 下一步工作（阶段 4 & 阶段 5）
+## 阶段 4：Supabase 真实双人同步（代码与 SQL 全部就绪，待云端建项目联调）
 
-- [ ] **阶段 4：Supabase 真实双人同步**
-  - 查验当前 Supabase 官方文档，编写完整 PostgreSQL Schema + RLS + `SECURITY DEFINER` RPC SQL、`SupabaseGameRepository`（匿名登录 + `#invite=...` 专属链接 + Realtime + Presence + 离线只读保护）及中文建库教程 `docs/SUPABASE_SETUP.md`
-  - 引导用户创建 Supabase 项目并执行 SQL 后，使用两个隔离浏览器上下文 + 第三未授权浏览器完成 22 项真实联调验收
+- [x] 核实当前 Supabase 官方文档（Publishable Key `sb_publishable_...`、Anonymous Sign-ins、Private Realtime Channels `realtime.messages` RLS、中智均衡区域 `us-west-1`）
+- [x] 编写完整 SQL 迁移与权限测试：
+  - `supabase/migrations/0001_schema_and_rls.sql`（18 张表、非负库存约束、接力锅/双独立留饭部分唯一索引、全表严格 RLS、Realtime 私有频道策略）
+  - `supabase/migrations/0002_rpc_functions.sql`（全套行锁 + 服务端时钟 + 幂等回执 `SECURITY DEFINER` RPC 与仅限管理员 SQL 控制台执行的房间创建/口令轮换/设备撤销函数）
+  - `supabase/tests/rls_and_concurrency_check.sql`（全自动事务回滚安全/并发自检脚本）
+- [x] 实现前端云端数据层 `src/services/supabase/{supabaseClient.ts, supabaseGameRepository.ts}`：匿名登录、`#invite=` 口令预览/绑定并清除地址栏、Realtime 私有频道与双席位 Presence、离线只读防覆盖保护
+- [x] 编写详细中文建库与运维教程 `docs/SUPABASE_SETUP.md` 及 `.env.example`
+- [ ] 等待用户在 Supabase 控制台建项目、跑 SQL、开启匿名登录并提供公开 URL/Publishable Key 与测试邀请链接，完成后立即执行 22 项双隔离浏览器真机级联调
+
+## 下一步工作（阶段 4 联调 & 阶段 5）
+
+- [ ] 阶段 4 真实双隔离浏览器上下文联调（浏览器 A 中国席位 × 浏览器 B 智利席位 + 第三未授权浏览器 + 撤销设备测试）
 - [ ] **阶段 5：GitHub Pages 与 PWA 正式上线**
   - 从正式手绘 WebP 合成 PWA 图标、接入 `vite-plugin-pwa` / Workbox（严格排除 Auth/DB/邀请凭证缓存）与版本更新温和提示
   - 推送 GitHub 仓库 `shared-home`、配置 GitHub Actions 自动构建部署、实测正式线上 URL 并交付西班牙语好友入门小卡片
 
 ## 已知问题与待确认事项
 
-- 阶段 2 & 3 已无阻塞问题，本地可立即试玩：`http://127.0.0.1:5173/`（双标签体验：`?seat=cn` 与 `?seat=cl`）。
-- 阶段 4 正式云端联调需用户在 Supabase 控制台创建项目并提供公开的 Project URL 与 Publishable Key（将在 SQL 与接入代码全部就绪后提供一步到位的中文操作指引）。
+- 本地 Mock 完整版可立即试玩：`http://127.0.0.1:5173/`（双标签体验：`?seat=cn` 与 `?seat=cl`）。
+- 阶段 4 阻塞项：需用户在自己的 Supabase 账号中按 [docs/SUPABASE_SETUP.md](SUPABASE_SETUP.md) 创建项目（推荐 `us-west-1`）、运行两份迁移 SQL 并开启 Anonymous Sign-ins。

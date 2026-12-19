@@ -67,8 +67,10 @@ export const DevTimezonePanel: React.FC = () => {
     await applyTimeChange();
   };
 
+  const isCloudMode = store.repository.mode === 'supabase';
+
   const mutateSnapshot = async (fn: (s: RoomSnapshot, now: number) => RoomSnapshot) => {
-    if (!snapshot) return;
+    if (!snapshot || isCloudMode) return;
     const now = getNowMs();
     const next = fn(cloneSnapshot(snapshot), now);
     next.stateVersion += 1;
@@ -152,6 +154,11 @@ export const DevTimezonePanel: React.FC = () => {
               <strong>上海:</strong> {worldTime.cn.localDate} {formatClockTime(worldTime.cn.hour, worldTime.cn.minute)} ({worldTime.cn.season}) |{' '}
               <strong>圣地亚哥:</strong> {worldTime.cl.localDate} {formatClockTime(worldTime.cl.hour, worldTime.cl.minute)} ({worldTime.cl.season})
             </div>
+            {isCloudMode && (
+              <div style={{ marginTop: 4, color: '#F4A582' }}>
+                ☁️ 当前为 Supabase 云端模式：调试面板仅可本地预览天色/时钟，无法绕过服务端权限或修改云端数据（加 <code>?mode=local</code> 可切回隔离本地沙盒）。
+              </div>
+            )}
           </div>
 
           {/* Section Tabs */}

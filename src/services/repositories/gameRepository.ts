@@ -26,8 +26,31 @@ export interface PresenceSnapshot {
   bothOnline: boolean;
 }
 
+export interface BoundSeatInfo {
+  bound: boolean;
+  roomId?: string;
+  playerId?: PlayerId;
+  deviceId?: string;
+  roomName?: string;
+}
+
+export interface InvitePreview {
+  valid: boolean;
+  roomId?: string;
+  roomName?: string;
+  playerId?: PlayerId;
+  displayName?: string;
+  reason?: string;
+}
+
 export interface GameRepository {
   readonly mode: 'local' | 'supabase';
+  /** Cloud invite & anonymous device auth lifecycle (implemented by SupabaseGameRepository) */
+  getBoundSeat?(): Promise<BoundSeatInfo>;
+  previewInvite?(token: string): Promise<InvitePreview>;
+  redeemInvite?(token: string): Promise<{ ok: boolean; playerId?: PlayerId; roomId?: string; reason?: string }>;
+  unbindCurrentDevice?(): Promise<void>;
+
   loadSnapshot(nowMs: number): Promise<RoomSnapshot>;
   syncTime(nowMs: number): Promise<RoomSnapshot>;
   recordEnterHome(actor: PlayerId, nowMs: number): Promise<RoomSnapshot>;

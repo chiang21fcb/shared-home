@@ -1,13 +1,27 @@
 import { create } from 'zustand';
 import { PLAYERS } from '@/data/config';
 import { LocalGameRepository } from '@/services/local/localGameRepository';
-import type { GameRepository, PresenceSnapshot } from '@/services/repositories/gameRepository';
+import {
+  CloudSyncError,
+  SupabaseGameRepository,
+} from '@/services/supabase/supabaseGameRepository';
+import {
+  extractInviteTokenFromUrl,
+  isSupabaseConfigured,
+  stripInviteTokenFromUrl,
+} from '@/services/supabase/supabaseClient';
+import type {
+  GameRepository,
+  InvitePreview,
+  PresenceSnapshot,
+} from '@/services/repositories/gameRepository';
 import {
   getNowMs,
   getWorldTimeSnapshot,
   type WorldTimeSnapshot,
 } from '@/services/time/gameClock';
 import { createActionId, createInitialRoomSnapshot } from '@/game/world/initialState';
+import { t } from '@/i18n';
 import type {
   Locale,
   NoteType,
@@ -47,14 +61,21 @@ export interface ToastNotice {
 export interface GameStoreState {
   repository: GameRepository;
   initialized: boolean;
-  /** Bound real member seat on this device (or per-tab seat in DEV simulation) */
+  /** Bound real member seat on this device (or per-tab seat in DEV local simulation) */
   seat: PlayerId | null;
-  /** Visual perspective for room day/night & windows (can view partner's sky without changing write seat!) */
+  /** Visual perspective for room day/night & windows (never alters real write seat in production!) */
   perspective: PlayerId;
   locale: Locale;
   snapshot: RoomSnapshot | null;
   worldTime: WorldTimeSnapshot;
   presence: PresenceSnapshot;
+
+  /** Cloud invite & binding state (Supabase mode only) */
+  pendingInviteToken: string | null;
+  invitePreview: InvitePreview | null;
+  inviteError: string | null;
+  authBusy: boolean;
+
   /** Dev-only visual overrides */
   devForceBothOnline: boolean;
   devForcedPetIds: PetId[] | null;
@@ -63,9 +84,7 @@ export interface GameStoreState {
   activeDrawer: ActiveDrawer;
   selectedPetId: PetId | null;
   codexInitialTab: 'pets' | 'recipes' | 'cabinet';
-  /** Pending freshly-cooked dish waiting for player to pick a use (feed / attract / leave) */
   pendingCookedRecipeId: RecipeId | null;
-  /** Brief core-mailbox pop visual pulse */
   mailboxPopping: boolean;
   toasts: ToastNotice[];
   isOffline: boolean;
@@ -73,7 +92,9 @@ export interface GameStoreState {
   // Lifecycle & view controls
   init: () => Promise<() => void>;
   selectSeat: (playerId: PlayerId, saveToDevice?: boolean) => Promise<void>;
-  resetSeat: () => void;
+  previewManualInvite: (rawInput: string) => Promise<void>;
+  redeemPendingInvite: (token: string) => Promise<void>;
+  resetSeat: () => Promise<void>;
   setPerspective: (playerId: PlayerId) => void;
   setLocale: (locale: Locale) => void;
   tickClock: () => Promise<void>;
@@ -120,9 +141,21 @@ export interface GameStoreState {
   resetLocalRoom: () => Promise<void>;
 }
 
-function readInitialSeat(): PlayerId | null {
-  if (typeof window === 'undefined') return null;
-  // Support URL query param in dev for quick two-tab simulation (?seat=cl)
+function createDefaultRepository(): GameRepository {
+  // In DEV mode, ?mode=local allows isolated local mock testing even when .env.local has Supabase keys
+  if (typeof window !== 'undefined' && import.meta.env.DEV) {
+    if (new URLSearchParams(window.location.search).get('mode') === 'local') {
+      return new LocalGameRepository();
+    }
+  }
+  if (isSupabaseConfigured()) {
+    return new SupabaseGameRepository();
+  }
+  return new LocalGameRepository();
+}
+
+function readInitialSeat(repoMode: 'local' | 'supabase'): PlayerId | null {
+  if (typeof window === 'undefined' || repoMode === 'supabase') return null;
   if (import.meta.env.DEV) {
     const qSeat = new URLSearchParams(window.location.search).get('seat');
     if (qSeat === 'cn' || qSeat === 'cl') {
@@ -143,63 +176,55 @@ function readInitialLocale(seat: PlayerId | null): Locale {
   return seat ? PLAYERS[seat].defaultLocale : 'zh-CN';
 }
 
-const initialSeat = readInitialSeat();
+function parseManualToken(rawInput: string): string {
+  const trimmed = rawInput.trim();
+  const match = trimmed.match(/invite=([^&\s]+)/);
+  if (match) {
+    try {
+      return decodeURIComponent(match[1]).trim();
+    } catch {
+      return match[1].trim();
+    }
+  }
+  return trimmed;
+}
+
+const defaultRepo = createDefaultRepository();
+const initialSeat = readInitialSeat(defaultRepo.mode);
 const initialPerspective: PlayerId = initialSeat ?? 'cn';
 const initialLocale = readInitialLocale(initialSeat);
-const defaultRepo = new LocalGameRepository();
 
-export const useGameStore = create<GameStoreState>((set, get) => ({
-  repository: defaultRepo,
-  initialized: false,
-  seat: initialSeat,
-  perspective: initialPerspective,
-  locale: initialLocale,
-  snapshot: null,
-  worldTime: getWorldTimeSnapshot(initialPerspective),
-  presence: {
-    cnOnline: initialSeat === 'cn',
-    clOnline: initialSeat === 'cl',
-    bothOnline: false,
-  },
-  devForceBothOnline: false,
-  devForcedPetIds: null,
-  devForcedPetPose: null,
+let activeRepoUnsub: (() => void) | null = null;
 
-  activeDrawer: null,
-  selectedPetId: null,
-  codexInitialTab: 'pets',
-  pendingCookedRecipeId: null,
-  mailboxPopping: false,
-  toasts: [],
-  isOffline: typeof navigator !== 'undefined' ? !navigator.onLine : false,
-
-  init: async () => {
-    const repo = get().repository;
-    const nowMs = getNowMs();
-    try {
-      const snap = await repo.loadSnapshot(nowMs);
-      const seat = get().seat;
-      set({
-        snapshot: snap,
-        initialized: true,
-        worldTime: getWorldTimeSnapshot(get().perspective, nowMs),
-      });
-
-      if (seat) {
-        const entered = await repo.recordEnterHome(seat, nowMs);
-        set({ snapshot: entered });
+export const useGameStore = create<GameStoreState>((set, get) => {
+  const handleCloudError = (err: unknown): void => {
+    const loc = get().locale;
+    if (err instanceof CloudSyncError) {
+      if (err.code === 'OFFLINE') {
+        set({ isOffline: true });
+        get().pushToast(t(loc, 'error.offlineWriteBlocked'), 'gentle');
+        return;
       }
-    } catch (err) {
-      console.error('[shared-home] init snapshot load failed, using fallback:', err);
-      const fallback = createInitialRoomSnapshot(nowMs);
-      set({
-        snapshot: fallback,
-        initialized: true,
-        worldTime: getWorldTimeSnapshot(get().perspective, nowMs),
-      });
+      if (err.code === 'UNAUTHORIZED') {
+        activeRepoUnsub?.();
+        activeRepoUnsub = null;
+        set({
+          seat: null,
+          snapshot: null,
+          activeDrawer: null,
+          inviteError: t(loc, 'error.cloudUnauthorized'),
+        });
+        return;
+      }
     }
+    console.error('[shared-home] Cloud sync error:', err);
+    get().pushToast(t(loc, 'error.cloudSyncFailed'), 'gentle');
+  };
 
-    const unsub = repo.subscribe(
+  const attachRepoSubscription = () => {
+    activeRepoUnsub?.();
+    const repo = get().repository;
+    activeRepoUnsub = repo.subscribe(
       (nextSnap) => {
         set({ snapshot: nextSnap });
       },
@@ -210,387 +235,674 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         if (!prevBoth && effectiveBoth) {
           const curSeat = get().seat;
           if (curSeat) {
-            const res = await repo.triggerBothOnline(
-              curSeat,
-              createActionId('both_online'),
-              getNowMs()
-            );
-            set({ snapshot: res.snapshot });
-            if (res.triggered) {
-              const loc = get().locale;
-              get().pushToast(
-                loc === 'es-CL'
-                  ? '¿Eh? La casa se entibió de repente… ¡los dos entraron al mismo tiempo!'
-                  : '咦，屋里突然变暖了……原来 TA 此刻也推门进来了。',
-                'celebrate'
+            try {
+              const res = await repo.triggerBothOnline(
+                curSeat,
+                createActionId('both_online'),
+                getNowMs()
               );
+              set({ snapshot: res.snapshot });
+              if (res.triggered) {
+                get().pushToast(t(get().locale, 'easter.bothOnlineToast'), 'celebrate');
+              }
+            } catch {
+              // Presence easter egg never interrupts core gameplay
             }
           }
         }
       },
       () => get().seat
     );
+  };
 
-    const onOnline = () => set({ isOffline: false });
-    const onOffline = () => set({ isOffline: true });
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
+  return {
+    repository: defaultRepo,
+    initialized: false,
+    seat: initialSeat,
+    perspective: initialPerspective,
+    locale: initialLocale,
+    snapshot: null,
+    worldTime: getWorldTimeSnapshot(initialPerspective),
+    presence: {
+      cnOnline: initialSeat === 'cn',
+      clOnline: initialSeat === 'cl',
+      bothOnline: false,
+    },
 
-    const clockTimer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void get().tickClock();
+    pendingInviteToken: null,
+    invitePreview: null,
+    inviteError: null,
+    authBusy: false,
+
+    devForceBothOnline: false,
+    devForcedPetIds: null,
+    devForcedPetPose: null,
+
+    activeDrawer: null,
+    selectedPetId: null,
+    codexInitialTab: 'pets',
+    pendingCookedRecipeId: null,
+    mailboxPopping: false,
+    toasts: [],
+    isOffline: typeof navigator !== 'undefined' ? !navigator.onLine : false,
+
+    init: async () => {
+      const repo = get().repository;
+      const nowMs = getNowMs();
+
+      if (repo.mode === 'supabase') {
+        try {
+          // 1. If a fresh #invite=... URL fragment is present, preview it first for seat confirmation
+          const urlToken = extractInviteTokenFromUrl();
+          if (urlToken && repo.previewInvite) {
+            const preview = await repo.previewInvite(urlToken);
+            if (preview.valid && preview.playerId) {
+              const loc = PLAYERS[preview.playerId].defaultLocale;
+              set({
+                initialized: true,
+                seat: null,
+                locale: loc,
+                perspective: preview.playerId,
+                pendingInviteToken: urlToken,
+                invitePreview: preview,
+                inviteError: null,
+                worldTime: getWorldTimeSnapshot(preview.playerId, nowMs),
+              });
+            } else {
+              stripInviteTokenFromUrl();
+              set({
+                initialized: true,
+                seat: null,
+                pendingInviteToken: null,
+                invitePreview: null,
+                inviteError: t(get().locale, 'cloud.inviteInvalid'),
+              });
+            }
+          } else if (repo.getBoundSeat) {
+            // 2. Otherwise check existing bound device session
+            const bound = await repo.getBoundSeat();
+            if (bound.bound && bound.playerId) {
+              const loc = readInitialLocale(bound.playerId);
+              set({
+                seat: bound.playerId,
+                perspective: bound.playerId,
+                locale: loc,
+                worldTime: getWorldTimeSnapshot(bound.playerId, nowMs),
+              });
+              const snap = await repo.loadSnapshot(nowMs);
+              set({ snapshot: snap, initialized: true });
+              try {
+                const entered = await repo.recordEnterHome(bound.playerId, nowMs);
+                set({ snapshot: entered });
+              } catch {
+                // Offline read-only cached view still works cleanly
+              }
+              attachRepoSubscription();
+            } else {
+              set({ initialized: true, seat: null, snapshot: null });
+            }
+          }
+        } catch (err) {
+          handleCloudError(err);
+          set({ initialized: true });
+        }
+      } else {
+        // Local Mock + IndexedDB mode
+        try {
+          const snap = await repo.loadSnapshot(nowMs);
+          const seat = get().seat;
+          set({
+            snapshot: snap,
+            initialized: true,
+            worldTime: getWorldTimeSnapshot(get().perspective, nowMs),
+          });
+
+          if (seat) {
+            const entered = await repo.recordEnterHome(seat, nowMs);
+            set({ snapshot: entered });
+          }
+        } catch (err) {
+          console.error('[shared-home] local init failed, using fallback:', err);
+          const fallback = createInitialRoomSnapshot(nowMs);
+          set({
+            snapshot: fallback,
+            initialized: true,
+            worldTime: getWorldTimeSnapshot(get().perspective, nowMs),
+          });
+        }
+        attachRepoSubscription();
       }
-    }, 10000);
 
-    return () => {
-      unsub();
-      window.clearInterval(clockTimer);
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  },
-
-  selectSeat: async (playerId, saveToDevice = true) => {
-    const defaultLoc = PLAYERS[playerId].defaultLocale;
-    if (import.meta.env.DEV) {
-      sessionStorage.setItem(TAB_SEAT_SESSION_KEY, playerId);
-    }
-    if (saveToDevice) {
-      localStorage.setItem(SEAT_STORAGE_KEY, playerId);
-      localStorage.setItem(LOCALE_STORAGE_KEY, defaultLoc);
-    }
-    const nowMs = getNowMs();
-    set({
-      seat: playerId,
-      perspective: playerId,
-      locale: defaultLoc,
-      worldTime: getWorldTimeSnapshot(playerId, nowMs),
-    });
-    const repo = get().repository;
-    const snap = await repo.recordEnterHome(playerId, nowMs);
-    set({ snapshot: snap });
-    repo.announcePresence(playerId);
-  },
-
-  resetSeat: () => {
-    localStorage.removeItem(SEAT_STORAGE_KEY);
-    sessionStorage.removeItem(TAB_SEAT_SESSION_KEY);
-    get().repository.announcePresence(null);
-    set({ seat: null, activeDrawer: null });
-  },
-
-  setPerspective: (playerId) => {
-    set({
-      perspective: playerId,
-      worldTime: getWorldTimeSnapshot(playerId, getNowMs()),
-    });
-  },
-
-  setLocale: (locale) => {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-    set({ locale });
-  },
-
-  tickClock: async () => {
-    const nowMs = getNowMs();
-    const perspective = get().perspective;
-    const snap = await get().repository.syncTime(nowMs);
-    set({
-      snapshot: snap,
-      worldTime: getWorldTimeSnapshot(perspective, nowMs),
-    });
-  },
-
-  openDrawer: (drawer, opts) => {
-    set({
-      activeDrawer: drawer,
-      selectedPetId: opts?.petId ?? get().selectedPetId,
-      codexInitialTab: opts?.codexTab ?? get().codexInitialTab,
-    });
-  },
-
-  closeDrawer: () => set({ activeDrawer: null }),
-
-  pushToast: (text, tone = 'warm') => {
-    const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    set((s) => {
-      // Deduplicate identical active toast messages so repeated pings never stack
-      const deduped = s.toasts.filter((t) => t.text !== text);
-      return { toasts: [...deduped.slice(-1), { id, text, tone }] };
-    });
-    window.setTimeout(() => {
-      get().dismissToast(id);
-    }, 4200);
-  },
-
-  dismissToast: (id) => {
-    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
-  },
-
-  triggerMailboxPop: () => {
-    set({ mailboxPopping: true });
-    window.setTimeout(() => set({ mailboxPopping: false }), 1600);
-  },
-
-  setPendingCookedRecipe: (recipeId) => set({ pendingCookedRecipeId: recipeId }),
-
-  claimBasket: async (basketId) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const res = await get().repository.claimBasket(
-      actor,
-      basketId,
-      createActionId('basket'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.claimed) {
-      get().triggerMailboxPop();
-    }
-  },
-
-  cookDish: async (recipeId) => {
-    const actor = get().seat;
-    if (!actor) return { ok: false, isFirstDiscovery: false };
-    const res = await get().repository.cookDish(
-      actor,
-      recipeId,
-      createActionId('cook'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.ok) {
-      set({ pendingCookedRecipeId: recipeId });
-    }
-    return { ok: res.ok, isFirstDiscovery: res.isFirstDiscovery };
-  },
-
-  placeAttractingDish: async (recipeId) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const snap = await get().repository.placeAttractingDish(actor, recipeId, getNowMs());
-    set({ snapshot: snap, pendingCookedRecipeId: null });
-  },
-
-  startRelay: async (recipeId) => {
-    const actor = get().seat;
-    if (!actor) return false;
-    const res = await get().repository.startRelay(
-      actor,
-      recipeId,
-      createActionId('relay_start'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    return res.ok;
-  },
-
-  collectRelay: async () => {
-    const actor = get().seat;
-    if (!actor) return { ok: false };
-    const res = await get().repository.collectRelay(
-      actor,
-      createActionId('relay_collect'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    return { ok: res.ok, recipeId: res.recipeId, flavorTone: res.flavorTone };
-  },
-
-  leaveMeal: async (recipeId, message, stampId) => {
-    const actor = get().seat;
-    if (!actor) return false;
-    const res = await get().repository.leaveMeal(
-      actor,
-      recipeId,
-      message,
-      stampId,
-      createActionId('leave_meal'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.ok) {
-      set({ pendingCookedRecipeId: null });
-    }
-    return res.ok;
-  },
-
-  claimMeal: async (replyStampId) => {
-    const actor = get().seat;
-    if (!actor) return false;
-    const res = await get().repository.claimMeal(
-      actor,
-      replyStampId,
-      createActionId('claim_meal'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    return res.ok;
-  },
-
-  postNote: async (type, content, stampId, petId = null) => {
-    const actor = get().seat;
-    if (!actor) return false;
-    const res = await get().repository.postNote(
-      actor,
-      type,
-      content,
-      stampId,
-      petId,
-      createActionId('note'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.ok && type !== 'meal_card') {
-      get().triggerMailboxPop();
-    }
-    return res.ok;
-  },
-
-  replyRescueStamp: async (stampId) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const snap = await get().repository.replyRescueStamp(
-      actor,
-      stampId,
-      createActionId('rescue_stamp'),
-      getNowMs()
-    );
-    set({ snapshot: snap });
-  },
-
-  markNoteRead: async (noteId) => {
-    const snap = await get().repository.markNoteRead(noteId, getNowMs());
-    set({ snapshot: snap });
-  },
-
-  markDiaryRead: async (lastEventId) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const snap = await get().repository.markEventsRead(actor, lastEventId, getNowMs());
-    set({ snapshot: snap });
-  },
-
-  patPet: async (petId) => {
-    const actor = get().seat;
-    if (!actor) return { bondGain: 0, keepsakeUnlocked: false };
-    const res = await get().repository.patPet(actor, petId, createActionId('pat'), getNowMs());
-    set({ snapshot: res.snapshot });
-    return { bondGain: res.bondGain, keepsakeUnlocked: res.keepsakeUnlocked };
-  },
-
-  feedPet: async (petId, recipeId) => {
-    const actor = get().seat;
-    if (!actor) {
-      return {
-        bondGain: 0,
-        hadTurnBonus: false,
-        droppedIngredient: null,
-        keepsakeUnlocked: false,
+      const onOnline = () => {
+        set({ isOffline: false });
+        if (get().seat) {
+          void get().tickClock();
+        }
       };
-    }
-    const res = await get().repository.feedPet(
-      actor,
-      petId,
-      recipeId,
-      createActionId('feed'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot, pendingCookedRecipeId: null });
-    return {
-      bondGain: res.bondGain,
-      hadTurnBonus: res.hadTurnBonus,
-      droppedIngredient: res.droppedIngredient,
-      keepsakeUnlocked: res.keepsakeUnlocked,
-    };
-  },
+      const onOffline = () => set({ isOffline: true });
+      window.addEventListener('online', onOnline);
+      window.addEventListener('offline', onOffline);
 
-  renamePet: async (petId, customName, memo) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const snap = await get().repository.renamePet(
-      actor,
-      petId,
-      customName,
-      memo,
-      createActionId('rename'),
-      getNowMs()
-    );
-    set({ snapshot: snap });
-  },
+      const clockTimer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          void get().tickClock();
+        }
+      }, 15000);
 
-  cleanDust: async (dustId) => {
-    const actor = get().seat;
-    if (!actor) return;
-    const res = await get().repository.cleanDust(
-      actor,
-      dustId,
-      createActionId('dust'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.rescueTriggered) {
-      const loc = get().locale;
-      get().pushToast(
-        loc === 'es-CL'
-          ? '🎉 ¡Casita salvada y brillante! Quedó pegada tu notita de guardián en el refri ✓'
-          : '🎉 小家整理得暖洋洋的！已在冰箱贴上「今日小家由我保卫成功 ✓」',
-        'celebrate'
-      );
-    }
-  },
+      return () => {
+        activeRepoUnsub?.();
+        activeRepoUnsub = null;
+        window.clearInterval(clockTimer);
+        window.removeEventListener('online', onOnline);
+        window.removeEventListener('offline', onOffline);
+      };
+    },
 
-  waterHerbs: async () => {
-    const actor = get().seat;
-    if (!actor) return;
-    const res = await get().repository.waterHerbs(
-      actor,
-      createActionId('water'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-    if (res.rescueTriggered) {
-      const loc = get().locale;
-      get().pushToast(
-        loc === 'es-CL'
-          ? '🎉 ¡Casita salvada y brillante! Quedó pegada tu notita de guardián en el refri ✓'
-          : '🎉 小家整理得暖洋洋的！已在冰箱贴上「今日小家由我保卫成功 ✓」',
-        'celebrate'
-      );
-    }
-  },
+    previewManualInvite: async (rawInput) => {
+      const repo = get().repository;
+      if (!repo.previewInvite) return;
+      const token = parseManualToken(rawInput);
+      set({ authBusy: true, inviteError: null });
+      try {
+        const preview = await repo.previewInvite(token);
+        if (preview.valid && preview.playerId) {
+          const loc = PLAYERS[preview.playerId].defaultLocale;
+          set({
+            authBusy: false,
+            pendingInviteToken: token,
+            invitePreview: preview,
+            inviteError: null,
+            locale: loc,
+            perspective: preview.playerId,
+          });
+        } else {
+          set({
+            authBusy: false,
+            pendingInviteToken: null,
+            invitePreview: null,
+            inviteError: t(get().locale, 'cloud.inviteInvalid'),
+          });
+        }
+      } catch (err) {
+        set({ authBusy: false });
+        handleCloudError(err);
+      }
+    },
 
-  harvestHerbs: async () => {
-    const actor = get().seat;
-    if (!actor) return;
-    const res = await get().repository.harvestHerbs(
-      actor,
-      createActionId('harvest'),
-      getNowMs()
-    );
-    set({ snapshot: res.snapshot });
-  },
+    redeemPendingInvite: async (token) => {
+      const repo = get().repository;
+      if (!repo.redeemInvite) return;
+      set({ authBusy: true, inviteError: null });
+      try {
+        const res = await repo.redeemInvite(token);
+        if (!res.ok || !res.playerId) {
+          set({
+            authBusy: false,
+            inviteError: t(get().locale, 'cloud.inviteInvalid'),
+          });
+          return;
+        }
+        stripInviteTokenFromUrl();
+        const playerId = res.playerId;
+        const defaultLoc = PLAYERS[playerId].defaultLocale;
+        localStorage.setItem(LOCALE_STORAGE_KEY, defaultLoc);
+        const nowMs = getNowMs();
+        const snap = await repo.recordEnterHome(playerId, nowMs);
+        set({
+          authBusy: false,
+          seat: playerId,
+          perspective: playerId,
+          locale: defaultLoc,
+          snapshot: snap,
+          pendingInviteToken: null,
+          invitePreview: null,
+          inviteError: null,
+          worldTime: getWorldTimeSnapshot(playerId, nowMs),
+        });
+        attachRepoSubscription();
+      } catch (err) {
+        set({ authBusy: false });
+        handleCloudError(err);
+      }
+    },
 
-  setDevOverrides: (patch) => {
-    if (!import.meta.env.DEV) return;
-    set((s) => ({ ...s, ...patch }));
-  },
+    selectSeat: async (playerId, saveToDevice = true) => {
+      const repo = get().repository;
+      // Production Supabase mode strictly forbids arbitrary frontend seat switching!
+      if (repo.mode === 'supabase') {
+        return;
+      }
+      const defaultLoc = PLAYERS[playerId].defaultLocale;
+      if (import.meta.env.DEV) {
+        sessionStorage.setItem(TAB_SEAT_SESSION_KEY, playerId);
+      }
+      if (saveToDevice) {
+        localStorage.setItem(SEAT_STORAGE_KEY, playerId);
+        localStorage.setItem(LOCALE_STORAGE_KEY, defaultLoc);
+      }
+      const nowMs = getNowMs();
+      set({
+        seat: playerId,
+        perspective: playerId,
+        locale: defaultLoc,
+        worldTime: getWorldTimeSnapshot(playerId, nowMs),
+      });
+      const snap = await repo.recordEnterHome(playerId, nowMs);
+      set({ snapshot: snap });
+      repo.announcePresence(playerId);
+    },
 
-  replaceLocalSnapshot: async (snapshot) => {
-    if (!import.meta.env.DEV) return;
-    const repo = get().repository;
-    if (repo.replaceLocalSnapshot) {
-      const saved = await repo.replaceLocalSnapshot(snapshot);
-      set({ snapshot: saved });
-    }
-  },
+    resetSeat: async () => {
+      const repo = get().repository;
+      activeRepoUnsub?.();
+      activeRepoUnsub = null;
+      if (repo.mode === 'supabase' && repo.unbindCurrentDevice) {
+        await repo.unbindCurrentDevice();
+        stripInviteTokenFromUrl();
+        set({
+          seat: null,
+          snapshot: null,
+          activeDrawer: null,
+          pendingInviteToken: null,
+          invitePreview: null,
+          inviteError: null,
+        });
+      } else {
+        localStorage.removeItem(SEAT_STORAGE_KEY);
+        sessionStorage.removeItem(TAB_SEAT_SESSION_KEY);
+        repo.announcePresence(null);
+        set({ seat: null, activeDrawer: null });
+      }
+    },
 
-  resetLocalRoom: async () => {
-    if (!import.meta.env.DEV) return;
-    const repo = get().repository;
-    if (repo.resetLocalSnapshot) {
-      const fresh = await repo.resetLocalSnapshot(getNowMs());
-      set({ snapshot: fresh, pendingCookedRecipeId: null });
-    }
-  },
-}));
+    setPerspective: (playerId) => {
+      set({
+        perspective: playerId,
+        worldTime: getWorldTimeSnapshot(playerId, getNowMs()),
+      });
+    },
+
+    setLocale: (locale) => {
+      localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+      set({ locale });
+    },
+
+    tickClock: async () => {
+      const nowMs = getNowMs();
+      const perspective = get().perspective;
+      const repo = get().repository;
+      if (repo.mode === 'supabase' && !get().seat) {
+        set({ worldTime: getWorldTimeSnapshot(perspective, nowMs) });
+        return;
+      }
+      try {
+        const snap = await repo.syncTime(nowMs);
+        set({
+          snapshot: snap,
+          worldTime: getWorldTimeSnapshot(perspective, nowMs),
+        });
+      } catch (err) {
+        set({ worldTime: getWorldTimeSnapshot(perspective, nowMs) });
+        if (err instanceof CloudSyncError && err.code === 'UNAUTHORIZED') {
+          handleCloudError(err);
+        }
+      }
+    },
+
+    openDrawer: (drawer, opts) => {
+      set({
+        activeDrawer: drawer,
+        selectedPetId: opts?.petId ?? get().selectedPetId,
+        codexInitialTab: opts?.codexTab ?? get().codexInitialTab,
+      });
+    },
+
+    closeDrawer: () => set({ activeDrawer: null }),
+
+    pushToast: (text, tone = 'warm') => {
+      const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      set((s) => {
+        const deduped = s.toasts.filter((tItem) => tItem.text !== text);
+        return { toasts: [...deduped.slice(-1), { id, text, tone }] };
+      });
+      window.setTimeout(() => {
+        get().dismissToast(id);
+      }, 4200);
+    },
+
+    dismissToast: (id) => {
+      set((s) => ({ toasts: s.toasts.filter((tItem) => tItem.id !== id) }));
+    },
+
+    triggerMailboxPop: () => {
+      set({ mailboxPopping: true });
+      window.setTimeout(() => set({ mailboxPopping: false }), 1600);
+    },
+
+    setPendingCookedRecipe: (recipeId) => set({ pendingCookedRecipeId: recipeId }),
+
+    claimBasket: async (basketId) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const res = await get().repository.claimBasket(
+          actor,
+          basketId,
+          createActionId('basket'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.claimed) get().triggerMailboxPop();
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    cookDish: async (recipeId) => {
+      const actor = get().seat;
+      if (!actor) return { ok: false, isFirstDiscovery: false };
+      try {
+        const res = await get().repository.cookDish(
+          actor,
+          recipeId,
+          createActionId('cook'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.ok) set({ pendingCookedRecipeId: recipeId });
+        return { ok: res.ok, isFirstDiscovery: res.isFirstDiscovery };
+      } catch (err) {
+        handleCloudError(err);
+        return { ok: false, isFirstDiscovery: false };
+      }
+    },
+
+    placeAttractingDish: async (recipeId) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const snap = await get().repository.placeAttractingDish(actor, recipeId, getNowMs());
+        set({ snapshot: snap, pendingCookedRecipeId: null });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    startRelay: async (recipeId) => {
+      const actor = get().seat;
+      if (!actor) return false;
+      try {
+        const res = await get().repository.startRelay(
+          actor,
+          recipeId,
+          createActionId('relay_start'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        return res.ok;
+      } catch (err) {
+        handleCloudError(err);
+        return false;
+      }
+    },
+
+    collectRelay: async () => {
+      const actor = get().seat;
+      if (!actor) return { ok: false };
+      try {
+        const res = await get().repository.collectRelay(
+          actor,
+          createActionId('relay_collect'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        return { ok: res.ok, recipeId: res.recipeId, flavorTone: res.flavorTone };
+      } catch (err) {
+        handleCloudError(err);
+        return { ok: false };
+      }
+    },
+
+    leaveMeal: async (recipeId, message, stampId) => {
+      const actor = get().seat;
+      if (!actor) return false;
+      try {
+        const res = await get().repository.leaveMeal(
+          actor,
+          recipeId,
+          message,
+          stampId,
+          createActionId('leave_meal'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.ok) set({ pendingCookedRecipeId: null });
+        return res.ok;
+      } catch (err) {
+        handleCloudError(err);
+        return false;
+      }
+    },
+
+    claimMeal: async (replyStampId) => {
+      const actor = get().seat;
+      if (!actor) return false;
+      try {
+        const res = await get().repository.claimMeal(
+          actor,
+          replyStampId,
+          createActionId('claim_meal'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        return res.ok;
+      } catch (err) {
+        handleCloudError(err);
+        return false;
+      }
+    },
+
+    postNote: async (type, content, stampId, petId = null) => {
+      const actor = get().seat;
+      if (!actor) return false;
+      try {
+        const res = await get().repository.postNote(
+          actor,
+          type,
+          content,
+          stampId,
+          petId,
+          createActionId('note'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.ok && type !== 'meal_card') get().triggerMailboxPop();
+        return res.ok;
+      } catch (err) {
+        handleCloudError(err);
+        return false;
+      }
+    },
+
+    replyRescueStamp: async (stampId) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const snap = await get().repository.replyRescueStamp(
+          actor,
+          stampId,
+          createActionId('rescue_stamp'),
+          getNowMs()
+        );
+        set({ snapshot: snap });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    markNoteRead: async (noteId) => {
+      try {
+        const snap = await get().repository.markNoteRead(noteId, getNowMs());
+        set({ snapshot: snap });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    markDiaryRead: async (lastEventId) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const snap = await get().repository.markEventsRead(actor, lastEventId, getNowMs());
+        set({ snapshot: snap });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    patPet: async (petId) => {
+      const actor = get().seat;
+      if (!actor) return { bondGain: 0, keepsakeUnlocked: false };
+      try {
+        const res = await get().repository.patPet(actor, petId, createActionId('pat'), getNowMs());
+        set({ snapshot: res.snapshot });
+        return { bondGain: res.bondGain, keepsakeUnlocked: res.keepsakeUnlocked };
+      } catch (err) {
+        // Visual pat animation still succeeds even when offline; never break playful petting!
+        if (!(err instanceof CloudSyncError && err.code === 'OFFLINE')) {
+          handleCloudError(err);
+        }
+        return { bondGain: 0, keepsakeUnlocked: false };
+      }
+    },
+
+    feedPet: async (petId, recipeId) => {
+      const actor = get().seat;
+      if (!actor) {
+        return {
+          bondGain: 0,
+          hadTurnBonus: false,
+          droppedIngredient: null,
+          keepsakeUnlocked: false,
+        };
+      }
+      try {
+        const res = await get().repository.feedPet(
+          actor,
+          petId,
+          recipeId,
+          createActionId('feed'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot, pendingCookedRecipeId: null });
+        return {
+          bondGain: res.bondGain,
+          hadTurnBonus: res.hadTurnBonus,
+          droppedIngredient: res.droppedIngredient,
+          keepsakeUnlocked: res.keepsakeUnlocked,
+        };
+      } catch (err) {
+        handleCloudError(err);
+        return {
+          bondGain: 0,
+          hadTurnBonus: false,
+          droppedIngredient: null,
+          keepsakeUnlocked: false,
+        };
+      }
+    },
+
+    renamePet: async (petId, customName, memo) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const snap = await get().repository.renamePet(
+          actor,
+          petId,
+          customName,
+          memo,
+          createActionId('rename'),
+          getNowMs()
+        );
+        set({ snapshot: snap });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    cleanDust: async (dustId) => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const res = await get().repository.cleanDust(
+          actor,
+          dustId,
+          createActionId('dust'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.rescueTriggered) {
+          get().pushToast(t(get().locale, 'care.rescueBanner'), 'celebrate');
+        }
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    waterHerbs: async () => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const res = await get().repository.waterHerbs(
+          actor,
+          createActionId('water'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+        if (res.rescueTriggered) {
+          get().pushToast(t(get().locale, 'care.rescueBanner'), 'celebrate');
+        }
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    harvestHerbs: async () => {
+      const actor = get().seat;
+      if (!actor) return;
+      try {
+        const res = await get().repository.harvestHerbs(
+          actor,
+          createActionId('harvest'),
+          getNowMs()
+        );
+        set({ snapshot: res.snapshot });
+      } catch (err) {
+        handleCloudError(err);
+      }
+    },
+
+    setDevOverrides: (patch) => {
+      if (!import.meta.env.DEV) return;
+      set((s) => ({ ...s, ...patch }));
+    },
+
+    replaceLocalSnapshot: async (snapshot) => {
+      if (!import.meta.env.DEV) return;
+      const repo = get().repository;
+      if (repo.replaceLocalSnapshot) {
+        const saved = await repo.replaceLocalSnapshot(snapshot);
+        set({ snapshot: saved });
+      }
+    },
+
+    resetLocalRoom: async () => {
+      if (!import.meta.env.DEV) return;
+      const repo = get().repository;
+      if (repo.resetLocalSnapshot) {
+        const fresh = await repo.resetLocalSnapshot(getNowMs());
+        set({ snapshot: fresh, pendingCookedRecipeId: null });
+      }
+    },
+  };
+});

@@ -232,6 +232,18 @@ export const zhCN = {
   'error.mealSlotOccupied': '餐桌上已经有一份留给 TA 的热饭在等收下啦。',
   'error.emptyNote': '写点什么，或者选一枚心情印章再贴上吧。',
   'error.offlineWriteBlocked': '当前处于离线状态，云端操作需要联网后再同步，避免两人存档冲突。',
+  'error.cloudUnauthorized': '当前设备授权已失效或未绑定，请重新使用你的专属邀请链接进入。',
+  'error.cloudSyncFailed': '暂时无法连接云端小家，请稍候重试，不会覆盖彼此的存档。',
+  'cloud.inviteHeading': '收到一把专属小家钥匙',
+  'cloud.inviteConfirmDesc': '这是专属于你的私人房间邀请链接。确认席位后，本设备将自动记住你的身份并清除地址栏口令。',
+  'cloud.inviteSeatLocked': '此专属链接授权席位：{city}',
+  'cloud.inviteButton': '确认身份，推门回家',
+  'cloud.inviteRequiredTitle': '这是一栋双人私密小家',
+  'cloud.inviteRequiredDesc': '请使用你收到的专属邀请链接打开本页面；或者在下方粘贴你的私人邀请口令以绑定当前设备。',
+  'cloud.invitePlaceholder': '粘贴你的专属邀请口令或链接...',
+  'cloud.inviteSubmit': '校验口令并进入',
+  'cloud.inviteInvalid': '邀请链接或口令无效、已过期或已被撤销，请联系好友重新生成。',
+  'cloud.checking': '正在连接云端小家并校验本机钥匙…',
 } as const;
 
 export type MessageKey = keyof typeof zhCN;

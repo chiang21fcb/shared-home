@@ -82,18 +82,31 @@ export const App: React.FC = () => {
     return getUnclaimedBaskets(snapshot).length;
   }, [snapshot]);
 
-  if (!initialized || !snapshot) {
+  if (!initialized) {
     return (
       <div className="home-shell is-day" style={{ alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: '#5C4332' }}>
-          {t(locale, 'app.name')} · …
+          {store.repository.mode === 'supabase'
+            ? t(locale, 'cloud.checking')
+            : `${t(locale, 'app.name')} · …`}
         </div>
       </div>
     );
   }
 
-  if (!seat) {
-    return <OnboardingGate onConfirmSeat={(pid) => void store.selectSeat(pid, true)} />;
+  if (!seat || !snapshot) {
+    return (
+      <OnboardingGate
+        storageMode={store.repository.mode}
+        pendingInviteToken={store.pendingInviteToken}
+        invitePreview={store.invitePreview}
+        inviteError={store.inviteError}
+        busy={store.authBusy}
+        onConfirmSeat={(pid) => void store.selectSeat(pid, true)}
+        onRedeemInvite={(token) => void store.redeemPendingInvite(token)}
+        onPreviewManualToken={(raw) => void store.previewManualInvite(raw)}
+      />
+    );
   }
 
   const partnerId = getPartnerId(seat);
@@ -429,7 +442,7 @@ export const App: React.FC = () => {
           storageMode={store.repository.mode}
           onSetLocale={store.setLocale}
           onSetPerspective={store.setPerspective}
-          onResetSeat={store.resetSeat}
+          onResetSeat={() => void store.resetSeat()}
           onClose={store.closeDrawer}
         />
       )}
