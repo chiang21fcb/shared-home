@@ -1,0 +1,35 @@
+# Dependencies & environments
+node_modules/
+.venv/
+.tools/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build outputs
+dist/
+dist-ssr/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Raw assets & intermediate processing artifacts (never commit 86MB raw PNGs)
+work/
+*.zip
+*.tar.gz
+
+# Secrets & local environment overrides (never commit real keys or invite tokens)
+.env
+.env.local
+.env.*.local
+*.local.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/

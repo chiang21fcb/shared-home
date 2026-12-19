@@ -1,0 +1,375 @@
+{
+  "_comment": "Per-category defaults and verified per-asset matting overrides for Phase 1 asset processing.",
+  "categoryDefaults": {
+    "bg": {
+      "mode": "opaque",
+      "targetSize": [1344, 756],
+      "webpQuality": 93,
+      "alphaQuality": 100
+    },
+    "sky": {
+      "mode": "opaque",
+      "targetSize": [1152, 864],
+      "webpQuality": 91,
+      "alphaQuality": 100
+    },
+    "pets": {
+      "mode": "cutout",
+      "targetSize": [512, 512],
+      "bgThresh": 11.0,
+      "bandPx": 3,
+      "closeGaps": 0,
+      "unmixStrength": 0.94,
+      "webpQuality": 94,
+      "alphaQuality": 100
+    },
+    "objects": {
+      "mode": "cutout",
+      "targetSize": [512, 512],
+      "bgThresh": 11.0,
+      "bandPx": 3,
+      "closeGaps": 0,
+      "unmixStrength": 0.94,
+      "webpQuality": 94,
+      "alphaQuality": 100
+    },
+    "trinkets": {
+      "mode": "cutout",
+      "targetSize": [256, 256],
+      "bgThresh": 11.0,
+      "bandPx": 3,
+      "closeGaps": 0,
+      "unmixStrength": 0.94,
+      "webpQuality": 94,
+      "alphaQuality": 100
+    },
+    "ingredients": {
+      "mode": "cutout",
+      "targetSize": [256, 256],
+      "bgThresh": 11.0,
+      "bandPx": 3,
+      "closeGaps": 0,
+      "unmixStrength": 0.94,
+      "webpQuality": 94,
+      "alphaQuality": 100
+    },
+    "dishes": {
+      "mode": "cutout",
+      "targetSize": [256, 256],
+      "bgThresh": 10.0,
+      "bandPx": 3,
+      "closeGaps": 0,
+      "unmixStrength": 0.94,
+      "webpQuality": 94,
+      "alphaQuality": 100
+    },
+    "ui_stamps": {
+      "mode": "preserve_alpha",
+      "targetSize": [256, 256],
+      "webpQuality": 95,
+      "alphaQuality": 100
+    },
+    "ui_bubbles": {
+      "mode": "preserve_alpha",
+      "targetSize": [256, 256],
+      "webpQuality": 95,
+      "alphaQuality": 100
+    }
+  },
+  "petScaleGroups": {
+    "g01": { "scaleGroup": "large_dog", "targetRelativeHeight": 1.00 },
+    "g05": { "scaleGroup": "large_dog", "targetRelativeHeight": 1.00 },
+    "g06": { "scaleGroup": "large_dog", "targetRelativeHeight": 1.00 },
+    "g03": { "scaleGroup": "medium_dog", "targetRelativeHeight": 0.82 },
+    "g02": { "scaleGroup": "small_dog", "targetRelativeHeight": 0.65 },
+    "g04": { "scaleGroup": "small_dog", "targetRelativeHeight": 0.65 },
+    "c01": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 },
+    "c02": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 },
+    "c03": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 },
+    "c04": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 },
+    "c05": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 },
+    "c06": { "scaleGroup": "cat", "targetRelativeHeight": 0.60 }
+  },
+  "highRiskIds": [
+    "pet_g05_samoyed_idle",
+    "pet_g05_samoyed_sleep",
+    "pet_g05_samoyed_happy",
+    "obj_meal_cloche",
+    "obj_pot_cooking",
+    "obj_dust_bunny",
+    "trinket_fish_cookie",
+    "obj_basket_china",
+    "obj_herb_healthy",
+    "obj_herb_thirsty",
+    "dish_d09_salmon_avocado_ochazuke",
+    "dish_d15_matcha_basque",
+    "dish_d17_cazuela_stew",
+    "dish_d18_pastel_de_choclo",
+    "dish_d19_seafood_hotpot",
+    "pet_c03_tuxedo_idle",
+    "stamp_flower",
+    "bubble_heart"
+  ],
+  "assetOverrides": {
+    "pet_g05_samoyed_idle": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "closeGaps": 1,
+      "protectWhiteInterior": true,
+      "webpQuality": 94,
+      "notes": "纯白萨摩耶待机：收紧背景阈值并修补细微描边缺口，保护白毛、蓬松耳毛与眼睛高光"
+    },
+    "pet_g05_samoyed_sleep": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "closeGaps": 1,
+      "protectWhiteInterior": true,
+      "interiorHoleSeeds": [[548, 725]],
+      "holeThresh": 10.0,
+      "webpQuality": 94,
+      "notes": "纯白萨摩耶睡姿：保护白毛主体，仅清除前爪与尾尖之间的小块纯白背景缝隙"
+    },
+    "pet_g05_samoyed_happy": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "closeGaps": 1,
+      "protectWhiteInterior": true,
+      "interiorHoleSeeds": [[765, 644]],
+      "holeThresh": 10.0,
+      "webpQuality": 94,
+      "notes": "纯白萨摩耶开心态：保护白毛与摇尾动效线，清除臀部与翘尾间的纯白三角缝隙"
+    },
+    "pet_g01_yellowdog_idle": {
+      "interiorHoleSeeds": [[416, 783]],
+      "holeThresh": 12.0,
+      "notes": "清除前腿与后爪间的小块背景空隙"
+    },
+    "pet_g02_dachshund_sleep": {
+      "interiorHoleSeeds": [[752, 659]],
+      "holeThresh": 12.0,
+      "notes": "清除蜷缩后腿与尾巴间的纯白缝隙"
+    },
+    "pet_c03_tuxedo_idle": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护奶牛猫白色毛发与细长胡须"
+    },
+    "pet_c03_tuxedo_sleep": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护奶牛猫白色腹部与胡须"
+    },
+    "pet_c03_tuxedo_happy": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护奶牛猫白色胸腹、高光与胡须"
+    },
+    "pet_c04_calico_idle": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护三花猫白毛与胡须"
+    },
+    "pet_c04_calico_sleep": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护三花猫白毛"
+    },
+    "pet_c04_calico_happy": {
+      "bgThresh": 9.0,
+      "bandPx": 2,
+      "notes": "保护三花猫白毛与胡须"
+    },
+    "pet_c05_black_sleep": {
+      "autoInteriorHoles": true,
+      "autoHoleMaxWDist": 14.0,
+      "autoHoleMinArea": 4,
+      "autoHoleMaxDistFromBg": 22,
+      "notes": "黑猫睡姿（闭眼）：仅在最外缘 22px 范围内清除毛尖围合的极小纯白背景缝隙"
+    },
+    "obj_meal_cloche": {
+      "specialMode": "glass_cloche",
+      "bgThresh": 10.0,
+      "bandPx": 3,
+      "interiorHoleSeeds": [[223, 732], [815, 500]],
+      "holeThresh": 22.0,
+      "webpQuality": 94,
+      "notes": "玻璃餐罩专案：挖通左右木托盘提手镂空，并使用区域遮罩重建上方玻璃罩通透感、白色弧形反光与温热蒸汽"
+    },
+    "obj_pot_idle": {
+      "interiorHoleSeeds": [[200, 459], [823, 459]],
+      "holeThresh": 14.0,
+      "notes": "清除左右双耳锅柄镂空"
+    },
+    "obj_pot_cooking": {
+      "bgThresh": 7.0,
+      "bandPx": 3,
+      "preserveSteam": true,
+      "interiorHoleSeeds": [[200, 459], [822, 459], [218, 387], [805, 363]],
+      "holeThresh": 13.0,
+      "webpQuality": 94,
+      "notes": "慢炖锅炖煮态：保留手绘热气卷纹、小星点并清除锅耳与蒸汽间隙纯白背景"
+    },
+    "obj_basket_china": {
+      "interiorHoleSeeds": [[555, 288]],
+      "holeThresh": 14.0,
+      "notes": "清除竹编拱形提手下方大面积背景镂空"
+    },
+    "obj_basket_chile": {
+      "interiorHoleSeeds": [[833, 381]],
+      "holeThresh": 14.0,
+      "notes": "清除右侧藤编提手镂空"
+    },
+    "obj_herb_healthy": {
+      "bgThresh": 10.0,
+      "bandPx": 2,
+      "autoInteriorHoles": true,
+      "autoHoleMaxWDist": 6.5,
+      "autoHoleMinArea": 18,
+      "notes": "清除迷迭香与薄荷枝叶间的纯白背景空隙"
+    },
+    "obj_herb_thirsty": {
+      "bgThresh": 10.0,
+      "bandPx": 2,
+      "autoInteriorHoles": true,
+      "autoHoleMaxWDist": 6.5,
+      "autoHoleMinArea": 18,
+      "notes": "清除缺水盆栽枝叶间的纯白背景空隙"
+    },
+    "obj_dust_bunny": {
+      "specialMode": "wispy_fur",
+      "bgThresh": 6.0,
+      "bandPx": 4,
+      "interiorHoleSeeds": [[230, 327], [774, 364], [746, 783], [749, 342], [808, 349]],
+      "holeThresh": 11.0,
+      "webpQuality": 94,
+      "notes": "毛球专案：低阈值与柔焦边缘估算保护细碎卷翘毛丝，并清除外缘卷毛圈出的小块白底"
+    },
+    "obj_hook_winter": {
+      "interiorHoleSeeds": [[535, 315], [591, 881], [685, 845], [461, 788], [383, 756], [613, 874], [634, 872], [704, 827]],
+      "holeThresh": 14.0,
+      "notes": "清除围巾悬挂环与底端流苏缝隙"
+    },
+    "trinket_mini_pot": {
+      "interiorHoleSeeds": [[263, 473], [767, 471]],
+      "holeThresh": 15.0,
+      "notes": "清除迷你砂锅左右提耳镂空，保留锅盖高光"
+    },
+    "trinket_mini_broom": {
+      "interiorHoleSeeds": [[532, 162], [498, 264]],
+      "holeThresh": 15.0,
+      "notes": "清除顶部麻绳挂环与木柄穿孔"
+    },
+    "trinket_pinecone": {
+      "interiorHoleSeeds": [[392, 279], [634, 264], [582, 354]],
+      "holeThresh": 14.0,
+      "notes": "清除麻绳蝴蝶结左右环洞与结下缝隙"
+    },
+    "trinket_fish_cookie": {
+      "specialMode": "textured_paper",
+      "bgThresh": 23.0,
+      "bandPx": 3,
+      "closeGaps": 1,
+      "unmixStrength": 0.95,
+      "webpQuality": 94,
+      "notes": "浅米白纸纹底专案（中位底色约 [249,248,243]）：按实际纸纹底色与噪声阈值去底，严格保护鱼身内部白色釉面高光"
+    },
+    "ing_cn_veggie": {
+      "interiorHoleSeeds": [[553, 565], [525, 603]],
+      "holeThresh": 13.0,
+      "notes": "清除小油菜与小葱捆绳间缝隙"
+    },
+    "ing_cn_tofu": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "closeGaps": 1,
+      "notes": "保护嫩白豆腐主体"
+    },
+    "ing_cn_shrimp": {
+      "autoInteriorHoles": true,
+      "autoHoleMaxWDist": 5.0,
+      "autoHoleMinArea": 25,
+      "notes": "清除大虾须脚间的小块白底空隙"
+    },
+    "ing_sp_herb": {
+      "bgThresh": 10.0,
+      "bandPx": 2,
+      "autoInteriorHoles": true,
+      "autoHoleMaxWDist": 6.0,
+      "autoHoleMinArea": 20,
+      "notes": "清除麻绳蝴蝶结环洞及香草枝叶间隙"
+    },
+    "dish_d01_shrimp_fried_rice": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留蛋炒饭热气与白瓷碗边缘"
+    },
+    "dish_d02_gyoza": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留煎饺热气与浅盘边缘"
+    },
+    "dish_d03_stewed_tofu": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留砂锅炖豆腐热气与白嫩豆腐"
+    },
+    "dish_d09_salmon_avocado_ochazuke": {
+      "bgThresh": 6.5,
+      "preserveSteam": true,
+      "notes": "保留茶泡饭上方两缕纤细淡色热气与白米饭"
+    },
+    "dish_d11_tomato_egg_rice": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留番茄炒蛋盖饭热气与白米饭"
+    },
+    "dish_d12_corn_cheese_omelette": {
+      "bgThresh": 6.5,
+      "preserveSteam": true,
+      "interiorHoleSeeds": [[828, 294]],
+      "holeThresh": 14.0,
+      "notes": "清除铁锅把手孔并保留三缕柔白热气"
+    },
+    "dish_d13_salmon_noodle": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留暖胃面热气"
+    },
+    "dish_d14_honey_herb_salmon": {
+      "bgThresh": 7.0,
+      "preserveSteam": true,
+      "notes": "保留烤三文鱼热气"
+    },
+    "dish_d15_matcha_basque": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "notes": "保护奶白陶瓷盘与奶油球高光"
+    },
+    "dish_d16_matcha_pancake": {
+      "bgThresh": 8.0,
+      "bandPx": 2,
+      "notes": "保护松饼顶部的雪白奶油"
+    },
+    "dish_d17_cazuela_stew": {
+      "bgThresh": 6.5,
+      "preserveSteam": true,
+      "interiorHoleSeeds": [[151, 529], [873, 526]],
+      "holeThresh": 14.0,
+      "notes": "清除陶锅左右提耳镂空，严密保留上方四缕暖白热气"
+    },
+    "dish_d18_pastel_de_choclo": {
+      "bgThresh": 6.5,
+      "preserveSteam": true,
+      "interiorHoleSeeds": [[185, 537], [839, 536]],
+      "holeThresh": 14.0,
+      "notes": "清除小圆陶锅左右提耳镂空，严密保留热气卷纹"
+    },
+    "dish_d19_seafood_hotpot": {
+      "bgThresh": 6.5,
+      "preserveSteam": true,
+      "interiorHoleSeeds": [[180, 520], [843, 520]],
+      "holeThresh": 14.0,
+      "notes": "清除海鲜暖锅左右提耳镂空，保留热气与嫩豆腐"
+    }
+  }
+}

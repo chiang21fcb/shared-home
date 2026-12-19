@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我们的小家 · 阶段 1 素材抠图与 WebP 验收台</title>
+  <style>
+    :root {
+      --bg-page: #FAF3E3;
+      --bg-card: #FFFDF8;
+      --ink: #4A3528;
+      --ink-soft: #7B604E;
+      --border: #E2D2BC;
+      --accent: #D98A5F;
+      --accent-green: #6E9C59;
+      --shadow: 0 6px 20px rgba(74, 53, 40, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 243, 227, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 20px;
+    }
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill-group {
+      display: inline-flex;
+      background: #EFE4CE;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill:hover { background: rgba(255,255,255,0.6); }
+    .pill.active {
+      background: #4A3528;
+      color: #FAF3E3;
+      font-weight: 600;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(74,53,40,0.35);
+      display: inline-block;
+    }
+    .swatch.checker {
+      background-image:
+        linear-gradient(45deg, #ccc 25%, transparent 25%),
+        linear-gradient(-45deg, #ccc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ccc 75%),
+        linear-gradient(-45deg, transparent 75%, #ccc 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      background-color: #fff;
+    }
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--ink-soft); }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+    .stat-sub { font-size: 12px; color: var(--accent-green); }
+
+    .section-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #4A3528;
+      color: #FAF3E3;
+      border-color: #4A3528;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Surface background classes */
+    .surface-checker {
+      background-color: #f4f4f4;
+      background-image:
+        linear-gradient(45deg, #dcdcdc 25%, transparent 25%),
+        linear-gradient(-45deg, #dcdcdc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #dcdcdc 75%),
+        linear-gradient(-45deg, transparent 75%, #dcdcdc 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .surface-black { background: #000000; }
+    .surface-indigo { background: #23304A; }
+    .surface-wood { background: #8C5A3C; }
+    .surface-cream { background: #FAF3E3; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+    }
+    .search-input {
+      flex: 1 1 240px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFDF8;
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .cat-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: #FAF3E3;
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: #D98A5F;
+      color: #fff;
+      border-color: #D98A5F;
+      font-weight: 600;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #F4EAD8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .grid.compare-mode {
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .card.high-risk {
+      border-color: #D98A5F;
+    }
+    .card-stage {
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .card-stage.split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px;
+    }
+    .split-pane {
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .split-tag {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(74, 53, 40, 0.78);
+      color: #FAF3E3;
+    }
+    .card-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .badge-risk {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #D98A5F;
+      color: #fff;
+    }
+    .card-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid #EFE4CE;
+      font-size: 12px;
+    }
+    .card-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .card-zh {
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .meta-tag {
+      background: #F4EAD8;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .card-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #8C5A3C;
+      background: #FFF6E9;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border-left: 3px solid #D98A5F;
+    }
+
+    /* Pet 3-pose grid */
+    .pet-trio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pet-trio-row {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .pet-trio-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .pet-trio-stages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .pet-pose-box {
+      border-radius: 12px;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .pet-pose-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      height: 2px;
+      background: rgba(217, 138, 95, 0.7);
+      pointer-events: none;
+    }
+    .pet-pose-sprite {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform-origin: center bottom;
+      pointer-events: none;
+    }
+    .pet-pose-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11.5px;
+      background: rgba(74, 53, 40, 0.78);
+      color: #FAF3E3;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 12-pet unified scale lineup */
+    .lineup-wrap {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .lineup-stage {
+      position: relative;
+      min-height: 300px;
+      border-radius: 14px;
+      overflow-x: auto;
+      padding: 20px 14px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .lineup-floor-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 42px;
+      height: 2px;
+      background: rgba(217, 138, 95, 0.85);
+      pointer-events: none;
+    }
+    .lineup-item {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      padding-bottom: 42px;
+    }
+    .lineup-sprite-box {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      height: 210px;
+    }
+    .lineup-caption {
+      position: absolute;
+      bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #FAF3E3;
+      background: rgba(74, 53, 40, 0.82);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Scene overlay preview */
+    .scene-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .scene-canvas {
+      position: relative;
+      width: 100%;
+      max-width: 1344px;
+      aspect-ratio: 1344 / 756;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(35, 48, 74, 0.22);
+      background: #23304A;
+    }
+    .scene-canvas img.bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .scene-sprite {
+      position: absolute;
+      pointer-events: none;
+    }
+    .scene-shadow {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(50, 32, 20, 0.32) 0%, rgba(50, 32, 20, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* Lightbox modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(35, 25, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border-radius: 18px;
+      width: min(1240px, 100%);
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+    .modal-header {
+      padding: 12px 18px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAF3E3;
+    }
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .zoom-viewport {
+      min-height: 460px;
+      max-height: 62vh;
+      overflow: auto;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+    .zoom-compare-grid {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .zoom-frame {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+    }
+    .zoom-frame img {
+      display: block;
+    }
+    .zoom-frame.crisp img {
+      image-rendering: pixelated;
+    }
+    .bbox-rect {
+      position: absolute;
+      border: 1.5px dashed #E76F51;
+      pointer-events: none;
+    }
+    .anchor-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: #2A9D8F;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #2A9D8F;
+      pointer-events: none;
+    }
+    .modal-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .info-cell {
+      background: #FAF3E3;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .close-btn {
+      border: none;
+      background: #4A3528;
+      color: #FAF3E3;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .helper-banner {
+      background: #FFF6E6;
+      border: 1.5px solid #E5C49F;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🏠 我们的小家 · 阶段 1 素材抠图验收台</h1>
+        <div class="subtitle">110 张正式手绘素材 · 智能去背 / 去白边 / WebP 压缩质量目检（验收通过后再进入阶段 2）</div>
+      </div>
+      <div class="controls">
+        <span style="font-size:12.5px;color:#7B604E;">背景底色：</span>
+        <div class="pill-group" id="globalBgPicker">
+          <button class="pill active" data-bg="surface-checker"><span class="swatch checker"></span>棋盘格</button>
+          <button class="pill" data-bg="surface-indigo"><span class="swatch" style="background:#23304A"></span>深靛蓝夜景</button>
+          <button class="pill" data-bg="surface-black"><span class="swatch" style="background:#000"></span>纯黑</button>
+          <button class="pill" data-bg="surface-wood"><span class="swatch" style="background:#8C5A3C"></span>暖木</button>
+          <button class="pill" data-bg="surface-cream"><span class="swatch" style="background:#FAF3E3"></span>奶油</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats-bar" id="statsBar"></div>
+
+    <div class="section-tabs" id="sectionTabs">
+      <button class="tab-btn active" data-tab="highrisk">⭐ 高风险重点检查区 (<span id="highRiskCount">0</span>)</button>
+      <button class="tab-btn" data-tab="all">📦 全部 110 张素材</button>
+      <button class="tab-btn" data-tab="pets-trio">🐾 宠物三态并排对比 (12×3)</button>
+      <button class="tab-btn" data-tab="pets-lineup">📏 12 只宠物统一比例同屏预览</button>
+      <button class="tab-btn" data-tab="scene-overlay">🏡 1F 日/夜场景实景叠放预览</button>
+    </div>
+
+    <!-- High Risk Tab -->
+    <section class="panel active" id="panel-highrisk">
+      <div class="helper-banner">
+        <strong>建议检查方式：</strong>点击上方「深靛蓝夜景」和「纯黑」底色，重点检查纯白萨摩耶毛发、玻璃餐罩通透与反光、慢炖锅与菜品热气、毛球细丝、小鱼饼干去纸纹，以及贴纸白边保留。点击任意卡片可进入 <strong>100% / 200% / 400%</strong> 放大与遮罩图细节模式。
+      </div>
+      <div class="toolbar">
+        <label class="toggle-label"><input type="checkbox" id="hrCompare" checked /> 原图 / 处理图并排对比</label>
+        <label class="toggle-label"><input type="checkbox" id="hrMask" /> 切换为 Alpha 遮罩图检查（白=不透明，黑=透明）</label>
+      </div>
+      <div class="grid compare-mode" id="highRiskGrid"></div>
+    </section>
+
+    <!-- All Assets Tab -->
+    <section class="panel" id="panel-all">
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索英文 ID 或中文名称，例如 samoyed / cloche / dish_d15 / 抹茶..." />
+        <div class="cat-filters" id="catFilters"></div>
+        <label class="toggle-label"><input type="checkbox" id="allCompare" /> 原图并排对比</label>
+        <label class="toggle-label"><input type="checkbox" id="allMask" /> Alpha 遮罩模式</label>
+      </div>
+      <div style="font-size:12.5px;color:#7B604E;margin-bottom:10px;">当前显示 <strong id="shownCount">0</strong> / 110 张素材（点击任意卡片可放大至 400% 查看边缘细节）</div>
+      <div class="grid" id="allGrid"></div>
+    </section>
+
+    <!-- Pets Trio Tab -->
+    <section class="panel" id="panel-pets-trio">
+      <div class="helper-banner">
+        每只宠物的 <code>idle</code> / <code>sleep</code> / <code>happy</code> 已按实测脚底锚点 <code>anchorY</code> 对齐至同一条地面基线（橙线），且采用统一物理缩放比例：睡觉姿态自然变矮蜷缩，切换姿态不会瞬移或悬空。
+      </div>
+      <div class="pet-trio-list" id="petTrioList"></div>
+    </section>
+
+    <!-- Pets Lineup Tab -->
+    <section class="panel" id="panel-pets-lineup">
+      <div class="lineup-wrap">
+        <div class="toolbar" style="margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:600;">统一比例尺验证：</span>
+          <span style="font-size:12.5px;color:#7B604E;">大型犬 (G01/G05/G06) = 1.00 ｜ 柴犬 (G03) = 0.82 ｜ 腊肠/柯基 (G02/G04) = 0.65 ｜ 6 只猫 (C01~C06) = 0.60</span>
+          <div class="pill-group" id="lineupPosePicker" style="margin-left:auto;">
+            <button class="pill active" data-pose="idle">待机 idle</button>
+            <button class="pill" data-pose="sleep">睡觉 sleep</button>
+            <button class="pill" data-pose="happy">开心 happy</button>
+          </div>
+        </div>
+        <div class="lineup-stage surface-indigo" id="lineupStage"></div>
+      </div>
+    </section>
+
+    <!-- Scene Overlay Tab -->
+    <section class="panel" id="panel-scene-overlay">
+      <div class="scene-box">
+        <div class="toolbar" style="margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:600;">实景叠放目检：</span>
+          <div class="pill-group" id="sceneTimePicker">
+            <button class="pill active" data-scene="night">🌙 夜晚暖灯（最易暴露白边）</button>
+            <button class="pill" data-scene="day">☀️ 白天暖光</button>
+          </div>
+          <span style="font-size:12px;color:#7B604E;">注：本页仅用于阶段 1 抠图边缘与透明质感预览，非正式阶段 2 坐标定稿。</span>
+        </div>
+        <div class="scene-canvas" id="sceneCanvas"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Zoom Lightbox Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTitle" style="font-size:15px;"></strong>
+          <span id="modalSubtitle" style="font-size:12.5px;color:#7B604E;margin-left:8px;"></span>
+        </div>
+        <div class="controls">
+          <div class="pill-group" id="modalViewPicker">
+            <button class="pill active" data-view="webp">处理后 WebP</button>
+            <button class="pill" data-view="compare">原图 vs 处理图</button>
+            <button class="pill" data-view="mask">Alpha 遮罩</button>
+          </div>
+          <div class="pill-group" id="modalZoomPicker">
+            <button class="pill active" data-zoom="1">100%</button>
+            <button class="pill" data-zoom="2">200%</button>
+            <button class="pill" data-zoom="4">400%</button>
+          </div>
+          <label class="toggle-label"><input type="checkbox" id="modalOverlayToggle" checked /> 轮廓框与锚点</label>
+          <button class="close-btn" id="modalCloseBtn">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="zoom-viewport surface-checker" id="zoomViewport"></div>
+        <div class="modal-info-grid" id="modalInfoGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MANIFEST = {"project": "我们的小家 / Nuestro Hogar (1F)", "version": 1, "total": 110, "totalBytes": 3763118, "totalMB": 3.59, "originalTotalBytes": 89128367, "originalTotalMB": 85.0, "categories": {"bg": {"count": 2, "rawBytes": 3101024, "rawMB": 2.96, "webpBytes": 330380, "webpMB": 0.32, "savedPercent": 89.3}, "pets": {"count": 36, "rawBytes": 24356214, "rawMB": 23.23, "webpBytes": 1312354, "webpMB": 1.25, "savedPercent": 94.6}, "dishes": {"count": 20, "rawBytes": 16801762, "rawMB": 16.02, "webpBytes": 323836, "webpMB": 0.31, "savedPercent": 98.1}, "sky": {"count": 5, "rawBytes": 8707197, "rawMB": 8.3, "webpBytes": 813200, "webpMB": 0.78, "savedPercent": 90.7}, "objects": {"count": 12, "rawBytes": 8884213, "rawMB": 8.47, "webpBytes": 543812, "webpMB": 0.52, "savedPercent": 93.9}, "trinkets": {"count": 7, "rawBytes": 4757663, "rawMB": 4.54, "webpBytes": 78734, "webpMB": 0.08, "savedPercent": 98.3}, "ingredients": {"count": 16, "rawBytes": 10458020, "rawMB": 9.97, "webpBytes": 214290, "webpMB": 0.2, "savedPercent": 98.0}, "ui_stamps": {"count": 8, "rawBytes": 7878130, "rawMB": 7.51, "webpBytes": 101798, "webpMB": 0.1, "savedPercent": 98.7}, "ui_bubbles": {"count": 4, "rawBytes": 4184144, "rawMB": 3.99, "webpBytes": 44714, "webpMB": 0.04, "savedPercent": 98.9}}, "assets": [{"id": "bg_1f_day", "category": "bg", "path": "assets/bg/bg_1f_day.webp", "rawPath": "assets/bg/bg_1f_day.png", "width": 1344, "height": 756, "originalWidth": 1344, "originalHeight": 756, "fileSize": 168868, "originalFileSize": 1531275, "compressionRatio": 0.8897, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1344, "height": 756}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "1F 剖面主背景（白天暖光版）", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "bg_1f_night", "category": "bg", "path": "assets/bg/bg_1f_night.webp", "rawPath": "assets/bg/bg_1f_night.png", "width": 1344, "height": 756, "originalWidth": 1344, "originalHeight": 756, "fileSize": 161512, "originalFileSize": 1569749, "compressionRatio": 0.8971, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1344, "height": 756}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "1F 剖面主背景（夜晚暖灯版）", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "pet_c01_siamese_idle", "category": "pets", "path": "assets/pets/pet_c01_siamese_idle.webp", "rawPath": "assets/pets/pet_c01_siamese_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 28840, "originalFileSize": 536264, "compressionRatio": 0.9462, "hasAlpha": true, "visibleBoundingBox": {"x": 131, "y": 86, "width": 282, "height": 360}, "anchorX": 0.5745, "anchorY": 0.8691, "scaleGroup": "cat", "zhName": "暹罗猫（待机定妆）", "isHighRisk": false, "notes": "", "transparentRatio": 0.739, "semiTransparentRatio": 0.005, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c01", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8533, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.47}, {"id": "pet_g01_yellowdog_idle", "category": "pets", "path": "assets/pets/pet_g01_yellowdog_idle.webp", "rawPath": "assets/pets/pet_g01_yellowdog_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 33924, "originalFileSize": 643846, "compressionRatio": 0.9473, "hasAlpha": true, "visibleBoundingBox": {"x": 110, "y": 85, "width": 326, "height": 360}, "anchorX": 0.5292, "anchorY": 0.8691, "scaleGroup": "large_dog", "zhName": "暖黄垂耳大黄狗（待机定妆）", "isHighRisk": false, "notes": "清除前腿与后爪间的小块背景空隙", "transparentRatio": 0.7204, "semiTransparentRatio": 0.0058, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.33, "holesRemoved": 1, "specialMode": "standard"}, "petCode": "g01", "pose": "idle", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.4222, "effectiveVisualHeight": 1.0, "effectiveVisualWidth": 0.9056}, {"id": "dish_d09_salmon_avocado_ochazuke", "category": "dishes", "path": "assets/dishes/dish_d09_salmon_avocado_ochazuke.webp", "rawPath": "assets/dishes/dish_d09_salmon_avocado_ochazuke.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16720, "originalFileSize": 871461, "compressionRatio": 0.9808, "hasAlpha": true, "visibleBoundingBox": {"x": 38, "y": 25, "width": 180, "height": 196}, "anchorX": 0.498, "anchorY": 0.4785, "scaleGroup": null, "zhName": "三文鱼牛油果茶泡饭", "isHighRisk": true, "notes": "保留茶泡饭上方两缕纤细淡色热气与白米饭", "transparentRatio": 0.6553, "semiTransparentRatio": 0.0111, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.47, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d15_matcha_basque", "category": "dishes", "path": "assets/dishes/dish_d15_matcha_basque.webp", "rawPath": "assets/dishes/dish_d15_matcha_basque.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13196, "originalFileSize": 727566, "compressionRatio": 0.9819, "hasAlpha": true, "visibleBoundingBox": {"x": 31, "y": 59, "width": 194, "height": 148}, "anchorX": 0.498, "anchorY": 0.5176, "scaleGroup": null, "zhName": "宇治抹茶巴斯克蛋糕", "isHighRisk": true, "notes": "保护奶白陶瓷盘与奶油球高光", "transparentRatio": 0.697, "semiTransparentRatio": 0.0077, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.59, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "sky_summer_day", "category": "sky", "path": "assets/sky/sky_summer_day.webp", "rawPath": "assets/sky/sky_summer_day.png", "width": 1152, "height": 864, "originalWidth": 1152, "originalHeight": 864, "fileSize": 160990, "originalFileSize": 1784729, "compressionRatio": 0.9098, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1152, "height": 864}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "夏日白天", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "sky_mild_day", "category": "sky", "path": "assets/sky/sky_mild_day.webp", "rawPath": "assets/sky/sky_mild_day.png", "width": 1152, "height": 864, "originalWidth": 1152, "originalHeight": 864, "fileSize": 129664, "originalFileSize": 1540610, "compressionRatio": 0.9158, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1152, "height": 864}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "春秋白天", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "sky_winter_day", "category": "sky", "path": "assets/sky/sky_winter_day.webp", "rawPath": "assets/sky/sky_winter_day.png", "width": 1152, "height": 864, "originalWidth": 1152, "originalHeight": 864, "fileSize": 127246, "originalFileSize": 1482057, "compressionRatio": 0.9141, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1152, "height": 864}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "冬日白天", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "sky_sunset_glow", "category": "sky", "path": "assets/sky/sky_sunset_glow.webp", "rawPath": "assets/sky/sky_sunset_glow.png", "width": 1152, "height": 864, "originalWidth": 1152, "originalHeight": 864, "fileSize": 175192, "originalFileSize": 1885485, "compressionRatio": 0.9071, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1152, "height": 864}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "日出×日落霞光交汇", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "sky_starry_night", "category": "sky", "path": "assets/sky/sky_starry_night.webp", "rawPath": "assets/sky/sky_starry_night.png", "width": 1152, "height": 864, "originalWidth": 1152, "originalHeight": 864, "fileSize": 220108, "originalFileSize": 2014316, "compressionRatio": 0.8907, "hasAlpha": false, "visibleBoundingBox": {"x": 0, "y": 0, "width": 1152, "height": 864}, "anchorX": 0.5, "anchorY": 0.5, "scaleGroup": null, "zhName": "夜晚星空", "isHighRisk": false, "notes": "", "transparentRatio": 0.0, "semiTransparentRatio": 0.0, "processing": {"mode": "opaque"}}, {"id": "obj_basket_china", "category": "objects", "path": "assets/objects/obj_basket_china.webp", "rawPath": "assets/objects/obj_basket_china.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 47156, "originalFileSize": 788528, "compressionRatio": 0.9402, "hasAlpha": true, "visibleBoundingBox": {"x": 85, "y": 92, "width": 328, "height": 333}, "anchorX": 0.4854, "anchorY": 0.8301, "scaleGroup": null, "zhName": "中国清晨补给篮", "isHighRisk": true, "notes": "清除竹编拱形提手下方大面积背景镂空", "transparentRatio": 0.7304, "semiTransparentRatio": 0.0056, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.45, "holesRemoved": 1, "specialMode": "standard"}}, {"id": "obj_basket_chile", "category": "objects", "path": "assets/objects/obj_basket_chile.webp", "rawPath": "assets/objects/obj_basket_chile.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 54576, "originalFileSize": 928811, "compressionRatio": 0.9412, "hasAlpha": true, "visibleBoundingBox": {"x": 74, "y": 110, "width": 368, "height": 298}, "anchorX": 0.5029, "anchorY": 0.7969, "scaleGroup": null, "zhName": "智利清晨补给篮", "isHighRisk": false, "notes": "清除右侧藤编提手镂空", "transparentRatio": 0.6978, "semiTransparentRatio": 0.0054, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.49, "holesRemoved": 1, "specialMode": "standard"}}, {"id": "obj_pot_idle", "category": "objects", "path": "assets/objects/obj_pot_idle.webp", "rawPath": "assets/objects/obj_pot_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 25560, "originalFileSize": 539247, "compressionRatio": 0.9526, "hasAlpha": true, "visibleBoundingBox": {"x": 65, "y": 128, "width": 381, "height": 264}, "anchorX": 0.498, "anchorY": 0.7656, "scaleGroup": null, "zhName": "双人接力锅 · 空闲态", "isHighRisk": false, "notes": "清除左右双耳锅柄镂空", "transparentRatio": 0.7444, "semiTransparentRatio": 0.0044, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.44, "holesRemoved": 2, "specialMode": "standard"}}, {"id": "obj_pot_cooking", "category": "objects", "path": "assets/objects/obj_pot_cooking.webp", "rawPath": "assets/objects/obj_pot_cooking.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 43240, "originalFileSize": 710052, "compressionRatio": 0.9391, "hasAlpha": true, "visibleBoundingBox": {"x": 65, "y": 40, "width": 384, "height": 352}, "anchorX": 0.501, "anchorY": 0.7656, "scaleGroup": null, "zhName": "双人接力锅 · 炖煮保温态", "isHighRisk": true, "notes": "慢炖锅炖煮态：保留手绘热气卷纹、小星点并清除锅耳与蒸汽间隙纯白背景", "transparentRatio": 0.651, "semiTransparentRatio": 0.0111, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 4, "specialMode": "preserve_steam"}}, {"id": "obj_meal_cloche", "category": "objects", "path": "assets/objects/obj_meal_cloche.webp", "rawPath": "assets/objects/obj_meal_cloche.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 53520, "originalFileSize": 851997, "compressionRatio": 0.9372, "hasAlpha": true, "visibleBoundingBox": {"x": 35, "y": 79, "width": 442, "height": 359}, "anchorX": 0.499, "anchorY": 0.8555, "scaleGroup": null, "zhName": "餐桌留饭透明餐罩", "isHighRisk": true, "notes": "玻璃餐罩专案：挖通左右木托盘提手镂空，并使用区域遮罩重建上方玻璃罩通透感、白色弧形反光与温热蒸汽", "transparentRatio": 0.6293, "semiTransparentRatio": 0.0872, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 2, "specialMode": "glass_cloche"}}, {"id": "obj_herb_healthy", "category": "objects", "path": "assets/objects/obj_herb_healthy.webp", "rawPath": "assets/objects/obj_herb_healthy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 67352, "originalFileSize": 945310, "compressionRatio": 0.9288, "hasAlpha": true, "visibleBoundingBox": {"x": 52, "y": 110, "width": 409, "height": 302}, "anchorX": 0.5, "anchorY": 0.8047, "scaleGroup": null, "zhName": "窗台小盆栽 · 茂盛态", "isHighRisk": true, "notes": "清除迷迭香与薄荷枝叶间的纯白背景空隙", "transparentRatio": 0.681, "semiTransparentRatio": 0.0177, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.51, "holesRemoved": 31, "specialMode": "standard"}}, {"id": "obj_herb_thirsty", "category": "objects", "path": "assets/objects/obj_herb_thirsty.webp", "rawPath": "assets/objects/obj_herb_thirsty.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 67718, "originalFileSize": 875032, "compressionRatio": 0.9226, "hasAlpha": true, "visibleBoundingBox": {"x": 50, "y": 121, "width": 408, "height": 291}, "anchorX": 0.4951, "anchorY": 0.8047, "scaleGroup": null, "zhName": "窗台小盆栽 · 缺水待浇水态", "isHighRisk": true, "notes": "清除缺水盆栽枝叶间的纯白背景空隙", "transparentRatio": 0.6931, "semiTransparentRatio": 0.0208, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.0, "holesRemoved": 37, "specialMode": "standard"}}, {"id": "obj_dust_bunny", "category": "objects", "path": "assets/objects/obj_dust_bunny.webp", "rawPath": "assets/objects/obj_dust_bunny.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 36870, "originalFileSize": 617372, "compressionRatio": 0.9403, "hasAlpha": true, "visibleBoundingBox": {"x": 68, "y": 90, "width": 372, "height": 334}, "anchorX": 0.4951, "anchorY": 0.8281, "scaleGroup": null, "zhName": "地板可爱灰尘小毛球", "isHighRisk": true, "notes": "毛球专案：低阈值与柔焦边缘估算保护细碎卷翘毛丝，并清除外缘卷毛圈出的小块白底", "transparentRatio": 0.6827, "semiTransparentRatio": 0.0198, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.0, "holesRemoved": 5, "specialMode": "wispy_fur"}}, {"id": "obj_paw_note", "category": "objects", "path": "assets/objects/obj_paw_note.webp", "rawPath": "assets/objects/obj_paw_note.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 22082, "originalFileSize": 468065, "compressionRatio": 0.9528, "hasAlpha": true, "visibleBoundingBox": {"x": 100, "y": 98, "width": 311, "height": 316}, "anchorX": 0.498, "anchorY": 0.8086, "scaleGroup": null, "zhName": "宠物梅花爪印留条", "isHighRisk": false, "notes": "", "transparentRatio": 0.7041, "semiTransparentRatio": 0.0045, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.3, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "obj_fridge_rescue_note", "category": "objects", "path": "assets/objects/obj_fridge_rescue_note.webp", "rawPath": "assets/objects/obj_fridge_rescue_note.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 20670, "originalFileSize": 431589, "compressionRatio": 0.9521, "hasAlpha": true, "visibleBoundingBox": {"x": 113, "y": 103, "width": 286, "height": 301}, "anchorX": 0.499, "anchorY": 0.7891, "scaleGroup": null, "zhName": "队友救场冰箱便利贴", "isHighRisk": false, "notes": "", "transparentRatio": 0.7307, "semiTransparentRatio": 0.0042, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.03, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "obj_hook_winter", "category": "objects", "path": "assets/objects/obj_hook_winter.webp", "rawPath": "assets/objects/obj_hook_winter.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 49062, "originalFileSize": 744762, "compressionRatio": 0.9341, "hasAlpha": true, "visibleBoundingBox": {"x": 131, "y": 49, "width": 239, "height": 429}, "anchorX": 0.4883, "anchorY": 0.9336, "scaleGroup": null, "zhName": "玄关反季挂件 · 冬季侧", "isHighRisk": false, "notes": "清除围巾悬挂环与底端流苏缝隙", "transparentRatio": 0.7482, "semiTransparentRatio": 0.008, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.52, "holesRemoved": 8, "specialMode": "standard"}}, {"id": "obj_hook_summer", "category": "objects", "path": "assets/objects/obj_hook_summer.webp", "rawPath": "assets/objects/obj_hook_summer.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 56006, "originalFileSize": 983448, "compressionRatio": 0.9431, "hasAlpha": true, "visibleBoundingBox": {"x": 93, "y": 36, "width": 325, "height": 443}, "anchorX": 0.498, "anchorY": 0.9355, "scaleGroup": null, "zhName": "玄关反季挂件 · 夏季侧", "isHighRisk": false, "notes": "", "transparentRatio": 0.6419, "semiTransparentRatio": 0.005, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.58, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "trinket_mini_pot", "category": "trinkets", "path": "assets/trinkets/trinket_mini_pot.webp", "rawPath": "assets/trinkets/trinket_mini_pot.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 8802, "originalFileSize": 492334, "compressionRatio": 0.9821, "hasAlpha": true, "visibleBoundingBox": {"x": 49, "y": 71, "width": 158, "height": 118}, "anchorX": 0.498, "anchorY": 0.7383, "scaleGroup": null, "zhName": "迷你珐琅小砂锅", "isHighRisk": false, "notes": "清除迷你砂锅左右提耳镂空，保留锅盖高光", "transparentRatio": 0.8068, "semiTransparentRatio": 0.0073, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.36, "holesRemoved": 2, "specialMode": "standard"}}, {"id": "trinket_mini_broom", "category": "trinkets", "path": "assets/trinkets/trinket_mini_broom.webp", "rawPath": "assets/trinkets/trinket_mini_broom.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 11644, "originalFileSize": 533614, "compressionRatio": 0.9782, "hasAlpha": true, "visibleBoundingBox": {"x": 66, "y": 27, "width": 124, "height": 201}, "anchorX": 0.498, "anchorY": 0.8906, "scaleGroup": null, "zhName": "系红丝带迷你小扫帚", "isHighRisk": false, "notes": "清除顶部麻绳挂环与木柄穿孔", "transparentRatio": 0.8041, "semiTransparentRatio": 0.0108, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.33, "holesRemoved": 1, "specialMode": "standard"}}, {"id": "trinket_sun_moon", "category": "trinkets", "path": "assets/trinkets/trinket_sun_moon.webp", "rawPath": "assets/trinkets/trinket_sun_moon.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 11400, "originalFileSize": 594786, "compressionRatio": 0.9808, "hasAlpha": true, "visibleBoundingBox": {"x": 55, "y": 60, "width": 146, "height": 139}, "anchorX": 0.498, "anchorY": 0.7773, "scaleGroup": null, "zhName": "日月依偎木质摆件", "isHighRisk": false, "notes": "", "transparentRatio": 0.7533, "semiTransparentRatio": 0.0096, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.54, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "trinket_star_globe", "category": "trinkets", "path": "assets/trinkets/trinket_star_globe.webp", "rawPath": "assets/trinkets/trinket_star_globe.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 10424, "originalFileSize": 623276, "compressionRatio": 0.9833, "hasAlpha": true, "visibleBoundingBox": {"x": 64, "y": 51, "width": 128, "height": 161}, "anchorX": 0.498, "anchorY": 0.8281, "scaleGroup": null, "zhName": "双星迷你玻璃雪球", "isHighRisk": false, "notes": "", "transparentRatio": 0.749, "semiTransparentRatio": 0.0073, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.43, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "trinket_fish_cookie", "category": "trinkets", "path": "assets/trinkets/trinket_fish_cookie.webp", "rawPath": "assets/trinkets/trinket_fish_cookie.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13184, "originalFileSize": 1363230, "compressionRatio": 0.9903, "hasAlpha": true, "visibleBoundingBox": {"x": 38, "y": 67, "width": 181, "height": 122}, "anchorX": 0.5, "anchorY": 0.7383, "scaleGroup": null, "zhName": "小鱼饼干陶瓷徽章", "isHighRisk": true, "notes": "浅米白纸纹底专案（中位底色约 [249,248,243]）：按实际纸纹底色与噪声阈值去底，严格保护鱼身内部白色釉面高光", "transparentRatio": 0.7714, "semiTransparentRatio": 0.0093, "processing": {"mode": "cutout", "bgRgb": [249.0, 248.0, 243.0], "bgStd": 2.08, "holesRemoved": 0, "specialMode": "textured_paper"}}, {"id": "trinket_pinecone", "category": "trinkets", "path": "assets/trinkets/trinket_pinecone.webp", "rawPath": "assets/trinkets/trinket_pinecone.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14182, "originalFileSize": 675615, "compressionRatio": 0.979, "hasAlpha": true, "visibleBoundingBox": {"x": 64, "y": 52, "width": 127, "height": 153}, "anchorX": 0.4961, "anchorY": 0.8008, "scaleGroup": null, "zhName": "麻绳蝴蝶结小松果", "isHighRisk": false, "notes": "清除麻绳蝴蝶结左右环洞与结下缝隙", "transparentRatio": 0.7869, "semiTransparentRatio": 0.0133, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.38, "holesRemoved": 3, "specialMode": "standard"}}, {"id": "trinket_marble", "category": "trinkets", "path": "assets/trinkets/trinket_marble.webp", "rawPath": "assets/trinkets/trinket_marble.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 9098, "originalFileSize": 474808, "compressionRatio": 0.9808, "hasAlpha": true, "visibleBoundingBox": {"x": 74, "y": 71, "width": 108, "height": 124}, "anchorX": 0.498, "anchorY": 0.7617, "scaleGroup": null, "zhName": "地球纹路玻璃弹珠", "isHighRisk": false, "notes": "", "transparentRatio": 0.8353, "semiTransparentRatio": 0.0057, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.32, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "pet_c01_siamese_sleep", "category": "pets", "path": "assets/pets/pet_c01_siamese_sleep.webp", "rawPath": "assets/pets/pet_c01_siamese_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 29978, "originalFileSize": 607524, "compressionRatio": 0.9507, "hasAlpha": true, "visibleBoundingBox": {"x": 65, "y": 123, "width": 370, "height": 281}, "anchorX": 0.5506, "anchorY": 0.7871, "scaleGroup": "cat", "zhName": "暹罗猫（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.709, "semiTransparentRatio": 0.0054, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.05, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c01", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8533, "effectiveVisualHeight": 0.4683, "effectiveVisualWidth": 0.6167}, {"id": "pet_c01_siamese_happy", "category": "pets", "path": "assets/pets/pet_c01_siamese_happy.webp", "rawPath": "assets/pets/pet_c01_siamese_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 32816, "originalFileSize": 572366, "compressionRatio": 0.9427, "hasAlpha": true, "visibleBoundingBox": {"x": 130, "y": 80, "width": 311, "height": 357}, "anchorX": 0.5463, "anchorY": 0.8516, "scaleGroup": "cat", "zhName": "暹罗猫（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7244, "semiTransparentRatio": 0.0064, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.0, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c01", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8533, "effectiveVisualHeight": 0.595, "effectiveVisualWidth": 0.5183}, {"id": "pet_c02_orange_idle", "category": "pets", "path": "assets/pets/pet_c02_orange_idle.webp", "rawPath": "assets/pets/pet_c02_orange_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 39190, "originalFileSize": 713395, "compressionRatio": 0.9451, "hasAlpha": true, "visibleBoundingBox": {"x": 92, "y": 85, "width": 320, "height": 357}, "anchorX": 0.4516, "anchorY": 0.8613, "scaleGroup": "cat", "zhName": "大橘猫（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7066, "semiTransparentRatio": 0.0052, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.52, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c02", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8605, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.5378}, {"id": "pet_c02_orange_sleep", "category": "pets", "path": "assets/pets/pet_c02_orange_sleep.webp", "rawPath": "assets/pets/pet_c02_orange_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 38176, "originalFileSize": 707066, "compressionRatio": 0.946, "hasAlpha": true, "visibleBoundingBox": {"x": 60, "y": 144, "width": 389, "height": 243}, "anchorX": 0.5539, "anchorY": 0.7559, "scaleGroup": "cat", "zhName": "大橘猫（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7332, "semiTransparentRatio": 0.0049, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.13, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c02", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8605, "effectiveVisualHeight": 0.4084, "effectiveVisualWidth": 0.6538}, {"id": "pet_c02_orange_happy", "category": "pets", "path": "assets/pets/pet_c02_orange_happy.webp", "rawPath": "assets/pets/pet_c02_orange_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 44752, "originalFileSize": 760653, "compressionRatio": 0.9412, "hasAlpha": true, "visibleBoundingBox": {"x": 61, "y": 75, "width": 346, "height": 360}, "anchorX": 0.497, "anchorY": 0.8477, "scaleGroup": "cat", "zhName": "大橘猫（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6814, "semiTransparentRatio": 0.0072, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.2, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c02", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8605, "effectiveVisualHeight": 0.605, "effectiveVisualWidth": 0.5815}, {"id": "pet_c03_tuxedo_idle", "category": "pets", "path": "assets/pets/pet_c03_tuxedo_idle.webp", "rawPath": "assets/pets/pet_c03_tuxedo_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 27846, "originalFileSize": 523303, "compressionRatio": 0.9468, "hasAlpha": true, "visibleBoundingBox": {"x": 120, "y": 89, "width": 280, "height": 344}, "anchorX": 0.5598, "anchorY": 0.8457, "scaleGroup": "cat", "zhName": "奶牛猫（待机）", "isHighRisk": true, "notes": "保护奶牛猫白色毛发与细长胡须", "transparentRatio": 0.7627, "semiTransparentRatio": 0.0047, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.36, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c03", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.893, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.4884}, {"id": "pet_c03_tuxedo_sleep", "category": "pets", "path": "assets/pets/pet_c03_tuxedo_sleep.webp", "rawPath": "assets/pets/pet_c03_tuxedo_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 29742, "originalFileSize": 553619, "compressionRatio": 0.9463, "hasAlpha": true, "visibleBoundingBox": {"x": 72, "y": 157, "width": 360, "height": 241}, "anchorX": 0.5618, "anchorY": 0.7773, "scaleGroup": "cat", "zhName": "奶牛猫（睡觉）", "isHighRisk": false, "notes": "保护奶牛猫白色腹部与胡须", "transparentRatio": 0.7577, "semiTransparentRatio": 0.0043, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.0, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c03", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.893, "effectiveVisualHeight": 0.4203, "effectiveVisualWidth": 0.6279}, {"id": "pet_c03_tuxedo_happy", "category": "pets", "path": "assets/pets/pet_c03_tuxedo_happy.webp", "rawPath": "assets/pets/pet_c03_tuxedo_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 34036, "originalFileSize": 565372, "compressionRatio": 0.9398, "hasAlpha": true, "visibleBoundingBox": {"x": 94, "y": 84, "width": 346, "height": 339}, "anchorX": 0.5447, "anchorY": 0.8242, "scaleGroup": "cat", "zhName": "奶牛猫（开心）", "isHighRisk": false, "notes": "保护奶牛猫白色胸腹、高光与胡须", "transparentRatio": 0.7375, "semiTransparentRatio": 0.0066, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.07, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c03", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.893, "effectiveVisualHeight": 0.5913, "effectiveVisualWidth": 0.6035}, {"id": "pet_c04_calico_idle", "category": "pets", "path": "assets/pets/pet_c04_calico_idle.webp", "rawPath": "assets/pets/pet_c04_calico_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 30118, "originalFileSize": 576916, "compressionRatio": 0.9478, "hasAlpha": true, "visibleBoundingBox": {"x": 106, "y": 82, "width": 306, "height": 356}, "anchorX": 0.5591, "anchorY": 0.8555, "scaleGroup": "cat", "zhName": "三花猫（待机）", "isHighRisk": false, "notes": "保护三花猫白毛与胡须", "transparentRatio": 0.7271, "semiTransparentRatio": 0.0053, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.4, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c04", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8629, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.5157}, {"id": "pet_c04_calico_sleep", "category": "pets", "path": "assets/pets/pet_c04_calico_sleep.webp", "rawPath": "assets/pets/pet_c04_calico_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 32076, "originalFileSize": 622096, "compressionRatio": 0.9484, "hasAlpha": true, "visibleBoundingBox": {"x": 59, "y": 146, "width": 383, "height": 242}, "anchorX": 0.5726, "anchorY": 0.7578, "scaleGroup": "cat", "zhName": "三花猫（睡觉）", "isHighRisk": false, "notes": "保护三花猫白毛", "transparentRatio": 0.7435, "semiTransparentRatio": 0.0052, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.5, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c04", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8629, "effectiveVisualHeight": 0.4079, "effectiveVisualWidth": 0.6455}, {"id": "pet_c04_calico_happy", "category": "pets", "path": "assets/pets/pet_c04_calico_happy.webp", "rawPath": "assets/pets/pet_c04_calico_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 33622, "originalFileSize": 596159, "compressionRatio": 0.9436, "hasAlpha": true, "visibleBoundingBox": {"x": 108, "y": 76, "width": 333, "height": 352}, "anchorX": 0.5274, "anchorY": 0.8359, "scaleGroup": "cat", "zhName": "三花猫（开心）", "isHighRisk": false, "notes": "保护三花猫白毛与胡须", "transparentRatio": 0.7128, "semiTransparentRatio": 0.0065, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.4, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c04", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8629, "effectiveVisualHeight": 0.5933, "effectiveVisualWidth": 0.5612}, {"id": "pet_c05_black_idle", "category": "pets", "path": "assets/pets/pet_c05_black_idle.webp", "rawPath": "assets/pets/pet_c05_black_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 37608, "originalFileSize": 741559, "compressionRatio": 0.9493, "hasAlpha": true, "visibleBoundingBox": {"x": 93, "y": 82, "width": 347, "height": 374}, "anchorX": 0.5912, "anchorY": 0.8887, "scaleGroup": "cat", "zhName": "黑猫（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6866, "semiTransparentRatio": 0.006, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.28, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c05", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8214, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.5567}, {"id": "pet_c05_black_sleep", "category": "pets", "path": "assets/pets/pet_c05_black_sleep.webp", "rawPath": "assets/pets/pet_c05_black_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 47974, "originalFileSize": 930355, "compressionRatio": 0.9484, "hasAlpha": true, "visibleBoundingBox": {"x": 60, "y": 95, "width": 395, "height": 341}, "anchorX": 0.5036, "anchorY": 0.8516, "scaleGroup": "cat", "zhName": "黑猫（睡觉）", "isHighRisk": false, "notes": "黑猫睡姿（闭眼）：仅在最外缘 22px 范围内清除毛尖围合的极小纯白背景缝隙", "transparentRatio": 0.6051, "semiTransparentRatio": 0.0073, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.27, "holesRemoved": 12, "specialMode": "standard"}, "petCode": "c05", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8214, "effectiveVisualHeight": 0.5471, "effectiveVisualWidth": 0.6337}, {"id": "pet_c05_black_happy", "category": "pets", "path": "assets/pets/pet_c05_black_happy.webp", "rawPath": "assets/pets/pet_c05_black_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 38256, "originalFileSize": 752991, "compressionRatio": 0.9492, "hasAlpha": true, "visibleBoundingBox": {"x": 91, "y": 76, "width": 369, "height": 366}, "anchorX": 0.5403, "anchorY": 0.8613, "scaleGroup": "cat", "zhName": "黑猫（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6795, "semiTransparentRatio": 0.0072, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c05", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8214, "effectiveVisualHeight": 0.5872, "effectiveVisualWidth": 0.592}, {"id": "pet_c06_britishblue_idle", "category": "pets", "path": "assets/pets/pet_c06_britishblue_idle.webp", "rawPath": "assets/pets/pet_c06_britishblue_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 41470, "originalFileSize": 798721, "compressionRatio": 0.9481, "hasAlpha": true, "visibleBoundingBox": {"x": 107, "y": 83, "width": 331, "height": 354}, "anchorX": 0.554, "anchorY": 0.8535, "scaleGroup": "cat", "zhName": "英短蓝猫（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6755, "semiTransparentRatio": 0.005, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.14, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c06", "pose": "idle", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8678, "effectiveVisualHeight": 0.6, "effectiveVisualWidth": 0.561}, {"id": "pet_c06_britishblue_sleep", "category": "pets", "path": "assets/pets/pet_c06_britishblue_sleep.webp", "rawPath": "assets/pets/pet_c06_britishblue_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 48820, "originalFileSize": 986705, "compressionRatio": 0.9505, "hasAlpha": true, "visibleBoundingBox": {"x": 43, "y": 97, "width": 421, "height": 334}, "anchorX": 0.5309, "anchorY": 0.8418, "scaleGroup": "cat", "zhName": "英短蓝猫（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.5956, "semiTransparentRatio": 0.006, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.43, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c06", "pose": "sleep", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8678, "effectiveVisualHeight": 0.5661, "effectiveVisualWidth": 0.7136}, {"id": "pet_c06_britishblue_happy", "category": "pets", "path": "assets/pets/pet_c06_britishblue_happy.webp", "rawPath": "assets/pets/pet_c06_britishblue_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 44578, "originalFileSize": 850483, "compressionRatio": 0.9476, "hasAlpha": true, "visibleBoundingBox": {"x": 108, "y": 79, "width": 353, "height": 357}, "anchorX": 0.5075, "anchorY": 0.8516, "scaleGroup": "cat", "zhName": "英短蓝猫（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6441, "semiTransparentRatio": 0.0068, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "c06", "pose": "happy", "targetRelativeHeight": 0.6, "canvasHeightMultiplier": 0.8678, "effectiveVisualHeight": 0.6051, "effectiveVisualWidth": 0.5983}, {"id": "pet_g01_yellowdog_sleep", "category": "pets", "path": "assets/pets/pet_g01_yellowdog_sleep.webp", "rawPath": "assets/pets/pet_g01_yellowdog_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 25690, "originalFileSize": 495130, "compressionRatio": 0.9481, "hasAlpha": true, "visibleBoundingBox": {"x": 69, "y": 171, "width": 374, "height": 194}, "anchorX": 0.5451, "anchorY": 0.7129, "scaleGroup": "large_dog", "zhName": "暖黄垂耳大黄狗（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7969, "semiTransparentRatio": 0.0044, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g01", "pose": "sleep", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.4222, "effectiveVisualHeight": 0.5389, "effectiveVisualWidth": 1.0389}, {"id": "pet_g01_yellowdog_happy", "category": "pets", "path": "assets/pets/pet_g01_yellowdog_happy.webp", "rawPath": "assets/pets/pet_g01_yellowdog_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 36034, "originalFileSize": 642348, "compressionRatio": 0.9439, "hasAlpha": true, "visibleBoundingBox": {"x": 110, "y": 84, "width": 344, "height": 362}, "anchorX": 0.5281, "anchorY": 0.8691, "scaleGroup": "large_dog", "zhName": "暖黄垂耳大黄狗（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.716, "semiTransparentRatio": 0.007, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g01", "pose": "happy", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.4222, "effectiveVisualHeight": 1.0056, "effectiveVisualWidth": 0.9556}, {"id": "pet_g02_dachshund_idle", "category": "pets", "path": "assets/pets/pet_g02_dachshund_idle.webp", "rawPath": "assets/pets/pet_g02_dachshund_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 29762, "originalFileSize": 535907, "compressionRatio": 0.9445, "hasAlpha": true, "visibleBoundingBox": {"x": 80, "y": 130, "width": 374, "height": 270}, "anchorX": 0.4814, "anchorY": 0.7793, "scaleGroup": "small_dog", "zhName": "德国腊肠犬（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7946, "semiTransparentRatio": 0.0052, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.08, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g02", "pose": "idle", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 1.2326, "effectiveVisualHeight": 0.65, "effectiveVisualWidth": 0.9004}, {"id": "pet_g02_dachshund_sleep", "category": "pets", "path": "assets/pets/pet_g02_dachshund_sleep.webp", "rawPath": "assets/pets/pet_g02_dachshund_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 30526, "originalFileSize": 565697, "compressionRatio": 0.946, "hasAlpha": true, "visibleBoundingBox": {"x": 70, "y": 165, "width": 373, "height": 206}, "anchorX": 0.6155, "anchorY": 0.7246, "scaleGroup": "small_dog", "zhName": "德国腊肠犬（睡觉）", "isHighRisk": false, "notes": "清除蜷缩后腿与尾巴间的纯白缝隙", "transparentRatio": 0.7881, "semiTransparentRatio": 0.0043, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.04, "holesRemoved": 1, "specialMode": "standard"}, "petCode": "g02", "pose": "sleep", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 1.2326, "effectiveVisualHeight": 0.4959, "effectiveVisualWidth": 0.898}, {"id": "pet_g02_dachshund_happy", "category": "pets", "path": "assets/pets/pet_g02_dachshund_happy.webp", "rawPath": "assets/pets/pet_g02_dachshund_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 33402, "originalFileSize": 560001, "compressionRatio": 0.9404, "hasAlpha": true, "visibleBoundingBox": {"x": 72, "y": 126, "width": 370, "height": 274}, "anchorX": 0.5287, "anchorY": 0.7793, "scaleGroup": "small_dog", "zhName": "德国腊肠犬（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7885, "semiTransparentRatio": 0.0067, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.15, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g02", "pose": "happy", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 1.2326, "effectiveVisualHeight": 0.6596, "effectiveVisualWidth": 0.8907}, {"id": "pet_g03_shiba_idle", "category": "pets", "path": "assets/pets/pet_g03_shiba_idle.webp", "rawPath": "assets/pets/pet_g03_shiba_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 33506, "originalFileSize": 638415, "compressionRatio": 0.9475, "hasAlpha": true, "visibleBoundingBox": {"x": 124, "y": 80, "width": 312, "height": 364}, "anchorX": 0.5434, "anchorY": 0.8652, "scaleGroup": "medium_dog", "zhName": "赤柴犬（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7349, "semiTransparentRatio": 0.0052, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.48, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g03", "pose": "idle", "targetRelativeHeight": 0.82, "canvasHeightMultiplier": 1.1534, "effectiveVisualHeight": 0.82, "effectiveVisualWidth": 0.7029}, {"id": "pet_g03_shiba_sleep", "category": "pets", "path": "assets/pets/pet_g03_shiba_sleep.webp", "rawPath": "assets/pets/pet_g03_shiba_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 35654, "originalFileSize": 717101, "compressionRatio": 0.9503, "hasAlpha": true, "visibleBoundingBox": {"x": 82, "y": 131, "width": 350, "height": 265}, "anchorX": 0.518, "anchorY": 0.7734, "scaleGroup": "medium_dog", "zhName": "赤柴犬（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7158, "semiTransparentRatio": 0.0043, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.43, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g03", "pose": "sleep", "targetRelativeHeight": 0.82, "canvasHeightMultiplier": 1.1534, "effectiveVisualHeight": 0.597, "effectiveVisualWidth": 0.7885}, {"id": "pet_g03_shiba_happy", "category": "pets", "path": "assets/pets/pet_g03_shiba_happy.webp", "rawPath": "assets/pets/pet_g03_shiba_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 35262, "originalFileSize": 615795, "compressionRatio": 0.9427, "hasAlpha": true, "visibleBoundingBox": {"x": 124, "y": 78, "width": 327, "height": 366}, "anchorX": 0.5582, "anchorY": 0.8652, "scaleGroup": "medium_dog", "zhName": "赤柴犬（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7354, "semiTransparentRatio": 0.0063, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.0, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g03", "pose": "happy", "targetRelativeHeight": 0.82, "canvasHeightMultiplier": 1.1534, "effectiveVisualHeight": 0.8245, "effectiveVisualWidth": 0.7366}, {"id": "pet_g04_corgi_idle", "category": "pets", "path": "assets/pets/pet_g04_corgi_idle.webp", "rawPath": "assets/pets/pet_g04_corgi_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 35796, "originalFileSize": 681685, "compressionRatio": 0.9475, "hasAlpha": true, "visibleBoundingBox": {"x": 104, "y": 81, "width": 322, "height": 358}, "anchorX": 0.542, "anchorY": 0.8574, "scaleGroup": "small_dog", "zhName": "柯基（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6981, "semiTransparentRatio": 0.0051, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.12, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g04", "pose": "idle", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 0.9296, "effectiveVisualHeight": 0.65, "effectiveVisualWidth": 0.5846}, {"id": "pet_g04_corgi_sleep", "category": "pets", "path": "assets/pets/pet_g04_corgi_sleep.webp", "rawPath": "assets/pets/pet_g04_corgi_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 30282, "originalFileSize": 556699, "compressionRatio": 0.9456, "hasAlpha": true, "visibleBoundingBox": {"x": 62, "y": 139, "width": 385, "height": 245}, "anchorX": 0.5151, "anchorY": 0.75, "scaleGroup": "small_dog", "zhName": "柯基（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7782, "semiTransparentRatio": 0.0044, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.03, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g04", "pose": "sleep", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 0.9296, "effectiveVisualHeight": 0.4448, "effectiveVisualWidth": 0.699}, {"id": "pet_g04_corgi_happy", "category": "pets", "path": "assets/pets/pet_g04_corgi_happy.webp", "rawPath": "assets/pets/pet_g04_corgi_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 35364, "originalFileSize": 661481, "compressionRatio": 0.9465, "hasAlpha": true, "visibleBoundingBox": {"x": 74, "y": 72, "width": 352, "height": 367}, "anchorX": 0.5808, "anchorY": 0.8574, "scaleGroup": "small_dog", "zhName": "柯基（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7071, "semiTransparentRatio": 0.0051, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.02, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g04", "pose": "happy", "targetRelativeHeight": 0.65, "canvasHeightMultiplier": 0.9296, "effectiveVisualHeight": 0.6663, "effectiveVisualWidth": 0.6391}, {"id": "pet_g05_samoyed_idle", "category": "pets", "path": "assets/pets/pet_g05_samoyed_idle.webp", "rawPath": "assets/pets/pet_g05_samoyed_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 38786, "originalFileSize": 746603, "compressionRatio": 0.9481, "hasAlpha": true, "visibleBoundingBox": {"x": 82, "y": 55, "width": 379, "height": 413}, "anchorX": 0.5135, "anchorY": 0.9121, "scaleGroup": "large_dog", "zhName": "萨摩耶（待机）", "isHighRisk": true, "notes": "纯白萨摩耶待机：收紧背景阈值并修补细微描边缺口，保护白毛、蓬松耳毛与眼睛高光", "transparentRatio": 0.6115, "semiTransparentRatio": 0.0064, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.42, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g05", "pose": "idle", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2397, "effectiveVisualHeight": 1.0, "effectiveVisualWidth": 0.9177}, {"id": "pet_g05_samoyed_sleep", "category": "pets", "path": "assets/pets/pet_g05_samoyed_sleep.webp", "rawPath": "assets/pets/pet_g05_samoyed_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 37222, "originalFileSize": 711678, "compressionRatio": 0.9477, "hasAlpha": true, "visibleBoundingBox": {"x": 51, "y": 92, "width": 413, "height": 313}, "anchorX": 0.5884, "anchorY": 0.791, "scaleGroup": "large_dog", "zhName": "萨摩耶（睡觉）", "isHighRisk": true, "notes": "纯白萨摩耶睡姿：保护白毛主体，仅清除前爪与尾尖之间的小块纯白背景缝隙", "transparentRatio": 0.6296, "semiTransparentRatio": 0.0064, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.39, "holesRemoved": 1, "specialMode": "standard"}, "petCode": "g05", "pose": "sleep", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2397, "effectiveVisualHeight": 0.7579, "effectiveVisualWidth": 1.0}, {"id": "pet_g05_samoyed_happy", "category": "pets", "path": "assets/pets/pet_g05_samoyed_happy.webp", "rawPath": "assets/pets/pet_g05_samoyed_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 40334, "originalFileSize": 734283, "compressionRatio": 0.9451, "hasAlpha": true, "visibleBoundingBox": {"x": 82, "y": 52, "width": 398, "height": 406}, "anchorX": 0.5291, "anchorY": 0.8926, "scaleGroup": "large_dog", "zhName": "萨摩耶（开心）", "isHighRisk": true, "notes": "纯白萨摩耶开心态：保护白毛与摇尾动效线，清除臀部与翘尾间的纯白三角缝隙", "transparentRatio": 0.6181, "semiTransparentRatio": 0.0078, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.39, "holesRemoved": 1, "specialMode": "standard"}, "petCode": "g05", "pose": "happy", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2397, "effectiveVisualHeight": 0.9831, "effectiveVisualWidth": 0.9637}, {"id": "pet_g06_bordercollie_idle", "category": "pets", "path": "assets/pets/pet_g06_bordercollie_idle.webp", "rawPath": "assets/pets/pet_g06_bordercollie_idle.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 48712, "originalFileSize": 863823, "compressionRatio": 0.9436, "hasAlpha": true, "visibleBoundingBox": {"x": 105, "y": 62, "width": 356, "height": 405}, "anchorX": 0.5959, "anchorY": 0.9102, "scaleGroup": "large_dog", "zhName": "边境牧羊犬（待机）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6488, "semiTransparentRatio": 0.007, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.49, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g06", "pose": "idle", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2642, "effectiveVisualHeight": 1.0, "effectiveVisualWidth": 0.879}, {"id": "pet_g06_bordercollie_sleep", "category": "pets", "path": "assets/pets/pet_g06_bordercollie_sleep.webp", "rawPath": "assets/pets/pet_g06_bordercollie_sleep.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 40392, "originalFileSize": 726226, "compressionRatio": 0.9444, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 139, "width": 429, "height": 259}, "anchorX": 0.6411, "anchorY": 0.7773, "scaleGroup": "large_dog", "zhName": "边境牧羊犬（睡觉）", "isHighRisk": false, "notes": "", "transparentRatio": 0.7185, "semiTransparentRatio": 0.006, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.45, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g06", "pose": "sleep", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2642, "effectiveVisualHeight": 0.6395, "effectiveVisualWidth": 1.0593}, {"id": "pet_g06_bordercollie_happy", "category": "pets", "path": "assets/pets/pet_g06_bordercollie_happy.webp", "rawPath": "assets/pets/pet_g06_bordercollie_happy.png", "width": 512, "height": 512, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 51808, "originalFileSize": 863949, "compressionRatio": 0.94, "hasAlpha": true, "visibleBoundingBox": {"x": 66, "y": 59, "width": 418, "height": 393}, "anchorX": 0.561, "anchorY": 0.8828, "scaleGroup": "large_dog", "zhName": "边境牧羊犬（开心）", "isHighRisk": false, "notes": "", "transparentRatio": 0.6438, "semiTransparentRatio": 0.0103, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.12, "holesRemoved": 0, "specialMode": "standard"}, "petCode": "g06", "pose": "happy", "targetRelativeHeight": 1.0, "canvasHeightMultiplier": 1.2642, "effectiveVisualHeight": 0.9704, "effectiveVisualWidth": 1.0321}, {"id": "ing_cn_veggie", "category": "ingredients", "path": "assets/ingredients/ing_cn_veggie.webp", "rawPath": "assets/ingredients/ing_cn_veggie.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16002, "originalFileSize": 782514, "compressionRatio": 0.9796, "hasAlpha": true, "visibleBoundingBox": {"x": 40, "y": 30, "width": 187, "height": 200}, "anchorX": 0.5195, "anchorY": 0.5059, "scaleGroup": null, "zhName": "时令青菜", "isHighRisk": false, "notes": "清除小油菜与小葱捆绳间缝隙", "transparentRatio": 0.7194, "semiTransparentRatio": 0.0138, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.45, "holesRemoved": 2, "specialMode": "standard"}}, {"id": "ing_cn_tofu", "category": "ingredients", "path": "assets/ingredients/ing_cn_tofu.webp", "rawPath": "assets/ingredients/ing_cn_tofu.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 10560, "originalFileSize": 542140, "compressionRatio": 0.9805, "hasAlpha": true, "visibleBoundingBox": {"x": 33, "y": 60, "width": 192, "height": 143}, "anchorX": 0.502, "anchorY": 0.5117, "scaleGroup": null, "zhName": "鲜嫩豆腐", "isHighRisk": false, "notes": "保护嫩白豆腐主体", "transparentRatio": 0.7161, "semiTransparentRatio": 0.0094, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.55, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cn_shrimp", "category": "ingredients", "path": "assets/ingredients/ing_cn_shrimp.webp", "rawPath": "assets/ingredients/ing_cn_shrimp.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14562, "originalFileSize": 540804, "compressionRatio": 0.9731, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 57, "width": 165, "height": 149}, "anchorX": 0.4805, "anchorY": 0.5117, "scaleGroup": null, "zhName": "鲜活大虾", "isHighRisk": false, "notes": "清除大虾须脚间的小块白底空隙", "transparentRatio": 0.821, "semiTransparentRatio": 0.0201, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.49, "holesRemoved": 5, "specialMode": "standard"}}, {"id": "ing_cn_pork", "category": "ingredients", "path": "assets/ingredients/ing_cn_pork.webp", "rawPath": "assets/ingredients/ing_cn_pork.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13724, "originalFileSize": 677035, "compressionRatio": 0.9797, "hasAlpha": true, "visibleBoundingBox": {"x": 18, "y": 56, "width": 220, "height": 151}, "anchorX": 0.498, "anchorY": 0.5117, "scaleGroup": null, "zhName": "小排骨 / 五花肉", "isHighRisk": false, "notes": "", "transparentRatio": 0.7282, "semiTransparentRatio": 0.0078, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.54, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cn_redbean", "category": "ingredients", "path": "assets/ingredients/ing_cn_redbean.webp", "rawPath": "assets/ingredients/ing_cn_redbean.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13652, "originalFileSize": 722802, "compressionRatio": 0.9811, "hasAlpha": true, "visibleBoundingBox": {"x": 50, "y": 51, "width": 179, "height": 156}, "anchorX": 0.543, "anchorY": 0.502, "scaleGroup": null, "zhName": "蜜红豆", "isHighRisk": false, "notes": "", "transparentRatio": 0.7186, "semiTransparentRatio": 0.0077, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.32, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cn_matcha", "category": "ingredients", "path": "assets/ingredients/ing_cn_matcha.webp", "rawPath": "assets/ingredients/ing_cn_matcha.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12140, "originalFileSize": 651482, "compressionRatio": 0.9814, "hasAlpha": true, "visibleBoundingBox": {"x": 43, "y": 57, "width": 180, "height": 150}, "anchorX": 0.5176, "anchorY": 0.5137, "scaleGroup": null, "zhName": "宇治抹茶粉", "isHighRisk": false, "notes": "", "transparentRatio": 0.7168, "semiTransparentRatio": 0.0087, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.49, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_avocado", "category": "ingredients", "path": "assets/ingredients/ing_cl_avocado.webp", "rawPath": "assets/ingredients/ing_cl_avocado.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 9066, "originalFileSize": 528815, "compressionRatio": 0.9829, "hasAlpha": true, "visibleBoundingBox": {"x": 50, "y": 57, "width": 156, "height": 142}, "anchorX": 0.498, "anchorY": 0.498, "scaleGroup": null, "zhName": "智利牛油果", "isHighRisk": false, "notes": "", "transparentRatio": 0.7837, "semiTransparentRatio": 0.0069, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.15, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_salmon", "category": "ingredients", "path": "assets/ingredients/ing_cl_salmon.webp", "rawPath": "assets/ingredients/ing_cl_salmon.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13876, "originalFileSize": 760809, "compressionRatio": 0.9818, "hasAlpha": true, "visibleBoundingBox": {"x": 33, "y": 64, "width": 191, "height": 136}, "anchorX": 0.5, "anchorY": 0.5137, "scaleGroup": null, "zhName": "冰海三文鱼", "isHighRisk": false, "notes": "", "transparentRatio": 0.7108, "semiTransparentRatio": 0.0076, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_tomato", "category": "ingredients", "path": "assets/ingredients/ing_cl_tomato.webp", "rawPath": "assets/ingredients/ing_cl_tomato.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 10966, "originalFileSize": 590000, "compressionRatio": 0.9814, "hasAlpha": true, "visibleBoundingBox": {"x": 39, "y": 63, "width": 178, "height": 130}, "anchorX": 0.498, "anchorY": 0.498, "scaleGroup": null, "zhName": "阳光番茄", "isHighRisk": false, "notes": "", "transparentRatio": 0.7719, "semiTransparentRatio": 0.009, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.28, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_corn", "category": "ingredients", "path": "assets/ingredients/ing_cl_corn.webp", "rawPath": "assets/ingredients/ing_cl_corn.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15904, "originalFileSize": 740199, "compressionRatio": 0.9785, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 34, "width": 169, "height": 191}, "anchorX": 0.4883, "anchorY": 0.5039, "scaleGroup": null, "zhName": "甜玉米", "isHighRisk": false, "notes": "", "transparentRatio": 0.7318, "semiTransparentRatio": 0.0133, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.54, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_cheese", "category": "ingredients", "path": "assets/ingredients/ing_cl_cheese.webp", "rawPath": "assets/ingredients/ing_cl_cheese.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 10770, "originalFileSize": 623529, "compressionRatio": 0.9827, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 46, "width": 174, "height": 167}, "anchorX": 0.498, "anchorY": 0.5039, "scaleGroup": null, "zhName": "拉丝芝士", "isHighRisk": false, "notes": "", "transparentRatio": 0.686, "semiTransparentRatio": 0.0083, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.33, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_cl_berry", "category": "ingredients", "path": "assets/ingredients/ing_cl_berry.webp", "rawPath": "assets/ingredients/ing_cl_berry.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15098, "originalFileSize": 749633, "compressionRatio": 0.9799, "hasAlpha": true, "visibleBoundingBox": {"x": 40, "y": 55, "width": 176, "height": 149}, "anchorX": 0.498, "anchorY": 0.5039, "scaleGroup": null, "zhName": "新鲜浆果", "isHighRisk": false, "notes": "", "transparentRatio": 0.7397, "semiTransparentRatio": 0.0108, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.53, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_sp_herb", "category": "ingredients", "path": "assets/ingredients/ing_sp_herb.webp", "rawPath": "assets/ingredients/ing_sp_herb.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 20322, "originalFileSize": 714493, "compressionRatio": 0.9716, "hasAlpha": true, "visibleBoundingBox": {"x": 50, "y": 35, "width": 164, "height": 185}, "anchorX": 0.5137, "anchorY": 0.4961, "scaleGroup": null, "zhName": "窗台香草", "isHighRisk": false, "notes": "清除麻绳蝴蝶结环洞及香草枝叶间隙", "transparentRatio": 0.7861, "semiTransparentRatio": 0.0333, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.44, "holesRemoved": 14, "specialMode": "standard"}}, {"id": "ing_sp_driedfish", "category": "ingredients", "path": "assets/ingredients/ing_sp_driedfish.webp", "rawPath": "assets/ingredients/ing_sp_driedfish.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12002, "originalFileSize": 526417, "compressionRatio": 0.9772, "hasAlpha": true, "visibleBoundingBox": {"x": 40, "y": 65, "width": 177, "height": 126}, "anchorX": 0.5, "anchorY": 0.498, "scaleGroup": null, "zhName": "小鱼干", "isHighRisk": false, "notes": "", "transparentRatio": 0.834, "semiTransparentRatio": 0.0111, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.52, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_sp_mushroom", "category": "ingredients", "path": "assets/ingredients/ing_sp_mushroom.webp", "rawPath": "assets/ingredients/ing_sp_mushroom.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 11734, "originalFileSize": 601772, "compressionRatio": 0.9805, "hasAlpha": true, "visibleBoundingBox": {"x": 48, "y": 54, "width": 159, "height": 150}, "anchorX": 0.4961, "anchorY": 0.502, "scaleGroup": null, "zhName": "野生蘑菇", "isHighRisk": false, "notes": "", "transparentRatio": 0.7572, "semiTransparentRatio": 0.0097, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.36, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "ing_sp_honey", "category": "ingredients", "path": "assets/ingredients/ing_sp_honey.webp", "rawPath": "assets/ingredients/ing_sp_honey.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13912, "originalFileSize": 705576, "compressionRatio": 0.9803, "hasAlpha": true, "visibleBoundingBox": {"x": 62, "y": 45, "width": 166, "height": 182}, "anchorX": 0.5645, "anchorY": 0.5293, "scaleGroup": null, "zhName": "蜂蜜小罐", "isHighRisk": false, "notes": "", "transparentRatio": 0.7216, "semiTransparentRatio": 0.0095, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.53, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d01_shrimp_fried_rice", "category": "dishes", "path": "assets/dishes/dish_d01_shrimp_fried_rice.webp", "rawPath": "assets/dishes/dish_d01_shrimp_fried_rice.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 17878, "originalFileSize": 923080, "compressionRatio": 0.9806, "hasAlpha": true, "visibleBoundingBox": {"x": 31, "y": 23, "width": 194, "height": 197}, "anchorX": 0.498, "anchorY": 0.4727, "scaleGroup": null, "zhName": "黄金鲜虾蛋炒饭", "isHighRisk": false, "notes": "保留蛋炒饭热气与白瓷碗边缘", "transparentRatio": 0.6402, "semiTransparentRatio": 0.0132, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.5, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d02_gyoza", "category": "dishes", "path": "assets/dishes/dish_d02_gyoza.webp", "rawPath": "assets/dishes/dish_d02_gyoza.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15508, "originalFileSize": 776136, "compressionRatio": 0.98, "hasAlpha": true, "visibleBoundingBox": {"x": 26, "y": 37, "width": 205, "height": 168}, "anchorX": 0.5, "anchorY": 0.4707, "scaleGroup": null, "zhName": "青菜猪肉煎饺", "isHighRisk": false, "notes": "保留煎饺热气与浅盘边缘", "transparentRatio": 0.7096, "semiTransparentRatio": 0.0114, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.58, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d03_stewed_tofu", "category": "dishes", "path": "assets/dishes/dish_d03_stewed_tofu.webp", "rawPath": "assets/dishes/dish_d03_stewed_tofu.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16294, "originalFileSize": 812005, "compressionRatio": 0.9799, "hasAlpha": true, "visibleBoundingBox": {"x": 33, "y": 41, "width": 189, "height": 171}, "anchorX": 0.4961, "anchorY": 0.4922, "scaleGroup": null, "zhName": "葱香家常炖豆腐", "isHighRisk": false, "notes": "保留砂锅炖豆腐热气与白嫩豆腐", "transparentRatio": 0.6936, "semiTransparentRatio": 0.0141, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.49, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d04_matcha_dango", "category": "dishes", "path": "assets/dishes/dish_d04_matcha_dango.webp", "rawPath": "assets/dishes/dish_d04_matcha_dango.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15386, "originalFileSize": 838834, "compressionRatio": 0.9817, "hasAlpha": true, "visibleBoundingBox": {"x": 26, "y": 58, "width": 204, "height": 147}, "anchorX": 0.498, "anchorY": 0.5117, "scaleGroup": null, "zhName": "抹茶红豆小团子", "isHighRisk": false, "notes": "", "transparentRatio": 0.6699, "semiTransparentRatio": 0.008, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.58, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d05_pan_con_palta", "category": "dishes", "path": "assets/dishes/dish_d05_pan_con_palta.webp", "rawPath": "assets/dishes/dish_d05_pan_con_palta.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14448, "originalFileSize": 766526, "compressionRatio": 0.9812, "hasAlpha": true, "visibleBoundingBox": {"x": 34, "y": 58, "width": 187, "height": 152}, "anchorX": 0.4961, "anchorY": 0.5215, "scaleGroup": null, "zhName": "智利牛油果烤吐司", "isHighRisk": false, "notes": "", "transparentRatio": 0.7326, "semiTransparentRatio": 0.0075, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.53, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d06_pan_salmon", "category": "dishes", "path": "assets/dishes/dish_d06_pan_salmon.webp", "rawPath": "assets/dishes/dish_d06_pan_salmon.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14720, "originalFileSize": 771425, "compressionRatio": 0.9809, "hasAlpha": true, "visibleBoundingBox": {"x": 31, "y": 34, "width": 194, "height": 168}, "anchorX": 0.498, "anchorY": 0.459, "scaleGroup": null, "zhName": "香煎三文鱼配番茄", "isHighRisk": false, "notes": "", "transparentRatio": 0.6778, "semiTransparentRatio": 0.012, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d07_empanada", "category": "dishes", "path": "assets/dishes/dish_d07_empanada.webp", "rawPath": "assets/dishes/dish_d07_empanada.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16962, "originalFileSize": 904924, "compressionRatio": 0.9813, "hasAlpha": true, "visibleBoundingBox": {"x": 18, "y": 48, "width": 219, "height": 165}, "anchorX": 0.4961, "anchorY": 0.5078, "scaleGroup": null, "zhName": "拉丝芝士烤馅饼", "isHighRisk": false, "notes": "", "transparentRatio": 0.6319, "semiTransparentRatio": 0.01, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d08_completo", "category": "dishes", "path": "assets/dishes/dish_d08_completo.webp", "rawPath": "assets/dishes/dish_d08_completo.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15320, "originalFileSize": 818586, "compressionRatio": 0.9813, "hasAlpha": true, "visibleBoundingBox": {"x": 25, "y": 57, "width": 206, "height": 145}, "anchorX": 0.498, "anchorY": 0.5039, "scaleGroup": null, "zhName": "智利三色风味热狗", "isHighRisk": false, "notes": "", "transparentRatio": 0.6801, "semiTransparentRatio": 0.0079, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.53, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d10_avocado_shrimp_rice", "category": "dishes", "path": "assets/dishes/dish_d10_avocado_shrimp_rice.webp", "rawPath": "assets/dishes/dish_d10_avocado_shrimp_rice.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14932, "originalFileSize": 779488, "compressionRatio": 0.9808, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 31, "width": 174, "height": 181}, "anchorX": 0.498, "anchorY": 0.4727, "scaleGroup": null, "zhName": "牛油果鲜虾滑蛋饭", "isHighRisk": false, "notes": "", "transparentRatio": 0.6956, "semiTransparentRatio": 0.0102, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d11_tomato_egg_rice", "category": "dishes", "path": "assets/dishes/dish_d11_tomato_egg_rice.webp", "rawPath": "assets/dishes/dish_d11_tomato_egg_rice.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 19698, "originalFileSize": 1004938, "compressionRatio": 0.9804, "hasAlpha": true, "visibleBoundingBox": {"x": 28, "y": 20, "width": 200, "height": 208}, "anchorX": 0.498, "anchorY": 0.4824, "scaleGroup": null, "zhName": "黄金番茄炒蛋盖饭", "isHighRisk": false, "notes": "保留番茄炒蛋盖饭热气与白米饭", "transparentRatio": 0.5874, "semiTransparentRatio": 0.0152, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.54, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d12_corn_cheese_omelette", "category": "dishes", "path": "assets/dishes/dish_d12_corn_cheese_omelette.webp", "rawPath": "assets/dishes/dish_d12_corn_cheese_omelette.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14902, "originalFileSize": 740727, "compressionRatio": 0.9799, "hasAlpha": true, "visibleBoundingBox": {"x": 39, "y": 39, "width": 186, "height": 165}, "anchorX": 0.5137, "anchorY": 0.4727, "scaleGroup": null, "zhName": "甜玉米芝士鸡蛋饼", "isHighRisk": false, "notes": "清除铁锅把手孔并保留三缕柔白热气", "transparentRatio": 0.7233, "semiTransparentRatio": 0.0117, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 1, "specialMode": "preserve_steam"}}, {"id": "dish_d13_salmon_noodle", "category": "dishes", "path": "assets/dishes/dish_d13_salmon_noodle.webp", "rawPath": "assets/dishes/dish_d13_salmon_noodle.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 19160, "originalFileSize": 988782, "compressionRatio": 0.9806, "hasAlpha": true, "visibleBoundingBox": {"x": 25, "y": 24, "width": 206, "height": 204}, "anchorX": 0.498, "anchorY": 0.4902, "scaleGroup": null, "zhName": "番茄菌菇三文鱼暖胃面", "isHighRisk": false, "notes": "保留暖胃面热气", "transparentRatio": 0.6353, "semiTransparentRatio": 0.0161, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.53, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d14_honey_herb_salmon", "category": "dishes", "path": "assets/dishes/dish_d14_honey_herb_salmon.webp", "rawPath": "assets/dishes/dish_d14_honey_herb_salmon.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16290, "originalFileSize": 868203, "compressionRatio": 0.9812, "hasAlpha": true, "visibleBoundingBox": {"x": 20, "y": 32, "width": 216, "height": 175}, "anchorX": 0.498, "anchorY": 0.4648, "scaleGroup": null, "zhName": "香草蜜汁烤三文鱼", "isHighRisk": false, "notes": "保留烤三文鱼热气", "transparentRatio": 0.6419, "semiTransparentRatio": 0.0104, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "preserve_steam"}}, {"id": "dish_d16_matcha_pancake", "category": "dishes", "path": "assets/dishes/dish_d16_matcha_pancake.webp", "rawPath": "assets/dishes/dish_d16_matcha_pancake.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14716, "originalFileSize": 785906, "compressionRatio": 0.9813, "hasAlpha": true, "visibleBoundingBox": {"x": 32, "y": 49, "width": 192, "height": 163}, "anchorX": 0.498, "anchorY": 0.5078, "scaleGroup": null, "zhName": "抹茶红豆浆果松饼", "isHighRisk": false, "notes": "保护松饼顶部的雪白奶油", "transparentRatio": 0.6609, "semiTransparentRatio": 0.0081, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.56, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "dish_d17_cazuela_stew", "category": "dishes", "path": "assets/dishes/dish_d17_cazuela_stew.webp", "rawPath": "assets/dishes/dish_d17_cazuela_stew.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 20184, "originalFileSize": 1021215, "compressionRatio": 0.9802, "hasAlpha": true, "visibleBoundingBox": {"x": 21, "y": 32, "width": 214, "height": 190}, "anchorX": 0.498, "anchorY": 0.4941, "scaleGroup": null, "zhName": "跨半球排骨玉米暖心炖锅", "isHighRisk": true, "notes": "清除陶锅左右提耳镂空，严密保留上方四缕暖白热气", "transparentRatio": 0.617, "semiTransparentRatio": 0.0152, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.5, "holesRemoved": 2, "specialMode": "preserve_steam"}}, {"id": "dish_d18_pastel_de_choclo", "category": "dishes", "path": "assets/dishes/dish_d18_pastel_de_choclo.webp", "rawPath": "assets/dishes/dish_d18_pastel_de_choclo.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 15088, "originalFileSize": 781006, "compressionRatio": 0.9807, "hasAlpha": true, "visibleBoundingBox": {"x": 30, "y": 33, "width": 196, "height": 170}, "anchorX": 0.498, "anchorY": 0.459, "scaleGroup": null, "zhName": "黄金脆顶甜玉米派", "isHighRisk": true, "notes": "清除小圆陶锅左右提耳镂空，严密保留热气卷纹", "transparentRatio": 0.7231, "semiTransparentRatio": 0.0137, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.6, "holesRemoved": 2, "specialMode": "preserve_steam"}}, {"id": "dish_d19_seafood_hotpot", "category": "dishes", "path": "assets/dishes/dish_d19_seafood_hotpot.webp", "rawPath": "assets/dishes/dish_d19_seafood_hotpot.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 18290, "originalFileSize": 899671, "compressionRatio": 0.9797, "hasAlpha": true, "visibleBoundingBox": {"x": 31, "y": 35, "width": 194, "height": 177}, "anchorX": 0.498, "anchorY": 0.4805, "scaleGroup": null, "zhName": "山海团圆海鲜暖锅", "isHighRisk": true, "notes": "清除海鲜暖锅左右提耳镂空，保留热气与嫩豆腐", "transparentRatio": 0.6777, "semiTransparentRatio": 0.0145, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.48, "holesRemoved": 2, "specialMode": "preserve_steam"}}, {"id": "dish_d20_matcha_berry_cake", "category": "dishes", "path": "assets/dishes/dish_d20_matcha_berry_cake.webp", "rawPath": "assets/dishes/dish_d20_matcha_berry_cake.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 14144, "originalFileSize": 721283, "compressionRatio": 0.9804, "hasAlpha": true, "visibleBoundingBox": {"x": 49, "y": 23, "width": 158, "height": 213}, "anchorX": 0.498, "anchorY": 0.5039, "scaleGroup": null, "zhName": "双层抹茶浆果庆典蛋糕", "isHighRisk": false, "notes": "", "transparentRatio": 0.6973, "semiTransparentRatio": 0.0108, "processing": {"mode": "cutout", "bgRgb": [255.0, 255.0, 255.0], "bgStd": 0.54, "holesRemoved": 0, "specialMode": "standard"}}, {"id": "stamp_flower", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_flower.webp", "rawPath": "assets/ui/stamps/stamp_flower.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 11042, "originalFileSize": 858559, "compressionRatio": 0.9871, "hasAlpha": true, "visibleBoundingBox": {"x": 41, "y": 51, "width": 174, "height": 155}, "anchorX": 0.498, "anchorY": 0.5, "scaleGroup": null, "zhName": "小红花奖励贴纸", "isHighRisk": true, "notes": "", "transparentRatio": 0.7078, "semiTransparentRatio": 0.0085, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_pat", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_pat.webp", "rawPath": "assets/ui/stamps/stamp_pat.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 10240, "originalFileSize": 768442, "compressionRatio": 0.9867, "hasAlpha": true, "visibleBoundingBox": {"x": 30, "y": 42, "width": 188, "height": 171}, "anchorX": 0.4824, "anchorY": 0.4961, "scaleGroup": null, "zhName": "摸头安抚印章", "isHighRisk": false, "notes": "", "transparentRatio": 0.7362, "semiTransparentRatio": 0.0117, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_heart", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_heart.webp", "rawPath": "assets/ui/stamps/stamp_heart.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12116, "originalFileSize": 957570, "compressionRatio": 0.9873, "hasAlpha": true, "visibleBoundingBox": {"x": 32, "y": 49, "width": 192, "height": 162}, "anchorX": 0.498, "anchorY": 0.5059, "scaleGroup": null, "zhName": "暖粉胖胖爱心贴纸", "isHighRisk": false, "notes": "", "transparentRatio": 0.6437, "semiTransparentRatio": 0.008, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_sun", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_sun.webp", "rawPath": "assets/ui/stamps/stamp_sun.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16184, "originalFileSize": 1323546, "compressionRatio": 0.9878, "hasAlpha": true, "visibleBoundingBox": {"x": 18, "y": 19, "width": 220, "height": 218}, "anchorX": 0.498, "anchorY": 0.498, "scaleGroup": null, "zhName": "早安小太阳贴纸", "isHighRisk": false, "notes": "", "transparentRatio": 0.5082, "semiTransparentRatio": 0.0128, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_moon", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_moon.webp", "rawPath": "assets/ui/stamps/stamp_moon.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 13752, "originalFileSize": 958275, "compressionRatio": 0.9856, "hasAlpha": true, "visibleBoundingBox": {"x": 38, "y": 27, "width": 180, "height": 201}, "anchorX": 0.498, "anchorY": 0.4961, "scaleGroup": null, "zhName": "晚安小月亮贴纸", "isHighRisk": false, "notes": "", "transparentRatio": 0.6546, "semiTransparentRatio": 0.0114, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_paw", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_paw.webp", "rawPath": "assets/ui/stamps/stamp_paw.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 16336, "originalFileSize": 1423852, "compressionRatio": 0.9885, "hasAlpha": true, "visibleBoundingBox": {"x": 20, "y": 26, "width": 216, "height": 206}, "anchorX": 0.498, "anchorY": 0.502, "scaleGroup": null, "zhName": "猫狗梅花爪印印章", "isHighRisk": false, "notes": "", "transparentRatio": 0.476, "semiTransparentRatio": 0.0109, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_cheers", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_cheers.webp", "rawPath": "assets/ui/stamps/stamp_cheers.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12672, "originalFileSize": 847102, "compressionRatio": 0.985, "hasAlpha": true, "visibleBoundingBox": {"x": 23, "y": 50, "width": 210, "height": 156}, "anchorX": 0.498, "anchorY": 0.498, "scaleGroup": null, "zhName": "跨时差干杯贴纸", "isHighRisk": false, "notes": "", "transparentRatio": 0.6674, "semiTransparentRatio": 0.0102, "processing": {"mode": "preserve_alpha"}}, {"id": "stamp_rescue", "category": "ui_stamps", "path": "assets/ui/stamps/stamp_rescue.webp", "rawPath": "assets/ui/stamps/stamp_rescue.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 9456, "originalFileSize": 740784, "compressionRatio": 0.9872, "hasAlpha": true, "visibleBoundingBox": {"x": 59, "y": 47, "width": 138, "height": 163}, "anchorX": 0.498, "anchorY": 0.5, "scaleGroup": null, "zhName": "小家保卫勋章", "isHighRisk": false, "notes": "", "transparentRatio": 0.745, "semiTransparentRatio": 0.0073, "processing": {"mode": "preserve_alpha"}}, {"id": "bubble_heart", "category": "ui_bubbles", "path": "assets/ui/bubbles/bubble_heart.webp", "rawPath": "assets/ui/bubbles/bubble_heart.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 11300, "originalFileSize": 1061026, "compressionRatio": 0.9893, "hasAlpha": true, "visibleBoundingBox": {"x": 27, "y": 34, "width": 203, "height": 190}, "anchorX": 0.5, "anchorY": 0.502, "scaleGroup": null, "zhName": "爱心气泡", "isHighRisk": true, "notes": "", "transparentRatio": 0.5581, "semiTransparentRatio": 0.0095, "processing": {"mode": "preserve_alpha"}}, {"id": "bubble_zzz", "category": "ui_bubbles", "path": "assets/ui/bubbles/bubble_zzz.webp", "rawPath": "assets/ui/bubbles/bubble_zzz.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12534, "originalFileSize": 1164185, "compressionRatio": 0.9892, "hasAlpha": true, "visibleBoundingBox": {"x": 26, "y": 34, "width": 204, "height": 195}, "anchorX": 0.498, "anchorY": 0.5117, "scaleGroup": null, "zhName": "睡觉 Zzz 气泡", "isHighRisk": false, "notes": "", "transparentRatio": 0.5465, "semiTransparentRatio": 0.0093, "processing": {"mode": "preserve_alpha"}}, {"id": "bubble_miss", "category": "ui_bubbles", "path": "assets/ui/bubbles/bubble_miss.webp", "rawPath": "assets/ui/bubbles/bubble_miss.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 8550, "originalFileSize": 842389, "compressionRatio": 0.9899, "hasAlpha": true, "visibleBoundingBox": {"x": 33, "y": 44, "width": 190, "height": 175}, "anchorX": 0.498, "anchorY": 0.5117, "scaleGroup": null, "zhName": "想念省略号 + 爪印气泡", "isHighRisk": false, "notes": "", "transparentRatio": 0.6184, "semiTransparentRatio": 0.009, "processing": {"mode": "preserve_alpha"}}, {"id": "bubble_yum", "category": "ui_bubbles", "path": "assets/ui/bubbles/bubble_yum.webp", "rawPath": "assets/ui/bubbles/bubble_yum.png", "width": 256, "height": 256, "originalWidth": 1024, "originalHeight": 1024, "fileSize": 12330, "originalFileSize": 1116544, "compressionRatio": 0.989, "hasAlpha": true, "visibleBoundingBox": {"x": 26, "y": 35, "width": 204, "height": 190}, "anchorX": 0.498, "anchorY": 0.5059, "scaleGroup": null, "zhName": "馋饭小勺子 + 星星气泡", "isHighRisk": false, "notes": "", "transparentRatio": 0.5508, "semiTransparentRatio": 0.0094, "processing": {"mode": "preserve_alpha"}}]};
+    const VALIDATION = {"passed": true, "totalAssets": 110, "totalMB": 3.59, "originalTotalMB": 85.0, "errorCount": 0, "warningCount": 0, "errors": [], "warnings": [], "checks": [{"id": "bg_1f_day", "category": "bg", "status": "ok", "notes": []}, {"id": "bg_1f_night", "category": "bg", "status": "ok", "notes": []}, {"id": "pet_c01_siamese_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1007, "brightWhiteFringeRatio": 0.0099, "meanFringeLum": 142.9}}, {"id": "pet_g01_yellowdog_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1194, "brightWhiteFringeRatio": 0.0059, "meanFringeLum": 174.6}}, {"id": "dish_d09_salmon_avocado_ochazuke", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 525, "brightWhiteFringeRatio": 0.1048, "meanFringeLum": 171.3}}, {"id": "dish_d15_matcha_basque", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 399, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 145.6}}, {"id": "sky_summer_day", "category": "sky", "status": "ok", "notes": []}, {"id": "sky_mild_day", "category": "sky", "status": "ok", "notes": []}, {"id": "sky_winter_day", "category": "sky", "status": "ok", "notes": []}, {"id": "sky_sunset_glow", "category": "sky", "status": "ok", "notes": []}, {"id": "sky_starry_night", "category": "sky", "status": "ok", "notes": []}, {"id": "obj_basket_china", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 1160, "brightWhiteFringeRatio": 0.0069, "meanFringeLum": 147.3}}, {"id": "obj_basket_chile", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 1085, "brightWhiteFringeRatio": 0.0018, "meanFringeLum": 158.4}}, {"id": "obj_pot_idle", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 901, "brightWhiteFringeRatio": 0.0044, "meanFringeLum": 121.9}}, {"id": "obj_pot_cooking", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 2163, "brightWhiteFringeRatio": 0.086, "meanFringeLum": 187.9}}, {"id": "obj_meal_cloche", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 20965, "brightWhiteFringeRatio": 0.2249, "meanFringeLum": 233.6}, "glassSemiRatio": 0.0832}, {"id": "obj_herb_healthy", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 3517, "brightWhiteFringeRatio": 0.0077, "meanFringeLum": 166.8}}, {"id": "obj_herb_thirsty", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 4091, "brightWhiteFringeRatio": 0.0196, "meanFringeLum": 152.3}}, {"id": "obj_dust_bunny", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 3934, "brightWhiteFringeRatio": 0.1604, "meanFringeLum": 211.1}}, {"id": "obj_paw_note", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 931, "brightWhiteFringeRatio": 0.0021, "meanFringeLum": 181.6}}, {"id": "obj_fridge_rescue_note", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 908, "brightWhiteFringeRatio": 0.0022, "meanFringeLum": 171.5}}, {"id": "obj_hook_winter", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 1617, "brightWhiteFringeRatio": 0.013, "meanFringeLum": 147.6}}, {"id": "obj_hook_summer", "category": "objects", "status": "ok", "notes": [], "halo": {"fringePixels": 998, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 172.9}}, {"id": "trinket_mini_pot", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 368, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 130.0}}, {"id": "trinket_mini_broom", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 506, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 152.1}}, {"id": "trinket_sun_moon", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 470, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 145.5}}, {"id": "trinket_star_globe", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 358, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 128.5}}, {"id": "trinket_fish_cookie", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 454, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 179.7}}, {"id": "trinket_pinecone", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 674, "brightWhiteFringeRatio": 0.0015, "meanFringeLum": 152.3}}, {"id": "trinket_marble", "category": "trinkets", "status": "ok", "notes": [], "halo": {"fringePixels": 265, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 111.8}}, {"id": "pet_c01_siamese_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1058, "brightWhiteFringeRatio": 0.0057, "meanFringeLum": 179.9}}, {"id": "pet_c01_siamese_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1281, "brightWhiteFringeRatio": 0.0156, "meanFringeLum": 143.2}}, {"id": "pet_c02_orange_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1056, "brightWhiteFringeRatio": 0.0066, "meanFringeLum": 161.2}}, {"id": "pet_c02_orange_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 979, "brightWhiteFringeRatio": 0.0102, "meanFringeLum": 176.4}}, {"id": "pet_c02_orange_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1456, "brightWhiteFringeRatio": 0.011, "meanFringeLum": 162.1}}, {"id": "pet_c03_tuxedo_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 941, "brightWhiteFringeRatio": 0.0244, "meanFringeLum": 162.8}}, {"id": "pet_c03_tuxedo_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 878, "brightWhiteFringeRatio": 0.0228, "meanFringeLum": 171.1}}, {"id": "pet_c03_tuxedo_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1312, "brightWhiteFringeRatio": 0.0168, "meanFringeLum": 159.1}}, {"id": "pet_c04_calico_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1068, "brightWhiteFringeRatio": 0.0075, "meanFringeLum": 174.1}}, {"id": "pet_c04_calico_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1062, "brightWhiteFringeRatio": 0.0056, "meanFringeLum": 186.9}}, {"id": "pet_c04_calico_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1340, "brightWhiteFringeRatio": 0.0097, "meanFringeLum": 170.2}}, {"id": "pet_c05_black_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1215, "brightWhiteFringeRatio": 0.0173, "meanFringeLum": 138.2}}, {"id": "pet_c05_black_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1457, "brightWhiteFringeRatio": 0.0275, "meanFringeLum": 167.6}}, {"id": "pet_c05_black_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1449, "brightWhiteFringeRatio": 0.0097, "meanFringeLum": 128.2}}, {"id": "pet_c06_britishblue_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 988, "brightWhiteFringeRatio": 0.0152, "meanFringeLum": 154.2}}, {"id": "pet_c06_britishblue_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1205, "brightWhiteFringeRatio": 0.0149, "meanFringeLum": 165.3}}, {"id": "pet_c06_britishblue_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1353, "brightWhiteFringeRatio": 0.0067, "meanFringeLum": 147.3}}, {"id": "pet_g01_yellowdog_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 916, "brightWhiteFringeRatio": 0.0055, "meanFringeLum": 189.9}}, {"id": "pet_g01_yellowdog_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1391, "brightWhiteFringeRatio": 0.005, "meanFringeLum": 179.0}}, {"id": "pet_g02_dachshund_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1041, "brightWhiteFringeRatio": 0.0096, "meanFringeLum": 134.6}}, {"id": "pet_g02_dachshund_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 882, "brightWhiteFringeRatio": 0.0079, "meanFringeLum": 135.6}}, {"id": "pet_g02_dachshund_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1335, "brightWhiteFringeRatio": 0.0082, "meanFringeLum": 136.8}}, {"id": "pet_g03_shiba_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1054, "brightWhiteFringeRatio": 0.0066, "meanFringeLum": 173.0}}, {"id": "pet_g03_shiba_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 892, "brightWhiteFringeRatio": 0.0011, "meanFringeLum": 184.9}}, {"id": "pet_g03_shiba_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1281, "brightWhiteFringeRatio": 0.0078, "meanFringeLum": 171.4}}, {"id": "pet_g04_corgi_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1056, "brightWhiteFringeRatio": 0.0047, "meanFringeLum": 168.3}}, {"id": "pet_g04_corgi_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 872, "brightWhiteFringeRatio": 0.008, "meanFringeLum": 170.0}}, {"id": "pet_g04_corgi_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1036, "brightWhiteFringeRatio": 0.0048, "meanFringeLum": 156.9}}, {"id": "pet_g05_samoyed_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1295, "brightWhiteFringeRatio": 0.0888, "meanFringeLum": 208.9}, "interiorIntegrity": 0.9947}, {"id": "pet_g05_samoyed_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1263, "brightWhiteFringeRatio": 0.1283, "meanFringeLum": 200.8}, "interiorIntegrity": 0.9932}, {"id": "pet_g05_samoyed_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1582, "brightWhiteFringeRatio": 0.0619, "meanFringeLum": 201.8}, "interiorIntegrity": 0.9903}, {"id": "pet_g06_bordercollie_idle", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1419, "brightWhiteFringeRatio": 0.0099, "meanFringeLum": 157.7}}, {"id": "pet_g06_bordercollie_sleep", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 1207, "brightWhiteFringeRatio": 0.0133, "meanFringeLum": 159.3}}, {"id": "pet_g06_bordercollie_happy", "category": "pets", "status": "ok", "notes": [], "halo": {"fringePixels": 2049, "brightWhiteFringeRatio": 0.0063, "meanFringeLum": 163.5}}, {"id": "ing_cn_veggie", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 654, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 131.4}}, {"id": "ing_cn_tofu", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 476, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 157.6}}, {"id": "ing_cn_shrimp", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 968, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 122.6}}, {"id": "ing_cn_pork", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 370, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 131.1}}, {"id": "ing_cn_redbean", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 361, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 143.6}}, {"id": "ing_cn_matcha", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 432, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 98.6}}, {"id": "ing_cl_avocado", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 344, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 115.0}}, {"id": "ing_cl_salmon", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 381, "brightWhiteFringeRatio": 0.0026, "meanFringeLum": 156.1}}, {"id": "ing_cl_tomato", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 430, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 134.2}}, {"id": "ing_cl_corn", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 636, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 168.3}}, {"id": "ing_cl_cheese", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 407, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 171.7}}, {"id": "ing_cl_berry", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 521, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 109.9}}, {"id": "ing_sp_herb", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 1586, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 121.7}}, {"id": "ing_sp_driedfish", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 539, "brightWhiteFringeRatio": 0.0019, "meanFringeLum": 121.7}}, {"id": "ing_sp_mushroom", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 459, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 132.8}}, {"id": "ing_sp_honey", "category": "ingredients", "status": "ok", "notes": [], "halo": {"fringePixels": 469, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 129.0}}, {"id": "dish_d01_shrimp_fried_rice", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 630, "brightWhiteFringeRatio": 0.127, "meanFringeLum": 175.4}}, {"id": "dish_d02_gyoza", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 576, "brightWhiteFringeRatio": 0.1875, "meanFringeLum": 175.9}}, {"id": "dish_d03_stewed_tofu", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 728, "brightWhiteFringeRatio": 0.2019, "meanFringeLum": 171.1}}, {"id": "dish_d04_matcha_dango", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 405, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 119.3}}, {"id": "dish_d05_pan_con_palta", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 366, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 122.1}}, {"id": "dish_d06_pan_salmon", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 605, "brightWhiteFringeRatio": 0.1719, "meanFringeLum": 174.7}}, {"id": "dish_d07_empanada", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 470, "brightWhiteFringeRatio": 0.0468, "meanFringeLum": 154.8}}, {"id": "dish_d08_completo", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 370, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 132.4}}, {"id": "dish_d10_avocado_shrimp_rice", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 522, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 157.2}}, {"id": "dish_d11_tomato_egg_rice", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 768, "brightWhiteFringeRatio": 0.2565, "meanFringeLum": 194.0}}, {"id": "dish_d12_corn_cheese_omelette", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 576, "brightWhiteFringeRatio": 0.0868, "meanFringeLum": 144.5}}, {"id": "dish_d13_salmon_noodle", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 757, "brightWhiteFringeRatio": 0.1281, "meanFringeLum": 185.5}}, {"id": "dish_d14_honey_herb_salmon", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 493, "brightWhiteFringeRatio": 0.1907, "meanFringeLum": 172.9}}, {"id": "dish_d16_matcha_pancake", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 396, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 143.2}}, {"id": "dish_d17_cazuela_stew", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 726, "brightWhiteFringeRatio": 0.1556, "meanFringeLum": 172.5}}, {"id": "dish_d18_pastel_de_choclo", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 658, "brightWhiteFringeRatio": 0.152, "meanFringeLum": 189.2}}, {"id": "dish_d19_seafood_hotpot", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 705, "brightWhiteFringeRatio": 0.1163, "meanFringeLum": 163.4}}, {"id": "dish_d20_matcha_berry_cake", "category": "dishes", "status": "ok", "notes": [], "halo": {"fringePixels": 505, "brightWhiteFringeRatio": 0.0416, "meanFringeLum": 154.4}}, {"id": "stamp_flower", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 404, "brightWhiteFringeRatio": 0.4752, "meanFringeLum": 228.0}, "nativeAlphaMeanDiff": 0.03}, {"id": "stamp_pat", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 556, "brightWhiteFringeRatio": 0.4874, "meanFringeLum": 232.0}, "nativeAlphaMeanDiff": 0.06}, {"id": "stamp_heart", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 408, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 214.0}, "nativeAlphaMeanDiff": 0.04}, {"id": "stamp_sun", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 637, "brightWhiteFringeRatio": 0.6107, "meanFringeLum": 237.0}, "nativeAlphaMeanDiff": 0.05}, {"id": "stamp_moon", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 534, "brightWhiteFringeRatio": 0.4532, "meanFringeLum": 229.3}, "nativeAlphaMeanDiff": 0.04}, {"id": "stamp_paw", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 541, "brightWhiteFringeRatio": 0.4972, "meanFringeLum": 223.4}, "nativeAlphaMeanDiff": 0.06}, {"id": "stamp_cheers", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 476, "brightWhiteFringeRatio": 0.9937, "meanFringeLum": 250.8}, "nativeAlphaMeanDiff": 0.05}, {"id": "stamp_rescue", "category": "ui_stamps", "status": "ok", "notes": [], "halo": {"fringePixels": 344, "brightWhiteFringeRatio": 0.5291, "meanFringeLum": 229.7}, "nativeAlphaMeanDiff": 0.02}, {"id": "bubble_heart", "category": "ui_bubbles", "status": "ok", "notes": [], "halo": {"fringePixels": 447, "brightWhiteFringeRatio": 0.4765, "meanFringeLum": 228.3}, "nativeAlphaMeanDiff": 0.04}, {"id": "bubble_zzz", "category": "ui_bubbles", "status": "ok", "notes": [], "halo": {"fringePixels": 458, "brightWhiteFringeRatio": 0.5087, "meanFringeLum": 230.7}, "nativeAlphaMeanDiff": 0.04}, {"id": "bubble_miss", "category": "ui_bubbles", "status": "ok", "notes": [], "halo": {"fringePixels": 395, "brightWhiteFringeRatio": 0.0, "meanFringeLum": 214.6}, "nativeAlphaMeanDiff": 0.05}, {"id": "bubble_yum", "category": "ui_bubbles", "status": "ok", "notes": [], "halo": {"fringePixels": 450, "brightWhiteFringeRatio": 0.5067, "meanFringeLum": 230.4}, "nativeAlphaMeanDiff": 0.04}]};
+
+    const CAT_LABELS = {
+      all: "全部",
+      bg: "主背景",
+      sky: "天空",
+      pets: "宠物",
+      objects: "物件",
+      trinkets: "信物",
+      ingredients: "食材",
+      dishes: "料理",
+      ui_stamps: "印章",
+      ui_bubbles: "气泡"
+    };
+
+    const state = {
+      bgClass: "surface-checker",
+      tab: "highrisk",
+      cat: "all",
+      query: "",
+      hrCompare: true,
+      hrMask: false,
+      allCompare: false,
+      allMask: false,
+      lineupPose: "idle",
+      sceneTime: "night",
+      modalAsset: null,
+      modalView: "webp",
+      modalZoom: 1,
+      modalOverlay: true
+    };
+
+    function fmtSize(bytes) {
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + " MB";
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    function webpUrl(a) { return "../public/" + a.path; }
+    function rawUrl(a) { return "../work/raw-assets/" + a.rawPath; }
+    function maskUrl(a) { return "../work/masks/" + a.id + "_mask.png"; }
+
+    // Stats bar
+    function renderStats() {
+      const savedPct = ((1 - MANIFEST.totalBytes / MANIFEST.originalTotalBytes) * 100).toFixed(1);
+      const hrCount = MANIFEST.assets.filter(a => a.isHighRisk).length;
+      document.getElementById("highRiskCount").textContent = hrCount;
+      const bar = document.getElementById("statsBar");
+      bar.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">素材总数 / 自动校验</div>
+          <div class="stat-value">${MANIFEST.total} / 110</div>
+          <div class="stat-sub">${VALIDATION.passed ? "✓ 全部通过自动校验" : "✗ 存在错误"}（警告 ${VALIDATION.warningCount}）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">原始 PNG 总大小</div>
+          <div class="stat-value">${MANIFEST.originalTotalMB.toFixed(2)} MB</div>
+          <div class="stat-sub">原始压缩包保持原样</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">处理后 WebP 总大小</div>
+          <div class="stat-value">${MANIFEST.totalMB.toFixed(2)} MB</div>
+          <div class="stat-sub">体积减少 ${savedPct}%（目标 6~10 MB 内）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">宠物与独立物件</div>
+          <div class="stat-value">36 宠 / 55 物件菜品</div>
+          <div class="stat-sub">12 原生透明 UI 保留白边</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">重点人工核验素材</div>
+          <div class="stat-value">${hrCount} 张</div>
+          <div class="stat-sub">萨摩耶 / 玻璃罩 / 慢炖锅 / 毛球 / 鱼饼干等</div>
+        </div>
+      `;
+    }
+
+    function makeCard(a, compare, maskMode) {
+      const card = document.createElement("div");
+      card.className = "card" + (a.isHighRisk ? " high-risk" : "");
+      card.addEventListener("click", () => openModal(a));
+
+      const compPct = (a.compressionRatio * 100).toFixed(0);
+      const imgSrc = (maskMode && a.hasAlpha) ? maskUrl(a) : webpUrl(a);
+      const stageHtml = compare
+        ? `<div class="card-stage split">
+             <div class="split-pane surface-cream">
+               <span class="split-tag">原图 PNG</span>
+               <img src="${rawUrl(a)}" loading="lazy" alt="${a.id} raw" />
+             </div>
+             <div class="split-pane ${state.bgClass}">
+               <span class="split-tag">${maskMode && a.hasAlpha ? "Alpha 遮罩" : "处理后 WebP"}</span>
+               <img src="${imgSrc}" loading="lazy" alt="${a.id}" />
+             </div>
+             ${a.isHighRisk ? '<span class="badge-risk">重点</span>' : ''}
+           </div>`
+        : `<div class="card-stage ${state.bgClass}">
+             <img src="${imgSrc}" loading="lazy" alt="${a.id}" />
+             ${a.isHighRisk ? '<span class="badge-risk">重点</span>' : ''}
+           </div>`;
+
+      card.innerHTML = `
+        ${stageHtml}
+        <div class="card-body">
+          <div class="card-id">${a.id}</div>
+          <div class="card-zh">${a.zhName}</div>
+          <div class="card-meta">
+            <span class="meta-tag">${CAT_LABELS[a.category] || a.category}</span>
+            <span class="meta-tag">${a.width}×${a.height}</span>
+            <span class="meta-tag">${fmtSize(a.originalFileSize)} → ${fmtSize(a.fileSize)} (-${compPct}%)</span>
+            ${a.hasAlpha ? `<span class="meta-tag">透明 ${(a.transparentRatio * 100).toFixed(0)}%</span>` : '<span class="meta-tag">不透明</span>'}
+          </div>
+          ${a.notes ? `<div class="card-note">${a.notes}</div>` : ''}
+        </div>
+      `;
+      return card;
+    }
+
+    function renderHighRisk() {
+      const grid = document.getElementById("highRiskGrid");
+      grid.className = "grid" + (state.hrCompare ? " compare-mode" : "");
+      grid.innerHTML = "";
+      MANIFEST.assets.filter(a => a.isHighRisk).forEach(a => {
+        grid.appendChild(makeCard(a, state.hrCompare, state.hrMask));
+      });
+    }
+
+    function renderCatFilters() {
+      const wrap = document.getElementById("catFilters");
+      const cats = ["all", "bg", "sky", "pets", "objects", "trinkets", "ingredients", "dishes", "ui_stamps", "ui_bubbles"];
+      wrap.innerHTML = cats.map(c => {
+        const count = c === "all" ? MANIFEST.total : (MANIFEST.categories[c]?.count || 0);
+        return `<button class="cat-chip ${state.cat === c ? 'active' : ''}" data-cat="${c}">${CAT_LABELS[c]} (${count})</button>`;
+      }).join("");
+      wrap.querySelectorAll(".cat-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cat = btn.dataset.cat;
+          renderCatFilters();
+          renderAllGrid();
+        });
+      });
+    }
+
+    function renderAllGrid() {
+      const grid = document.getElementById("allGrid");
+      grid.className = "grid" + (state.allCompare ? " compare-mode" : "");
+      grid.innerHTML = "";
+      const q = state.query.trim().toLowerCase();
+      const filtered = MANIFEST.assets.filter(a => {
+        if (state.cat !== "all" && a.category !== state.cat) return false;
+        if (q && !a.id.toLowerCase().includes(q) && !a.zhName.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("shownCount").textContent = filtered.length;
+      filtered.forEach(a => grid.appendChild(makeCard(a, state.allCompare, state.allMask)));
+    }
+
+    function renderPetsTrio() {
+      const container = document.getElementById("petTrioList");
+      container.innerHTML = "";
+      const pets = MANIFEST.assets.filter(a => a.category === "pets");
+      const byCode = {};
+      pets.forEach(p => {
+        if (!byCode[p.petCode]) byCode[p.petCode] = {};
+        byCode[p.petCode][p.pose] = p;
+      });
+      const order = ["g01","g05","g06","g03","g02","g04","c01","c02","c03","c04","c05","c06"];
+      const REF_H = 148;
+      order.forEach(code => {
+        const group = byCode[code];
+        if (!group) return;
+        const idle = group.idle;
+        const baseName = idle.zhName.replace(/（.*?）/g, "");
+        const row = document.createElement("div");
+        row.className = "pet-trio-row";
+        row.innerHTML = `
+          <div class="pet-trio-head">
+            <div><strong>${code.toUpperCase()} · ${baseName}</strong> <span class="meta-tag">${idle.scaleGroup}</span> <span class="meta-tag">相对高度 ${idle.targetRelativeHeight.toFixed(2)}</span></div>
+            <div style="font-size:12px;color:#7B604E;">点击任意姿态可放大检查毛发边缘与脚底锚点</div>
+          </div>
+          <div class="pet-trio-stages"></div>
+        `;
+        const stages = row.querySelector(".pet-trio-stages");
+        ["idle", "sleep", "happy"].forEach(pose => {
+          const a = group[pose];
+          const box = document.createElement("div");
+          box.className = "pet-pose-box " + state.bgClass;
+          const canvasH = REF_H * a.canvasHeightMultiplier;
+          // Shift down by (1 - anchorY) * canvasH so exact foot baseline lands right on bottom floor line!
+          const offsetY = (1 - a.anchorY) * canvasH;
+          box.innerHTML = `
+            <span class="pet-pose-label">${pose} · 视觉高 ${a.effectiveVisualHeight.toFixed(2)} · anchorY ${a.anchorY}</span>
+            <img class="pet-pose-sprite" src="${webpUrl(a)}"
+                 style="height:${canvasH.toFixed(1)}px; width:${canvasH.toFixed(1)}px; transform: translate(-${(a.anchorX * 100).toFixed(1)}%, ${offsetY.toFixed(1)}px);" />
+            <div class="pet-pose-floor"></div>
+          `;
+          box.addEventListener("click", () => openModal(a));
+          stages.appendChild(box);
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderLineup() {
+      const stage = document.getElementById("lineupStage");
+      stage.className = "lineup-stage " + state.bgClass;
+      const pets = MANIFEST.assets.filter(a => a.category === "pets" && a.pose === state.lineupPose);
+      const order = ["g01","g05","g06","g03","g02","g04","c01","c02","c03","c04","c05","c06"];
+      const byCode = Object.fromEntries(pets.map(p => [p.petCode, p]));
+      const REF_H = 122;
+      stage.innerHTML = '<div class="lineup-floor-bar"></div>';
+      order.forEach(code => {
+        const a = byCode[code];
+        if (!a) return;
+        const canvasH = REF_H * a.canvasHeightMultiplier;
+        const visW = Math.max(78, REF_H * a.effectiveVisualWidth + 8);
+        const offsetY = (1 - a.anchorY) * canvasH;
+        const item = document.createElement("div");
+        item.className = "lineup-item";
+        item.style.width = visW.toFixed(0) + "px";
+        item.style.cursor = "pointer";
+        const shortZh = a.zhName.replace(/（.*?）/g, "");
+        item.innerHTML = `
+          <div class="lineup-sprite-box" style="width:${visW.toFixed(0)}px;">
+            <img src="${webpUrl(a)}"
+                 style="height:${canvasH.toFixed(1)}px; width:${canvasH.toFixed(1)}px; transform: translateY(${offsetY.toFixed(1)}px);" />
+          </div>
+          <div class="lineup-caption">${code.toUpperCase()} ${shortZh}<br/>h=${a.effectiveVisualHeight.toFixed(2)}</div>
+        `;
+        item.addEventListener("click", () => openModal(a));
+        stage.appendChild(item);
+      });
+    }
+
+    function renderSceneOverlay() {
+      const canvas = document.getElementById("sceneCanvas");
+      const bgId = state.sceneTime === "night" ? "bg_1f_night" : "bg_1f_day";
+      const byId = Object.fromEntries(MANIFEST.assets.map(a => [a.id, a]));
+      const placements = [
+        // Shelf trinkets (left cabinet)
+        { id: "trinket_mini_pot", left: 19.3, top: 47.2, width: 3.1 },
+        { id: "trinket_star_globe", left: 21.8, top: 47.0, width: 3.0 },
+        { id: "trinket_fish_cookie", left: 19.6, top: 53.5, width: 2.9 },
+        { id: "trinket_sun_moon", left: 21.8, top: 53.3, width: 3.0 },
+        // Hooks (wall)
+        { id: "obj_hook_winter", left: 53.2, top: 43.2, width: 4.5 },
+        { id: "obj_hook_summer", left: 58.2, top: 43.5, width: 4.5 },
+        // Fridge rescue note & stamp
+        { id: "obj_fridge_rescue_note", left: 65.2, top: 49.0, width: 4.2 },
+        { id: "stamp_flower", left: 68.2, top: 58.5, width: 2.4 },
+        // Dining table cloche
+        { id: "obj_meal_cloche", left: 56.0, top: 61.5, width: 7.4 },
+        // Slow cooker active on kitchen counter
+        { id: "obj_pot_cooking", left: 80.5, top: 55.2, width: 7.2 },
+        // Kitchen sill herbs
+        { id: "obj_herb_healthy", left: 80.2, top: 49.2, width: 5.0 },
+        // Entryway baskets
+        { id: "obj_basket_china", left: 45.5, top: 71.0, width: 5.5 },
+        { id: "obj_basket_chile", left: 49.5, top: 72.2, width: 5.2 },
+        // Dust bunny on floor
+        { id: "obj_dust_bunny", left: 25.0, top: 77.0, width: 4.0 },
+        // Pets on floor (respecting relative scale!)
+        { id: "pet_g05_samoyed_idle", left: 32.5, top: 68.5, width: 11.2, shadow: true },
+        { id: "pet_g01_yellowdog_idle", left: 66.2, top: 69.5, width: 11.2, shadow: true },
+        { id: "pet_c01_siamese_idle", left: 40.8, top: 74.2, width: 6.8, shadow: true },
+        { id: "pet_c03_tuxedo_happy", left: 75.0, top: 75.0, width: 6.8, shadow: true },
+        { id: "pet_c05_black_sleep", left: 29.0, top: 62.0, width: 6.6, shadow: false }
+      ];
+      let html = `<img class="bg-layer" src="${webpUrl(byId[bgId])}" alt="${bgId}" />`;
+      placements.forEach(p => {
+        const a = byId[p.id];
+        if (!a) return;
+        if (p.shadow) {
+          html += `<div class="scene-shadow" style="left:${(p.left + p.width * 0.16).toFixed(2)}%; top:${(p.top + p.width * 1.48 * a.anchorY - 1.2).toFixed(2)}%; width:${(p.width * 0.68).toFixed(2)}%; height:2.8%;"></div>`;
+        }
+        html += `<img class="scene-sprite" src="${webpUrl(a)}" alt="${a.id}" style="left:${p.left}%; top:${p.top}%; width:${p.width}%;" />`;
+      });
+      canvas.innerHTML = html;
+    }
+
+    function openModal(a) {
+      state.modalAsset = a;
+      document.getElementById("modalBackdrop").classList.add("open");
+      renderModal();
+    }
+
+    function renderModal() {
+      const a = state.modalAsset;
+      if (!a) return;
+      document.getElementById("modalTitle").textContent = a.id;
+      document.getElementById("modalSubtitle").textContent = `${a.zhName} · ${a.width}×${a.height}`;
+      const vp = document.getElementById("zoomViewport");
+      vp.className = "zoom-viewport " + state.bgClass;
+      const z = state.modalZoom;
+      const dispW = Math.round(a.width * z);
+      const dispH = Math.round(a.height * z);
+      const crispCls = z >= 2 ? " crisp" : "";
+
+      const bb = a.visibleBoundingBox;
+      const overlayHtml = (state.modalOverlay && a.hasAlpha)
+        ? `<div class="bbox-rect" style="left:${bb.x * z}px;top:${bb.y * z}px;width:${bb.width * z}px;height:${bb.height * z}px;"></div>
+           <div class="anchor-dot" style="left:${a.anchorX * dispW}px;top:${a.anchorY * dispH}px;" title="anchor (${a.anchorX}, ${a.anchorY})"></div>`
+        : "";
+
+      if (state.modalView === "compare") {
+        vp.innerHTML = `
+          <div class="zoom-compare-grid">
+            <div>
+              <div style="font-size:12px;margin-bottom:4px;color:#fff;background:rgba(74,53,40,0.8);padding:2px 8px;border-radius:6px;display:inline-block;">原图 PNG (${a.originalWidth}×${a.originalHeight})</div>
+              <div class="zoom-frame${crispCls}" style="background:#fff;border-radius:8px;overflow:hidden;">
+                <img src="${rawUrl(a)}" style="width:${dispW}px;height:${dispH}px;" />
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;margin-bottom:4px;color:#fff;background:rgba(74,53,40,0.8);padding:2px 8px;border-radius:6px;display:inline-block;">处理后 WebP (${a.width}×${a.height})</div>
+              <div class="zoom-frame${crispCls}">
+                <img src="${webpUrl(a)}" style="width:${dispW}px;height:${dispH}px;" />
+                ${overlayHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.modalView === "mask") {
+        const src = a.hasAlpha ? maskUrl(a) : webpUrl(a);
+        vp.innerHTML = `
+          <div class="zoom-frame${crispCls}">
+            <img src="${src}" style="width:${dispW}px;height:${dispH}px;" />
+            ${overlayHtml}
+          </div>
+        `;
+      } else {
+        vp.innerHTML = `
+          <div class="zoom-frame${crispCls}">
+            <img src="${webpUrl(a)}" style="width:${dispW}px;height:${dispH}px;" />
+            ${overlayHtml}
+          </div>
+        `;
+      }
+
+      document.getElementById("modalInfoGrid").innerHTML = `
+        <div class="info-cell"><strong>原始大小</strong><br/>${fmtSize(a.originalFileSize)} (${a.originalWidth}×${a.originalHeight})</div>
+        <div class="info-cell"><strong>WebP 大小</strong><br/>${fmtSize(a.fileSize)} (压缩 ${(a.compressionRatio * 100).toFixed(1)}%)</div>
+        <div class="info-cell"><strong>透明 / 半透明占比</strong><br/>${(a.transparentRatio * 100).toFixed(1)}% / ${(a.semiTransparentRatio * 100).toFixed(2)}%</div>
+        <div class="info-cell"><strong>可见轮廓框</strong><br/>x=${bb.x}, y=${bb.y}, ${bb.width}×${bb.height}</div>
+        <div class="info-cell"><strong>基准锚点</strong><br/>anchorX=${a.anchorX}, anchorY=${a.anchorY}</div>
+        <div class="info-cell"><strong>处理模式</strong><br/>${a.processing.specialMode || a.processing.mode}${a.processing.holesRemoved ? `（镂空×${a.processing.holesRemoved}）` : ""}</div>
+        ${a.scaleGroup ? `<div class="info-cell"><strong>宠物比例组</strong><br/>${a.scaleGroup} · 目标=${a.targetRelativeHeight} · 实际视觉高=${a.effectiveVisualHeight}</div>` : ""}
+        ${a.notes ? `<div class="info-cell" style="grid-column:1/-1;"><strong>处理备注</strong><br/>${a.notes}</div>` : ""}
+      `;
+    }
+
+    function refreshAllViews() {
+      renderHighRisk();
+      renderAllGrid();
+      renderPetsTrio();
+      renderLineup();
+      renderSceneOverlay();
+      if (state.modalAsset) renderModal();
+    }
+
+    // Wire events
+    document.querySelectorAll("#globalBgPicker .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#globalBgPicker .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.bgClass = btn.dataset.bg;
+        refreshAllViews();
+      });
+    });
+
+    document.querySelectorAll("#sectionTabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sectionTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        document.getElementById("panel-" + state.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("hrCompare").addEventListener("change", e => { state.hrCompare = e.target.checked; renderHighRisk(); });
+    document.getElementById("hrMask").addEventListener("change", e => { state.hrMask = e.target.checked; renderHighRisk(); });
+    document.getElementById("allCompare").addEventListener("change", e => { state.allCompare = e.target.checked; renderAllGrid(); });
+    document.getElementById("allMask").addEventListener("change", e => { state.allMask = e.target.checked; renderAllGrid(); });
+    document.getElementById("searchInput").addEventListener("input", e => { state.query = e.target.value; renderAllGrid(); });
+
+    document.querySelectorAll("#lineupPosePicker .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#lineupPosePicker .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lineupPose = btn.dataset.pose;
+        renderLineup();
+      });
+    });
+
+    document.querySelectorAll("#sceneTimePicker .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sceneTimePicker .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.sceneTime = btn.dataset.scene;
+        renderSceneOverlay();
+      });
+    });
+
+    document.querySelectorAll("#modalViewPicker .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modalViewPicker .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.modalView = btn.dataset.view;
+        renderModal();
+      });
+    });
+
+    document.querySelectorAll("#modalZoomPicker .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modalZoomPicker .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.modalZoom = Number(btn.dataset.zoom);
+        renderModal();
+      });
+    });
+
+    document.getElementById("modalOverlayToggle").addEventListener("change", e => {
+      state.modalOverlay = e.target.checked;
+      renderModal();
+    });
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      state.modalAsset = null;
+    }
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+    window.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    // Support optional URL query params (?tab=pets-lineup&bg=surface-indigo)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("bg")) {
+      const bgBtn = document.querySelector(`#globalBgPicker .pill[data-bg="${params.get("bg")}"]`);
+      if (bgBtn) bgBtn.click();
+    }
+    if (params.get("tab")) {
+      const tabBtn = document.querySelector(`#sectionTabs .tab-btn[data-tab="${params.get("tab")}"]`);
+      if (tabBtn) tabBtn.click();
+    }
+
+    renderStats();
+    renderCatFilters();
+    refreshAllViews();
+  </script>
+</body>
+</html>
