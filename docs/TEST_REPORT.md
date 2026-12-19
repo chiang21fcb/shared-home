@@ -1,0 +1,86 @@
+# 测试与验证报告（TEST_REPORT）
+
+- **最近更新时间**：2026-12-20
+- **当前验证范围**：阶段 1（素材处理）、阶段 2（1F 场景与宠物动画）、阶段 3（完整本地 Mock + IndexedDB + BroadcastChannel 玩法）
+
+---
+
+## 一、自动化单元测试结果（Vitest）
+
+运行命令：`npm run typecheck && npm test`
+
+| 测试套件 | 测试数 | 状态 | 覆盖内容 |
+|---|---:|---|---|
+| `tests/unit/timeAndBaskets.test.ts` | 4 | ✅ PASS | 智利夏令时（11h）与冬令时（12h）动态时差、跨南北半球季节互换、06:00 清晨篮边界、多日离线 3 篮上限、同篮双人并发幂等防重复领取 |
+| `tests/unit/cookingAndPets.test.ts` | 4 | ✅ PASS | 20 道菜谱配置与 D19 四种材料校验、食材扣减与零负库存、接力锅 4h 流程/发起人禁止自揭/防重复揭盖/永不烧糊、12 只宠物三梯队解锁与共同起名同步 |
+| `tests/unit/careDiaryAndI18n.test.ts` | 4 | ✅ PASS | 24h/48h/72h+ 三阶段轻惩罚边界（零死亡/零扣默契）、热菜召回、队友救场冰箱贴与小扫帚里程碑、宠物视角错峰小记真实性（绝不虚构未发生行为）与去重 |
+| `tests/unit/completenessAndGuards.test.ts` | 4 | ✅ PASS | 双方独立留饭餐罩位（互不覆盖）、留言 80 字安全截断与项圈纸条、每日摸头默契上限与轮流喂食加成、110 张 WebP 清单完整性与 `zh-CN` / `es-CL` 1:1 翻译键完整校验 |
+| **合计** | **16** | **✅ 16/16 PASS** | TypeScript `tsc --noEmit`：**0 Errors** |
+
+---
+
+## 二、生产构建体积与安全隔离验证
+
+运行命令：`npm run build` + `grep -rn "DEV 时差调试台" dist/`
+
+| 构建产物 | 原始体积 | Gzip 体积 | 说明 |
+|---|---:|---:|---|
+| `dist/index.html` | 0.97 kB | 0.46 kB | 入口页面 |
+| `dist/assets/index-*.css` | 12.44 kB | 3.65 kB | 绘本风全站样式与响应式布局 |
+| `dist/assets/state-*.js` | 14.24 kB | 5.93 kB | Zustand + idb + SunCalc |
+| `dist/assets/react-*.js` | 134.65 kB | 43.22 kB | React 18 运行时 |
+| `dist/assets/index-*.js` | 276.69 kB | 77.22 kB | 1F 场景、核心引擎、双语词典与交互抽屉 |
+| **JS + CSS 总计** | **438.02 kB** | **130.02 kB** | 轻量首屏加载 |
+| **正式美术素材（110 WebP）** | **3.59 MB** | — | 原始 85.00 MB → 3.59 MB（节省 95.8%），按需加载未查看图鉴 |
+| **DEV 面板生产隔离检查** | **0 matches** | ✅ PASS | `DevTimezonePanel` 经 `import.meta.env.DEV` 严格剔除 |
+
+---
+
+## 三、真实 Chromium 多视口与交互验证（CDP E2E）
+
+执行脚本：`tests/e2e/verify_browser.mjs`（驱动 Chromium `156.0.8078.4` 真实连接 `http://127.0.0.1:5173/`）
+
+### 3.1 控制台与资源健康度
+
+- 未捕获异常（`Runtime.exceptionThrown`）：**0**
+- 控制台报错（`console.error`）：**0**
+- HTTP 4xx/5xx 资源响应：**0**（所有 WebP 图片均为 200 OK，`naturalWidth > 0`）
+- 网络加载失败：**0**
+
+### 3.2 九档视口响应式与西班牙语防溢出实测
+
+| 视口 | 设备类型 | 水平溢出 | 顶部双语栏溢出 | 底部导航溢出 | 状态 |
+|---|---|---:|---:|---:|---|
+| `360 × 800` (2x) | 小屏安卓竖屏 | `false` | `false` | `false` | ✅ PASS |
+| `375 × 812` (2x) | iPhone mini/SE 竖屏 | `false` | `false` | `false` | ✅ PASS |
+| `390 × 844` (3x) | iPhone 标准竖屏 | `false` | `false` | `false` | ✅ PASS |
+| `430 × 932` (3x) | iPhone Pro Max 竖屏 | `false` | `false` | `false` | ✅ PASS |
+| `844 × 390` (2x) | 手机横屏 | `false` | `false` | `false` | ✅ PASS |
+| `768 × 1024` (2x) | 平板竖屏 | `false` | `false` | `false` | ✅ PASS |
+| `1280 × 720` (1x) | 笔记本宽屏 | `false` | `false` | `false` | ✅ PASS |
+| `1440 × 900` (1x) | 桌面标准屏 | `false` | `false` | `false` | ✅ PASS |
+| `1920 × 1080` (1x) | 全高清宽屏 | `false` | `false` | `false` | ✅ PASS |
+
+### 3.3 视觉与双标签同步实测
+
+- ✅ 首次进入引导页选席位并「推门回家」进入 1F 房间
+- ✅ 昼夜背景平滑过渡、大窗与拱形小窗精确遮罩（窗棂、窗台靠枕、落地灯无漏色）
+- ✅ 霞光交汇双窗橘粉晚霞 + 室内微光粒子
+- ✅ 双时钟遮盖原图固定指针，实时指示上海/圣地亚哥时间，无重影指针
+- ✅ 空闲慢炖锅直接复用背景锅体无双锅；炖煮/保温状态精确贴合覆盖并带可揭盖提示
+- ✅ 展示柜 4 件里程碑信物整齐摆放于上层隔板内部，无越界
+- ✅ 宠物摸头立即切换 `happy` + `bubble_heart` + 果冻弹跳；睡觉姿态自然变矮 + `bubble_zzz`
+- ✅ 手机竖屏默认视角自动聚焦餐桌与玄关，可流畅左右拖动与一键全景
+- ✅ 西班牙语（`es-CL`）全界面与地心信箱宠物错峰小记无重复句、无文字截断
+- ✅ **双标签本地同步（`?seat=cn` 与 `?seat=cl`）**：
+  - `bothOnlineTriggeredInA`: `true`、`bothOnlineTriggeredInB`: `true`（落地灯暖光同步触发）
+  - `clocheSyncedToTabB`: `true`（A 端留饭后 B 端餐桌实时出现玻璃餐罩）
+  - `sameSeatFalsePositive`: `false`（同为 `cn` 的两个标签页不会误触发双人同时在线彩蛋）
+
+---
+
+## 四、尚未验证项目（待阶段 4 / 阶段 5 完成）
+
+- [ ] Supabase 真实云端双隔离浏览器上下文联调（22 项并发、RLS、邀请链接兑换、撤销设备与未授权第三浏览器拦截测试）
+- [ ] GitHub Pages 正式线上 URL 访问、子路径资源加载、Service Worker 注册与更新提示验证
+- [ ] 真实 iPhone Safari / Android Chrome「添加到主屏幕」离线独立窗口真机测试（需用户手持真机按步骤确认）
