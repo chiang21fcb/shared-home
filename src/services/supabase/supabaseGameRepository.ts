@@ -614,14 +614,22 @@ export class SupabaseGameRepository implements GameRepository {
       scheduleRefresh();
     };
 
+    const onUnload = () => {
+      if (this.channel) {
+        void this.channel.untrack();
+      }
+    };
+
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('online', onOnline);
+    window.addEventListener('beforeunload', onUnload);
 
     return () => {
       closed = true;
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('beforeunload', onUnload);
       this.snapshotCallbacks.delete(onSnapshot);
       this.presenceCallbacks.delete(onPresence);
       if (this.channel) {

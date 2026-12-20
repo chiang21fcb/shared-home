@@ -30,11 +30,12 @@
 进入项目左侧 **SQL Editor -> New query**，按严格顺序依次粘贴并点击 **Run** 执行：
 
 1. **执行表结构、约束与严格 RLS**：
-   - 完整复制本仓库文件：`supabase/migrations/0001_schema_and_rls.sql`
-   - 点击 **Run**，确认返回 `Success. No rows returned`。
+   - `supabase/migrations/0001_schema_and_rls.sql`
 2. **执行服务端原子事务（RPC）与最小权限授权**：
-   - 完整复制本仓库文件：`supabase/migrations/0002_rpc_functions.sql`
-   - 点击 **Run**，确认返回 `Success. No rows returned`。
+   - `supabase/migrations/0002_rpc_functions.sql`
+   - `supabase/migrations/0003_fix_pet_unlock_array.sql`
+   - `supabase/migrations/0004_fix_recipe_meta_columns.sql`
+   - `supabase/migrations/0005_revoke_internal_helpers.sql`
 3. **（强烈推荐）运行一键安全与并发自检**：
    - 完整复制本仓库文件：`supabase/tests/rls_and_concurrency_check.sql`
    - 点击 **Run**（该脚本全程包在 `BEGIN ... ROLLBACK` 中，**不会产生任何脏数据**）。

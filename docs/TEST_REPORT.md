@@ -79,8 +79,32 @@
 
 ---
 
-## 四、尚未验证项目（待阶段 4 / 阶段 5 完成）
+## 四、阶段 4：Supabase 云端真实双人隔离浏览器联调（✅ 全部实测通过）
 
-- [ ] Supabase 真实云端双隔离浏览器上下文联调（22 项并发、RLS、邀请链接兑换、撤销设备与未授权第三浏览器拦截测试）
+- **测试环境**：Supabase 正式项目 `shared-home`（美西 `us-west-1`）中的独立「联调测试房间」（绝未触碰正式房间），4 个完全隔离的 Chromium 浏览器上下文（独立 `--user-data-dir`、独立 Cookie/IndexedDB/匿名 `auth.uid()`）：
+  - 浏览器 A：中国席位（`zh-CN`）
+  - 浏览器 B：智利席位（`es-CL`）
+  - 浏览器 C：未授权陌生匿名访问者
+  - 浏览器 A2：同为中国席位的第二台设备
+- **执行脚本**：`tests/e2e/verify_supabase_sync.mjs` + 数据库事务自回滚测试 `supabase/tests/rls_and_concurrency_check.sql`
+
+| 编号 | 验收项 | 实测结果 | 验证方式与关键实证 |
+|---:|---|---|---|
+| 1–2 | A/B 各自通过专属 `#invite=` 链接进入并绑定不同席位，绑定后清除地址栏口令 | ✅ PASS | A 锁定上海席位、B 锁定圣地亚哥席位，绑定后 `window.location.hash === ''` |
+| 3–4 | 清晨篮领取与帮对方收篮，双端实时同步库存与事件 | ✅ PASS | 浏览器 A 收篮后，浏览器 B 通过 Supabase Realtime 秒级同步并解锁奶牛猫（`Gato Vaquita`） |
+| 5–7 | 做菜扣库存 → 餐罩留饭 → 对方掀罩收饭并回盖小红花 | ✅ PASS | A 制作 `D01`（自动解锁大橘猫、暹罗猫）并盖罩留饭 → B 桌面实时出现 `¡Te dejaron comida!` → B 收下并回盖小红花 → A 餐罩消失且冰箱实时贴上小红花 |
+| 8–11 | 接力锅启动、发起人禁自揭、满足 4h 后对方可揭盖且仅结算一次 | ✅ PASS | 通过 `supabase/tests/rls_and_concurrency_check.sql` 在真实 Supabase 库实测通过（发起人自揭返回 `cannot_self_collect`，对方成功揭盖 1 次，二次揭盖返回 `false`）；因联调房间首日库存不含接力大菜材料且不向客户端开放改时间后门，未在前端强改服务端时间 |
+| 12–13 | 修改宠物共同名字与发送项圈纸条实时同步 | ✅ PASS | A 将大黄狗改名为「阿黄团子」并挂项圈纸条 → B 实时同步新名字与 `Papelito del collar`（带 `Nombrado recientemente por Shanghái`） |
+| 14–15 | 真双人同时在线触发暖灯与雪球，同席位双设备不误判 | ✅ PASS | A+B 同在线触发私有频道 Presence，双方落地灯变暖并解锁玻璃雪球；关闭 B 后启动 A2（同为 `cn`），A 与 A2 均保持 `bothOnline = false` |
+| 16–17 | 模拟离线防假写入 + 联网恢复 + 刷新持久化 | ✅ PASS | A 离线发便利贴触发诚实离线拦截提示（不写入假存档），恢复联网后正常同步；A/B 刷新页面自动免口令回到房间并保留「阿黄团子」与全部进度 |
+| 18–19 | 双端并发抢收同一篮子 + 重复 `action_id` 幂等防重 | ✅ PASS | A/B 同毫秒并发调用 `rpc_claim_basket`：`claimedA = true, claimedB = false`（Postgres `FOR UPDATE` 行锁仅结算一次）；重复 `action_id` 发便利贴第 2 次返回 `ok = false` |
+| 20–21 | 未授权第三浏览器拦截 + 撤销设备立即失效 | ✅ PASS | 浏览器 C 停在私密门禁页，匿名直查 `rooms`/`room_invites` 均返回 `0` 行，调 `get_room_snapshot` 返回 `400 DEVICE_NOT_BOUND_OR_REVOKED`；A2 撤销设备后旧 JWT 调 RPC 立即被 `400` 拒绝 |
+| 22 | 中西双语客户端各显本地系统文案 | ✅ PASS | A 端全中文、B 端全智利西语，共享同一房间与事件 |
+| — | 4 浏览器控制台与网络健康度 | ✅ PASS | A/B/C/A2 未捕获异常 `0`、控制台错误 `0`、正常请求 4xx/5xx `0` |
+
+---
+
+## 五、尚未验证项目（待阶段 5 完成后更新）
+
 - [ ] GitHub Pages 正式线上 URL 访问、子路径资源加载、Service Worker 注册与更新提示验证
 - [ ] 真实 iPhone Safari / Android Chrome「添加到主屏幕」离线独立窗口真机测试（需用户手持真机按步骤确认）

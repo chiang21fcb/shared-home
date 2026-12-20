@@ -1,6 +1,6 @@
 # 开发进度跟踪（PROGRESS）
 
-- **当前阶段**：阶段 4（Supabase 云端建库与真实双人联调）— 工程代码、SQL 迁移与中文建库指南已全部就绪，等待用户创建 Supabase 项目并填入公开配置后执行双浏览器真实联调
+- **当前阶段**：阶段 5（GitHub Pages 与 PWA 正式上线交付）— 施工中（阶段 1～4 全部完成并通过真实云端联调验收）
 - **阶段 1 人工验收状态**：✅ 已通过用户人工验收（2026-12-20，用户确认「没问题」）
 - **最后更新时间**：2026-12-20
 
@@ -29,25 +29,20 @@
   - `tsc --noEmit` 0 错误、`vitest run` **16/16 PASS**、`vite build` 正常（总 gzip ~130 kB）
   - Chromium CDP 实测 9 档视口（`360×800`～`1920×1080`）0 控制台报错、0 坏图、0 中西文溢出，双标签同步与同席位防误判全部通过
 
-## 阶段 4：Supabase 真实双人同步（代码与 SQL 全部就绪，待云端建项目联调）
+## 阶段 4：Supabase 真实双人同步（✅ 已完成并通过 4 隔离浏览器真实云端联调）
 
 - [x] 核实当前 Supabase 官方文档（Publishable Key `sb_publishable_...`、Anonymous Sign-ins、Private Realtime Channels `realtime.messages` RLS、中智均衡区域 `us-west-1`）
-- [x] 编写完整 SQL 迁移与权限测试：
+- [x] 编写并同步全部 SQL 迁移与权限测试至本地仓库：
   - `supabase/migrations/0001_schema_and_rls.sql`（18 张表、非负库存约束、接力锅/双独立留饭部分唯一索引、全表严格 RLS、Realtime 私有频道策略）
-  - `supabase/migrations/0002_rpc_functions.sql`（全套行锁 + 服务端时钟 + 幂等回执 `SECURITY DEFINER` RPC 与仅限管理员 SQL 控制台执行的房间创建/口令轮换/设备撤销函数）
-  - `supabase/tests/rls_and_concurrency_check.sql`（全自动事务回滚安全/并发自检脚本）
-- [x] 实现前端云端数据层 `src/services/supabase/{supabaseClient.ts, supabaseGameRepository.ts}`：匿名登录、`#invite=` 口令预览/绑定并清除地址栏、Realtime 私有频道与双席位 Presence、离线只读防覆盖保护
+  - `supabase/migrations/0002_rpc_functions.sql` + `0003_fix_pet_unlock_array.sql` + `0004_fix_recipe_meta_columns.sql` + `0005_revoke_internal_helpers.sql`
+  - `supabase/tests/rls_and_concurrency_check.sql`（云端实跑通过）
+- [x] 实现前端云端数据层 `src/services/supabase/{supabaseClient.ts, supabaseGameRepository.ts}`：匿名登录、`#invite=` 口令预览/绑定并清除地址栏、Realtime 私有频道与双席位 Presence、`beforeunload` 及时退场、离线只读防覆盖保护
+- [x] 完成真实 Supabase `us-west-1` 4 隔离浏览器上下文联调（A 中国、B 智利、C 陌生未授权、A2 同席位第二设备，详单见 [docs/TEST_REPORT.md](TEST_REPORT.md)）
 - [x] 编写详细中文建库与运维教程 `docs/SUPABASE_SETUP.md` 及 `.env.example`
-- [ ] 等待用户在 Supabase 控制台建项目、跑 SQL、开启匿名登录并提供公开 URL/Publishable Key 与测试邀请链接，完成后立即执行 22 项双隔离浏览器真机级联调
 
-## 下一步工作（阶段 4 联调 & 阶段 5）
+## 下一步工作（阶段 5：GitHub Pages 与 PWA 正式上线）
 
-- [ ] 阶段 4 真实双隔离浏览器上下文联调（浏览器 A 中国席位 × 浏览器 B 智利席位 + 第三未授权浏览器 + 撤销设备测试）
-- [ ] **阶段 5：GitHub Pages 与 PWA 正式上线**
-  - 从正式手绘 WebP 合成 PWA 图标、接入 `vite-plugin-pwa` / Workbox（严格排除 Auth/DB/邀请凭证缓存）与版本更新温和提示
-  - 推送 GitHub 仓库 `shared-home`、配置 GitHub Actions 自动构建部署、实测正式线上 URL 并交付西班牙语好友入门小卡片
-
-## 已知问题与待确认事项
-
-- 本地 Mock 完整版可立即试玩：`http://127.0.0.1:5173/`（双标签体验：`?seat=cn` 与 `?seat=cl`）。
-- 阶段 4 阻塞项：需用户在自己的 Supabase 账号中按 [docs/SUPABASE_SETUP.md](SUPABASE_SETUP.md) 创建项目（推荐 `us-west-1`）、运行两份迁移 SQL 并开启 Anonymous Sign-ins。
+- [ ] 从正式手绘 WebP 合成 PWA 主屏图标（192 / 512 / maskable / apple-touch-icon）
+- [ ] 接入 `vite-plugin-pwa` / Workbox（子路径安全、按需缓存、严禁缓存 Auth/DB/邀请凭证、版本更新温和提示）
+- [ ] 配置 `.github/workflows/deploy.yml` 与 `docs/DEPLOYMENT.md`，完成 GitHub 仓库 `shared-home` 与 GitHub Pages 正式上线并实测线上 URL
+- [ ] 交付给智利好友的西班牙语入门小卡片（含中文对照版）
