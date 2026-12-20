@@ -8,7 +8,7 @@
 
 ¡Hola! Tengo una pequeña sorpresa para ti 🏡✨
 
-Como estamos a medio mundo de distancia y casi siempre cuando yo me voy a dormir tú recién estás empezando el día, armé una casita dibujada a mano solo para nosotros dos: **Nuestro Hogar**.
+Como estamos a medio mundo de distancia y casi siempre cuando yo me voy a dormir tú recién estás empezando el día, armé una casita dibujada a mano solo para nosotros dos: **Casa Mañana** (y sí, lleva escondidas nuestras iniciales C & M 😉).
 
 Aquí tienes tu llave privada (es solo para tu lugar desde Santiago):
 👉 `[TU_ENLACE_PRIVADO]`
@@ -34,7 +34,7 @@ Aquí tienes tu llave privada (es solo para tu lugar desde Santiago):
 
 嗨！给你准备了一个小小的惊喜 🏡✨
 
-因为我们隔着半个地球，几乎总是我准备睡觉的时候你才刚开始新的一天，所以我做了一栋只属于我们两个人的手绘小家：**我们的小家（Nuestro Hogar）**。
+因为我们隔着半个地球，几乎总是我准备睡觉的时候你才刚开始新的一天，所以我做了一栋只属于我们两个人的手绘小家：**晨暮小家（Casa Mañana）**——而且把我们俩的首字母 C & M 悄悄藏在名字里啦 😉。
 
 这是专属于你的私人钥匙（对应你的圣地亚哥席位）：
 👉 `[你的专属链接]`

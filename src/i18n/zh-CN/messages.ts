@@ -1,8 +1,8 @@
 export const zhCN = {
   // App & Onboarding
-  'app.name': '我们的小家',
+  'app.name': '晨暮小家',
   'app.subtitle': '跨时差双人手绘小屋',
-  'onboarding.welcome': '推开这扇木门，走进我们的小家',
+  'onboarding.welcome': '推开这扇木门，走进晨暮小家',
   'onboarding.desc': '中国上海与智利圣地亚哥隔着半个地球，在这里，一个人的夜灯正好连着另一个人的清晨。请选择你的身份进门：',
   'onboarding.cnTitle': '我在中国 · 上海',
   'onboarding.cnSub': '默认简体中文 · 亚洲/上海时区（北半球）',
@@ -197,7 +197,7 @@ export const zhCN = {
   'care.recalledPets': '🐾 闻到热菜香味，出门晒太阳的 {names} 屁颠颠跑回家啦！',
 
   // Collection & Codex Tabs
-  'codex.title': '我们的小家 · 收藏与手账',
+  'codex.title': '晨暮小家 · 收藏与手账',
   'codex.petsTab': '12 只宠物图鉴',
   'codex.recipesTab': '20 道料理手账',
   'codex.cabinetTab': '信物展示柜',

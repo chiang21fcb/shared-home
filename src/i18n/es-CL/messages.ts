@@ -2,9 +2,9 @@ import type { MessageKey } from '@/i18n/zh-CN/messages';
 
 export const esCL: Record<MessageKey, string> = {
   // App & Onboarding
-  'app.name': 'Nuestro Hogar',
+  'app.name': 'Casa Mañana',
   'app.subtitle': 'Casita ilustrada entre China y Chile',
-  'onboarding.welcome': 'Abre esta puertita de madera y entra a Nuestro Hogar',
+  'onboarding.welcome': 'Abre esta puertita de madera y entra a Casa Mañana',
   'onboarding.desc':
     'Shanghái y Santiago están al otro lado del planeta: aquí, la lámpara nocturna de uno se une con la mañana del otro. Elige quién eres para entrar:',
   'onboarding.cnTitle': 'Estoy en Shanghái, China',
@@ -212,7 +212,7 @@ export const esCL: Record<MessageKey, string> = {
   'care.recalledPets': '🐾 ¡Al oler la comida calientita, {names} volvieron corriendo felices!',
 
   // Collection & Codex Tabs
-  'codex.title': 'Álbum y vitrina de Nuestro Hogar',
+  'codex.title': 'Álbum y vitrina de Casa Mañana',
   'codex.petsTab': '12 Mascotas',
   'codex.recipesTab': '20 Recetas',
   'codex.cabinetTab': 'Vitrina',

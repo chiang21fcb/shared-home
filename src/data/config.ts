@@ -2,8 +2,8 @@ import type { BilingualText, PlayerConfig, PlayerId, SpaceId } from '@/types/gam
 
 export const APP_CONFIG = {
   names: {
-    'zh-CN': '我们的小家',
-    'es-CL': 'Nuestro Hogar',
+    'zh-CN': '晨暮小家',
+    'es-CL': 'Casa Mañana',
   } as BilingualText,
   tagline: {
     'zh-CN': '上海 ↔ 圣地亚哥 · 跨时差双人手绘小屋',

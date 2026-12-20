@@ -17,8 +17,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
-        name: '我们的小家 · Nuestro Hogar',
-        short_name: '我们的小家',
+        name: '晨暮小家 · Casa Mañana',
+        short_name: '晨暮小家',
         description:
           '跨时差中智双人共享手绘小家与电子宠物 · Nuestra casita compartida entre Shanghái y Santiago',
         theme_color: '#FAF3E3',
