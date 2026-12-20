@@ -104,7 +104,24 @@
 
 ---
 
-## 五、尚未验证项目（待阶段 5 完成后更新）
+## 五、阶段 5：子路径 PWA 生产构建与 Service Worker 实测（✅ 本地子路径生产模拟通过）
 
-- [ ] GitHub Pages 正式线上 URL 访问、子路径资源加载、Service Worker 注册与更新提示验证
-- [ ] 真实 iPhone Safari / Android Chrome「添加到主屏幕」离线独立窗口真机测试（需用户手持真机按步骤确认）
+- **构建命令**：`VITE_BASE_PATH=/shared-home/ npm run build`
+- **实测脚本**：`tests/e2e/verify_pwa_subpath.mjs`（严格挂载于 `http://127.0.0.1:4175/shared-home/` 子路径并在独立 Chromium 中测试）
+
+| 验证项 | 实测结果 | 详细数据 |
+|---|---|---|
+| 生产包体积与精简预缓存 | ✅ PASS | `dist/index.html` 1.34 kB、`manifest.webmanifest` 0.60 kB、Workbox 仅预缓存 48 个核心首屏条目（`2869.41 KiB`），其余料理/食材/图鉴 WebP 运行时按需 `CacheFirst` |
+| Supabase 敏感接口零缓存策略 | ✅ PASS | 已查验 `dist/sw.js` 显式配置 `^https://.*\.supabase\.co/.*` 为 `NetworkOnly`，永不缓存 Auth/DB/Realtime 响应 |
+| DEV 调试面板生产剔除 | ✅ PASS | `grep -rn "DEV 时差调试台" dist/` 返回 0 匹配；真实页面 `hasDevPanel: false` |
+| 子路径资源与 WebP 加载 | ✅ PASS | `badHttp: []`、`exceptions: []`、`imgTotal: 14, imgBroken: []`（0 个 404） |
+| PWA Manifest 与图标 | ✅ PASS | `start_url: "/shared-home/"`、`scope: "/shared-home/"`、`display: "standalone"`、3 组主屏/Maskable 图标 + `apple-touch-icon.png` |
+| Service Worker 注册激活 | ✅ PASS | `swCount: 1`、`swScope: "http://127.0.0.1:4175/shared-home/"`、`swState: "activated"` |
+| 子路径邀请兑换 + 刷新恢复 | ✅ PASS | 绑定后 `hashCleared: true`，刷新 `/shared-home/` 自动免口令恢复真实云端房间（`hasRoom: true`，不白屏） |
+
+---
+
+## 六、仍待人工/真机确认事项
+
+- [ ] 推送至你的 GitHub 仓库 `shared-home` 并触发 GitHub Actions 后，访问真实线上 URL `https://<你的GitHub用户名>.github.io/shared-home/` 做最终线上冒烟确认（当前本地未配置 GitHub 远程登录凭证，无法代为创建云端仓库）。
+- [ ] 真实物理 iPhone Safari / Android Chrome「添加到主屏幕」及独立窗口离线启动真机测试（详见 [docs/DEPLOYMENT.md](DEPLOYMENT.md) 第六节 4 步最短清单）。

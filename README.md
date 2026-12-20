@@ -123,4 +123,7 @@ npm run preview
 - [docs/PROGRESS.md](docs/PROGRESS.md)：分阶段施工进度与验收记录
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)：已落地的核心数值与业务规则
 - [docs/ASSETS.md](docs/ASSETS.md)：110 张素材处理参数、压缩数据与增补指南
-- [docs/TEST_REPORT.md](docs/TEST_REPORT.md)：自动化测试、多视口浏览器验证与构建体积报告
+- [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)：Supabase 建库、SQL、RLS、匿名登录与邀请链接运维指南
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)：GitHub Pages 自动部署、PWA 缓存更新与真机检查指南
+- [docs/TEST_REPORT.md](docs/TEST_REPORT.md)：自动化测试、多视口、4 浏览器真实云端联调与 PWA 验证报告
+- [docs/FRIEND_ONBOARDING_CARD.md](docs/FRIEND_ONBOARDING_CARD.md)：发给智利好友的西班牙语入门小卡片（含中文对照）

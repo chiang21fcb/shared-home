@@ -1,6 +1,6 @@
 # 开发进度跟踪（PROGRESS）
 
-- **当前阶段**：阶段 5（GitHub Pages 与 PWA 正式上线交付）— 施工中（阶段 1～4 全部完成并通过真实云端联调验收）
+- **当前阶段**：阶段 5 本地构建、PWA 与部署流水线已全部交付验收；仅待关联推送你的 GitHub 仓库 `shared-home` 完成最终线上 URL 访问验证
 - **阶段 1 人工验收状态**：✅ 已通过用户人工验收（2026-12-20，用户确认「没问题」）
 - **最后更新时间**：2026-12-20
 
@@ -40,9 +40,10 @@
 - [x] 完成真实 Supabase `us-west-1` 4 隔离浏览器上下文联调（A 中国、B 智利、C 陌生未授权、A2 同席位第二设备，详单见 [docs/TEST_REPORT.md](TEST_REPORT.md)）
 - [x] 编写详细中文建库与运维教程 `docs/SUPABASE_SETUP.md` 及 `.env.example`
 
-## 下一步工作（阶段 5：GitHub Pages 与 PWA 正式上线）
+## 阶段 5：GitHub Pages 与 PWA 正式上线（✅ 工程与子路径 PWA 实测完成，待推送 GitHub 仓库触发部署）
 
-- [ ] 从正式手绘 WebP 合成 PWA 主屏图标（192 / 512 / maskable / apple-touch-icon）
-- [ ] 接入 `vite-plugin-pwa` / Workbox（子路径安全、按需缓存、严禁缓存 Auth/DB/邀请凭证、版本更新温和提示）
-- [ ] 配置 `.github/workflows/deploy.yml` 与 `docs/DEPLOYMENT.md`，完成 GitHub 仓库 `shared-home` 与 GitHub Pages 正式上线并实测线上 URL
-- [ ] 交付给智利好友的西班牙语入门小卡片（含中文对照版）
+- [x] 从正式手绘 WebP 合成 5 张 PWA 主屏与桌面图标：`public/icons/{icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon-32.png}`（脚本 `scripts/assets/generate_pwa_icons.py`）
+- [x] 接入 `vite-plugin-pwa` + Workbox：子路径自适应（`VITE_BASE_PATH`）、首屏 48 项精简预缓存 + 图鉴按需缓存、Supabase 接口强制 `NetworkOnly` 零缓存、新增温和版本更新提示组件 `src/components/ui/PwaUpdateNotice.tsx`
+- [x] 在本地 `/shared-home/` 子路径挂载正式生产包并通过 Chromium 实测：Service Worker 激活（`swState: "activated"`）、`manifest.webmanifest` 正确、0 个 404、邀请绑定并清除 `#invite=`、刷新自动恢复房间、0 DEV 面板泄漏
+- [x] 编写 GitHub Actions 自动测试部署流水线 `.github/workflows/deploy.yml`、运维部署文档 `docs/DEPLOYMENT.md` 及给智利好友的西班牙语入门小卡片 `docs/FRIEND_ONBOARDING_CARD.md`
+- [ ] 关联你的 GitHub 仓库 `shared-home` 并推送触发 GitHub Pages 部署（需你登录 GitHub 建库并配置两项公开变量），完成后即可校验真实线上 URL 与真机主屏安装体验

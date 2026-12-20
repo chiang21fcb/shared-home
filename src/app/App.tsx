@@ -14,6 +14,7 @@ import { CodexDrawer } from '@/components/collection/CodexDrawer';
 import { PetDetailDrawer } from '@/components/pets/PetDetailDrawer';
 import { SettingsDrawer } from '@/components/ui/SettingsDrawer';
 import { PawNoteDrawer } from '@/components/ui/PawNoteDrawer';
+import { PwaUpdateNotice } from '@/components/ui/PwaUpdateNotice';
 import { getUnclaimedBaskets } from '@/game/baskets/basketEngine';
 import { selectUnreadPartnerEvents } from '@/game/diary/diaryEngine';
 import { getPetDisplayName } from '@/game/pets/petEngine';
@@ -96,16 +97,19 @@ export const App: React.FC = () => {
 
   if (!seat || !snapshot) {
     return (
-      <OnboardingGate
-        storageMode={store.repository.mode}
-        pendingInviteToken={store.pendingInviteToken}
-        invitePreview={store.invitePreview}
-        inviteError={store.inviteError}
-        busy={store.authBusy}
-        onConfirmSeat={(pid) => void store.selectSeat(pid, true)}
-        onRedeemInvite={(token) => void store.redeemPendingInvite(token)}
-        onPreviewManualToken={(raw) => void store.previewManualInvite(raw)}
-      />
+      <>
+        <OnboardingGate
+          storageMode={store.repository.mode}
+          pendingInviteToken={store.pendingInviteToken}
+          invitePreview={store.invitePreview}
+          inviteError={store.inviteError}
+          busy={store.authBusy}
+          onConfirmSeat={(pid) => void store.selectSeat(pid, true)}
+          onRedeemInvite={(token) => void store.redeemPendingInvite(token)}
+          onPreviewManualToken={(raw) => void store.previewManualInvite(raw)}
+        />
+        <PwaUpdateNotice locale={locale} />
+      </>
     );
   }
 
@@ -446,6 +450,9 @@ export const App: React.FC = () => {
           onClose={store.closeDrawer}
         />
       )}
+
+      {/* Gentle PWA update prompt (appears only when a fresh deployed build is ready) */}
+      <PwaUpdateNotice locale={locale} />
 
       {/* DEV-only Timezone & Gameplay Debugger (lazy loaded, stripped in production build!) */}
       {DevTimezonePanel && (
