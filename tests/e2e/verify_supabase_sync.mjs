@@ -463,9 +463,9 @@ async function run() {
       const snap = await call('get_room_snapshot');
       const inv = snap.inventory || {};
       const relayRecipes = [
-        { id: 'd17', ings: ['ing_cn_ribs', 'ing_cl_corn', 'ing_cl_tomato'] },
-        { id: 'd18', ings: ['ing_cl_corn', 'ing_cl_cheese', 'ing_cn_ribs'] },
-        { id: 'd20', ings: ['ing_cn_matcha', 'ing_cl_berry', 'ing_rare_honey'] },
+        { id: 'd17', ings: ['ing_cn_pork', 'ing_cl_corn', 'ing_cl_tomato'] },
+        { id: 'd18', ings: ['ing_cl_corn', 'ing_cl_cheese', 'ing_cn_pork'] },
+        { id: 'd20', ings: ['ing_cn_matcha', 'ing_cl_berry', 'ing_sp_honey'] },
       ];
       const cookable = relayRecipes.find((r) => r.ings.every((i) => (inv[i] || 0) >= 1));
       let started = false;

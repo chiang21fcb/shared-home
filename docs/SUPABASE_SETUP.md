@@ -36,6 +36,7 @@
    - `supabase/migrations/0003_fix_pet_unlock_array.sql`
    - `supabase/migrations/0004_fix_recipe_meta_columns.sql`
    - `supabase/migrations/0005_revoke_internal_helpers.sql`
+   - `supabase/migrations/0006_align_ingredient_ids.sql`（对齐 5 个食材 ID、统一宠物解锁规则并重申内部函数权限收回；安全幂等、零库存丢失）
 3. **（强烈推荐）运行一键安全与并发自检**：
    - 完整复制本仓库文件：`supabase/tests/rls_and_concurrency_check.sql`
    - 点击 **Run**（该脚本全程包在 `BEGIN ... ROLLBACK` 中，**不会产生任何脏数据**）。

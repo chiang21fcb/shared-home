@@ -1,8 +1,8 @@
 # 开发进度跟踪（PROGRESS）
 
-- **当前阶段**：阶段 5 本地构建、PWA 与部署流水线已全部交付验收；仅待关联推送你的 GitHub 仓库 `shared-home` 完成最终线上 URL 访问验证
+- **当前阶段**：V1.0 已正式上线 GitHub Pages（`https://chiang21fcb.github.io/shared-home/`），现已完成 **V1.0.1 热修复**（本地提交就绪，待云端执行迁移 `0006` 并推送 `main`），同步开启 **V2.1 玩法深化设计对齐**
 - **阶段 1 人工验收状态**：✅ 已通过用户人工验收（2026-12-20，用户确认「没问题」）
-- **最后更新时间**：2026-12-20
+- **最后更新时间**：2026-12-22
 
 ## 阶段 1：素材智能去底、抗锯齿与 WebP 压缩（✅ 已完成并提交 `80a4b0b`）
 
@@ -46,4 +46,11 @@
 - [x] 接入 `vite-plugin-pwa` + Workbox：子路径自适应（`VITE_BASE_PATH`）、首屏 48 项精简预缓存 + 图鉴按需缓存、Supabase 接口强制 `NetworkOnly` 零缓存、新增温和版本更新提示组件 `src/components/ui/PwaUpdateNotice.tsx`
 - [x] 在本地 `/shared-home/` 子路径挂载正式生产包并通过 Chromium 实测：Service Worker 激活（`swState: "activated"`）、`manifest.webmanifest` 正确、0 个 404、邀请绑定并清除 `#invite=`、刷新自动恢复房间、0 DEV 面板泄漏
 - [x] 编写 GitHub Actions 自动测试部署流水线 `.github/workflows/deploy.yml`、运维部署文档 `docs/DEPLOYMENT.md` 及给智利好友的西班牙语入门小卡片 `docs/FRIEND_ONBOARDING_CARD.md`
-- [ ] 关联你的 GitHub 仓库 `shared-home` 并推送触发 GitHub Pages 部署（需你登录 GitHub 建库并配置两项公开变量），完成后即可校验真实线上 URL 与真机主屏安装体验
+- [x] 已更名为 **晨暮小家 · Casa Mañana** 并推送至 `https://github.com/chiang21fcb/shared-home`（`b4ba966`），GitHub Actions 构建部署通过，线上地址 `https://chiang21fcb.github.io/shared-home/` 访问与 PWA 清单均正常返回 200
+
+## V1.0.1 热修复（✅ 本地修复、单测与生产构建已验证；待云端执行 `0006` 并推送）
+
+- [x] **修复前后端 5 处食材编号漂移（影响 D02/D13/D14/D17-D20 及香草/宠物回礼）**：新增零丢失幂等迁移 `supabase/migrations/0006_align_ingredient_ids.sql`（安全合并 `ing_cn_ribs -> ing_cn_pork` 及 `ing_rare_* -> ing_sp_*`，同步对齐 `_sh_recipe_meta`、`_sh_ensure_baskets`、`admin_create_shared_home`、`rpc_feed_pet`、`rpc_harvest_herbs`，统一 `c02/c04/g02/g03/g04` 宠物解锁条件，并重新收回全部内部函数 `EXECUTE` 权限）
+- [x] **裸网址首屏自动切换西班牙语**：新增 `detectBrowserPreferredLocale()`（`src/stores/useGameStore.ts` + `src/components/ui/OnboardingGate.tsx`），智利好友直接打开裸网址（不带 `#invite=`）时按浏览器语言 `es*` 或美洲时区自动以 `es-CL` 展示口令输入页
+- [x] **强化自动化回归防线**：扩展 `supabase/tests/rls_and_concurrency_check.sql`（校验 16 规范食材、D02/D13/D14/D17/D19 与采香草）及 Vitest 单元测试（强制校验前端 20 菜谱与 SQL `0006` 1:1 一致 + 5 场景语言自动探测）
+- [ ] 待云端连接器执行 `0006_align_ingredient_ids.sql` + `rls_and_concurrency_check.sql`，并推送本提交至 `origin/main` 触发 GitHub Pages 自动重部署

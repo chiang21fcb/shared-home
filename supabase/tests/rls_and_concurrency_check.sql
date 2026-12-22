@@ -23,6 +23,19 @@ BEGIN
   ASSERT v_room.cn_invite_token LIKE 'cn_%', 'CN token format invalid';
   ASSERT v_room.cl_invite_token LIKE 'cl_%', 'CL token format invalid';
 
+  -- Confirm canonical 16 ingredient IDs (zero legacy ing_cn_ribs / ing_rare_*)
+  SELECT count(*) INTO v_cnt
+  FROM public.inventory
+  WHERE room_id = v_room.room_id
+    AND ingredient_id IN ('ing_cn_ribs','ing_rare_herb','ing_rare_driedfish','ing_rare_mushroom','ing_rare_honey');
+  ASSERT v_cnt = 0, 'LEGACY INGREDIENT ID FOUND IN INVENTORY!';
+
+  SELECT count(*) INTO v_cnt
+  FROM public.inventory
+  WHERE room_id = v_room.room_id
+    AND ingredient_id IN ('ing_cn_pork','ing_sp_herb','ing_sp_driedfish','ing_sp_mushroom','ing_sp_honey');
+  ASSERT v_cnt = 5, 'CANONICAL INGREDIENT IDS MISSING FROM INVENTORY!';
+
   -- Confirm raw token is NEVER stored in room_invites
   SELECT count(*) INTO v_cnt FROM public.room_invites WHERE token_digest = v_room.cn_invite_token;
   ASSERT v_cnt = 0, 'SECURITY FAIL: raw invite token stored in DB!';
@@ -85,14 +98,29 @@ BEGIN
     NULL; -- expected
   END;
 
-  -- 6. Relay Pot: Initiator CANNOT self-collect even after ready_at!
+  -- 6. Aligned Recipes (D02, D13, D14, D17-D20) & Herb Harvest + Relay Pot Guard!
   RESET ROLE;
   UPDATE public.inventory SET quantity = 5 WHERE room_id = v_room.room_id;
 
   SET LOCAL ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', v_uid_cn::text, true);
+
+  -- Verify herb harvest increments ing_sp_herb
+  v_res := public.rpc_harvest_herbs('act_herb_1');
+  ASSERT (v_res->>'harvested')::boolean = true, 'Herb harvest failed';
+  ASSERT COALESCE((v_res->'snapshot'->'inventory'->>'ing_sp_herb')::int, 0) = 6, 'ing_sp_herb did not increment to 6!';
+
+  -- Verify all 3 previously mismatched normal recipes (D02, D13, D14) cook cleanly!
+  v_res := public.rpc_cook_dish('d02', 'act_cook_d02');
+  ASSERT (v_res->>'ok')::boolean = true, 'Cooking D02 (ing_cn_pork) failed: ' || COALESCE(v_res->>'reason', '');
+  v_res := public.rpc_cook_dish('d13', 'act_cook_d13');
+  ASSERT (v_res->>'ok')::boolean = true, 'Cooking D13 (ing_sp_mushroom) failed: ' || COALESCE(v_res->>'reason', '');
+  v_res := public.rpc_cook_dish('d14', 'act_cook_d14');
+  ASSERT (v_res->>'ok')::boolean = true, 'Cooking D14 (ing_sp_herb + ing_sp_honey) failed: ' || COALESCE(v_res->>'reason', '');
+
+  -- Verify relay recipe D17 (ing_cn_pork) & initiator self-collect block
   v_res := public.rpc_start_relay('d17', 'act_relay_start_1');
-  ASSERT (v_res->>'ok')::boolean = true, 'Relay start failed';
+  ASSERT (v_res->>'ok')::boolean = true, 'Relay D17 start failed';
 
   -- Advance ready_at in test DB so pot is ready
   RESET ROLE;
@@ -110,6 +138,10 @@ BEGIN
 
   v_res := public.rpc_collect_relay('act_relay_cl_2');
   ASSERT (v_res->>'ok')::boolean = false, 'Relay collected twice!';
+
+  -- Also verify 4-ingredient relay D19 (ing_sp_driedfish) starts cleanly!
+  v_res := public.rpc_start_relay('d19', 'act_relay_d19_start');
+  ASSERT (v_res->>'ok')::boolean = true, 'Relay D19 (4-ingredient w/ ing_sp_driedfish) failed: ' || COALESCE(v_res->>'reason', '');
 
   -- 7. Revoke CN device -> CN immediately blocked from protected RPCs!
   RESET ROLE;

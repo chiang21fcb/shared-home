@@ -1,14 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import migration0006Sql from '../../supabase/migrations/0006_align_ingredient_ids.sql?raw';
 import { createInitialRoomSnapshot } from '@/game/world/initialState';
 import { leaveMealForPartner, claimPartnerMeal, postRoomNote } from '@/game/notes/notesEngine';
 import { feedPetWithDish, patPet } from '@/game/pets/petEngine';
 import { PETS, PET_IDS } from '@/data/pets';
 import { RECIPES, RECIPE_IDS } from '@/data/recipes';
-import { INGREDIENTS, ALL_INGREDIENT_IDS } from '@/data/ingredients';
+import {
+  INGREDIENTS,
+  ALL_INGREDIENT_IDS,
+  CN_BASKET_INGREDIENTS,
+  CL_BASKET_INGREDIENTS,
+  RARE_PET_INGREDIENTS,
+} from '@/data/ingredients';
 import { STAMP_LIST } from '@/data/stamps';
 import { ASSET_MANIFEST, getAssetMeta, getPetPoseMeta } from '@/data/assets';
 import { zhCN } from '@/i18n/zh-CN/messages';
 import { esCL } from '@/i18n/es-CL/messages';
+import { detectBrowserPreferredLocale } from '@/stores/useGameStore';
 
 describe('Bilateral Meals, 12 Pet Keepsakes, Assets & i18n Completeness', () => {
   it('supports independent bilateral left-meal slots without overwriting an unclaimed meal', () => {
@@ -135,6 +143,88 @@ describe('Bilateral Meals, 12 Pet Keepsakes, Assets & i18n Completeness', () => 
         esCL[k as keyof typeof esCL].trim().length,
         `Empty es-CL translation for ${k}`
       ).toBeGreaterThan(0);
+    }
+  });
+
+  it('guarantees 1:1 recipe & ingredient ID parity between frontend TS and SQL migration 0006', () => {
+    const sql = migration0006Sql;
+
+    // Extract _sh_recipe_meta body
+    const recipeBlockMatch = sql.match(
+      /CREATE OR REPLACE FUNCTION public\._sh_recipe_meta[\s\S]*?WHERE t\.rid = p_recipe_id;/
+    );
+    expect(recipeBlockMatch).not.toBeNull();
+    const recipeBlock = recipeBlockMatch![0];
+
+    const sqlRecipes = new Map<string, { isRelay: boolean; ingredients: string[] }>();
+    const rowRe = /\('(d\d{2})',\s*(true|false),\s*'[^']+',\s*ARRAY\[([^\]]+)\]\)/g;
+    let m: RegExpExecArray | null;
+    while ((m = rowRe.exec(recipeBlock)) !== null) {
+      const id = m[1];
+      const isRelay = m[2] === 'true';
+      const ings = Array.from(m[3].matchAll(/'([^']+)'/g), (x) => x[1]);
+      sqlRecipes.set(id, { isRelay, ingredients: ings });
+    }
+
+    expect(sqlRecipes.size).toBe(20);
+    for (const rId of RECIPE_IDS) {
+      const tsRecipe = RECIPES[rId];
+      const sqlRecipe = sqlRecipes.get(rId);
+      expect(sqlRecipe, `Missing SQL recipe ${rId}`).toBeDefined();
+      expect(sqlRecipe!.isRelay, `isRelay mismatch on ${rId}`).toBe(tsRecipe.isRelay);
+      expect([...sqlRecipe!.ingredients].sort(), `Ingredient mismatch on ${rId}`).toEqual(
+        [...tsRecipe.ingredients].sort()
+      );
+    }
+
+    // Zero legacy ingredient IDs inside any CREATE OR REPLACE FUNCTION in 0006
+    const fnSectionStart = sql.indexOf('CREATE OR REPLACE FUNCTION public._sh_recipe_meta');
+    expect(fnSectionStart).toBeGreaterThan(0);
+    const fnSection = sql.slice(fnSectionStart);
+    expect(fnSection).not.toMatch(/ing_cn_ribs|ing_rare_/);
+
+    // Verify canonical pools & drops appear in function section
+    for (const ing of [...ALL_INGREDIENT_IDS, ...CN_BASKET_INGREDIENTS, ...CL_BASKET_INGREDIENTS, ...RARE_PET_INGREDIENTS]) {
+      expect(fnSection, `Canonical ingredient ${ing} missing from 0006 functions`).toContain(`'${ing}'`);
+    }
+  });
+
+  it('auto-detects es-CL for Chilean friends even on bare URL without #invite= hash', () => {
+    const origWindow = globalThis.window;
+    const origNavigator = globalThis.navigator;
+    const origDateTimeFormat = Intl.DateTimeFormat;
+
+    const mockEnv = (hash: string, languages: string[], timeZone: string) => {
+      vi.stubGlobal('window', { location: { hash } });
+      vi.stubGlobal('navigator', { languages, language: languages[0] ?? '' });
+      vi.stubGlobal('Intl', {
+        ...Intl,
+        DateTimeFormat: () => ({
+          resolvedOptions: () => ({ timeZone }),
+        }),
+      });
+    };
+
+    try {
+      mockEnv('#invite=cl_secret123', ['zh-CN'], 'Asia/Shanghai');
+      expect(detectBrowserPreferredLocale()).toBe('es-CL');
+
+      mockEnv('#invite=cn_secret123', ['es-CL'], 'America/Santiago');
+      expect(detectBrowserPreferredLocale()).toBe('zh-CN');
+
+      mockEnv('', ['es-CL', 'es'], 'America/Santiago');
+      expect(detectBrowserPreferredLocale()).toBe('es-CL');
+
+      mockEnv('', ['en-US'], 'America/Santiago');
+      expect(detectBrowserPreferredLocale()).toBe('es-CL');
+
+      mockEnv('', ['zh-CN', 'zh'], 'Asia/Shanghai');
+      expect(detectBrowserPreferredLocale()).toBe('zh-CN');
+    } finally {
+      vi.unstubAllGlobals();
+      if (origWindow !== undefined) globalThis.window = origWindow;
+      if (origNavigator !== undefined) globalThis.navigator = origNavigator;
+      Intl.DateTimeFormat = origDateTimeFormat;
     }
   });
 });

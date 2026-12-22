@@ -151,7 +151,10 @@ export function evaluatePetUnlocks(
   );
   tryUnlock(
     'g02',
-    Boolean(cooked && (cooked.id === 'd02' || cooked.id === 'd07' || cooked.id === 'd08'))
+    Boolean(
+      (cooked && (cooked.id === 'd02' || cooked.id === 'd07' || cooked.id === 'd08')) ||
+        relayRecipe?.id === 'd18'
+    )
   );
 
   // Tier 2: Flavor & timezone difference

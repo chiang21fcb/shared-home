@@ -169,11 +169,33 @@ function readInitialSeat(repoMode: 'local' | 'supabase'): PlayerId | null {
   return saved === 'cn' || saved === 'cl' ? saved : null;
 }
 
+export function detectBrowserPreferredLocale(): Locale {
+  if (typeof window === 'undefined') return 'zh-CN';
+  const hash = window.location.hash || '';
+  if (/(?:^#|&)invite=cl_/i.test(hash)) return 'es-CL';
+  if (/(?:^#|&)invite=cn_/i.test(hash)) return 'zh-CN';
+
+  const langs = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
+  for (const lang of langs) {
+    const low = lang.toLowerCase();
+    if (low.startsWith('es')) return 'es-CL';
+    if (low.startsWith('zh')) return 'zh-CN';
+  }
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz.startsWith('America/')) return 'es-CL';
+  } catch {
+    // ignore Intl fallback errors
+  }
+  return 'zh-CN';
+}
+
 function readInitialLocale(seat: PlayerId | null): Locale {
   if (typeof window === 'undefined') return 'zh-CN';
   const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
   if (saved === 'zh-CN' || saved === 'es-CL') return saved;
-  return seat ? PLAYERS[seat].defaultLocale : 'zh-CN';
+  return seat ? PLAYERS[seat].defaultLocale : detectBrowserPreferredLocale();
 }
 
 function parseManualToken(rawInput: string): string {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { getAssetUrl } from '@/data/assets';
 import { APP_CONFIG, PLAYERS } from '@/data/config';
 import { formatClockTime, getWorldTimeSnapshot } from '@/services/time/gameClock';
+import { detectBrowserPreferredLocale } from '@/stores/useGameStore';
 import type { InvitePreview } from '@/services/repositories/gameRepository';
 import { pickText, t } from '@/i18n';
 import type { Locale, PlayerId } from '@/types/game';
@@ -29,8 +30,12 @@ export const OnboardingGate: React.FC<OnboardingGateProps> = ({
 }) => {
   const [chosen, setChosen] = useState<PlayerId>('cn');
   const [manualInput, setManualInput] = useState('');
-  const [cloudLocale, setCloudLocale] = useState<Locale>(
-    invitePreview?.playerId === 'cl' ? 'es-CL' : 'zh-CN'
+  const [cloudLocale, setCloudLocale] = useState<Locale>(() =>
+    invitePreview?.playerId === 'cl'
+      ? 'es-CL'
+      : invitePreview?.playerId === 'cn'
+        ? 'zh-CN'
+        : detectBrowserPreferredLocale()
   );
 
   // Cloud Mode with verified invite link: confirm ONLY the authorized seat!
