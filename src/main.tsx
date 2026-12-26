@@ -3,6 +3,14 @@ import ReactDOM from 'react-dom/client';
 import { App } from '@/app/App';
 import '@/styles/storybook.css';
 
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'CASA_MANANA_FORCE_RELOAD') {
+      window.location.reload();
+    }
+  });
+}
+
 const devMode = import.meta.env.DEV
   ? new URLSearchParams(window.location.search).get('dev')
   : null;

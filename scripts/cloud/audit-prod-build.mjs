@@ -85,6 +85,24 @@ if (fs.existsSync(swPath)) {
   }
 }
 
+// 3b. Eviction helper must force a one-shot takeover and must not unregister.
+const cleanupPath = path.join(targetDir, 'sw-offline-cleanup.js');
+if (fs.existsSync(cleanupPath)) {
+  const cleanupText = fs.readFileSync(cleanupPath, 'utf8');
+  if (!cleanupText.includes('skipWaiting')) {
+    fail('sw-offline-cleanup.js must skipWaiting so prompt-mode workers cannot pin the old app');
+  }
+  if (!cleanupText.includes('clients.claim')) {
+    fail('sw-offline-cleanup.js must clients.claim() after cache eviction');
+  }
+  if (!cleanupText.includes('casa-manana-sw-eviction-v221')) {
+    fail('sw-offline-cleanup.js is missing the one-shot eviction flag cache name');
+  }
+  if (/\.unregister\s*\(/.test(cleanupText)) {
+    fail('sw-offline-cleanup.js must not unregister the service worker');
+  }
+}
+
 // 4. Validate manifest.webmanifest & icon resolution
 const manifestPath = path.join(targetDir, 'manifest.webmanifest');
 if (fs.existsSync(manifestPath)) {

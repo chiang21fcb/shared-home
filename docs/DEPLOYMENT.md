@@ -51,6 +51,7 @@ git push -u origin main
 - **首屏按需加载**：Service Worker 仅预缓存应用壳与首屏必需 1F 核心素材（日夜背景、天空、UI、初始宠物与桌面物件），未查看的 20 道料理、食材和未解锁宠物在首次查看时按需 `CacheFirst` 缓存。
 - **隐私绝对不入缓存**：所有发往 `*.supabase.co` 的 Auth、数据库 REST/RPC 与 Realtime 请求均强制 `NetworkOnly`，永不落入 Service Worker 缓存。
 - **温和更新提示**：当 GitHub Pages 发布新版本时，页面底部会轻轻弹出提示：「小家悄悄添了一点新东西，准备好后刷新看看吧。」点击「立即刷新」即可生效，不会在烹饪中途强行打断。
+- **V2.2.1 一次性旧缓存接管**：线上 V1 / 未点更新提示的设备可能仍被旧 Service Worker 控制。`sw-offline-cleanup.js` 在尚未写入 `casa-manana-sw-eviction-v221` 标记时会 `skipWaiting`、清空旧 Cache Storage（保留当前 Workbox 预缓存）、接管页面并刷新。该脚本不会 `unregister`，因此离线 PWA 会在接管后立即恢复。登录会话、IndexedDB 与云端房间数据不会被这次清理改写。
 
 ---
 
@@ -58,7 +59,7 @@ git push -u origin main
 
 - **版本回退**：本地执行 `git revert <commit>` 或回退提交并推送 `main`，GitHub Actions 会在 ~1 分钟内自动重新验证并部署回上一稳定版。
 - **出现白屏或图片 404**：检查 `.github/workflows/deploy.yml` 构建日志中 `VITE_BASE_PATH` 是否与 GitHub Pages 子路径一致（如 `/shared-home/`）；确认仓库 **Settings -> Pages** 已设为 **GitHub Actions** 而非旧版 `Deploy from a branch`。
-- **手机端安装后仍看到旧界面**：点击页面提示的「立即刷新」，或关闭独立 PWA 窗口重新打开一次即可激活最新 Service Worker。
+- **手机端安装后仍看到旧界面**：保持联网并重新打开同一地址。V2.2.1 接管脚本会激活新 Worker、清掉旧 Cache Storage 并刷新；之后若再发新版本，仍按底部「立即刷新」提示更新。
 
 ---
 
