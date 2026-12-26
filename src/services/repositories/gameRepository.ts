@@ -1,9 +1,15 @@
 import type {
+  BackendCapabilities,
+  CatchChallengeRespondResult,
+  CatchRunSubmission,
+  CatchRunSubmitResult,
+  CloudErrorCode,
+  CloudState,
+  VerifiedCatchRunStart,
+} from '@/types/cloud';
+import type {
   CatchActionResult,
   CatchChallenge,
-  CatchChallengeResponse,
-  CatchRunInput,
-  CatchRunRecord,
   ChristmasActionResult,
   ChristmasEventState,
   FestiveDishInstance,
@@ -86,14 +92,29 @@ export interface MigrationImportResult {
   errorKey?: 'error.migrationConflict' | 'error.migrationInvalid' | 'error.cloudV22Unsupported';
 }
 
+export interface CloudSyncStatusEvent {
+  cloudState: CloudState;
+  errorCode?: CloudErrorCode | null;
+  errorMessage?: string | null;
+  pendingWrites?: number;
+  lastSyncedAt?: number | null;
+  capabilities?: BackendCapabilities | null;
+}
+
 export interface GameRepository {
   readonly mode: 'local' | 'supabase';
-  /** V2.1 / V2.2 / V2.2.1 capabilities are only exposed by the isolated local repository. */
+  /**
+   * V2.1 / V2.2 / V2.2.1 capabilities.
+   * LocalGameRepository exposes true statically; SupabaseGameRepository gates these
+   * dynamically via `rpc_get_backend_capabilities()` (default false until verified!).
+   */
   readonly supportsV2?: boolean;
   readonly supportsV22?: boolean;
   readonly supportsV221?: boolean;
 
-  /** Cloud invite & anonymous device auth lifecycle (implemented by SupabaseGameRepository) */
+  /** Cloud config, capability & anonymous device auth lifecycle (SupabaseGameRepository) */
+  getConfigStatus?(): { configured: boolean; reason?: 'MISSING_CONFIG' | 'INVALID_CONFIG' };
+  getBackendCapabilities?(): Promise<BackendCapabilities>;
   getBoundSeat?(): Promise<BoundSeatInfo>;
   previewInvite?(token: string): Promise<InvitePreview>;
   redeemInvite?(token: string): Promise<{ ok: boolean; playerId?: PlayerId; roomId?: string; reason?: string }>;
@@ -426,12 +447,17 @@ export interface GameRepository {
   replayWeatherEffect?(effectId: string, nowMs: number): Promise<ChristmasActionResult<WeatherEffectRecord>>;
 
   // === V2.2 Catch Game ===
-  recordCatchRun?(
-    actor: PlayerId,
-    run: CatchRunInput,
+  startCatchRun?(
+    challengeId: string | null,
     actionId: string,
     nowMs: number
-  ): Promise<CatchActionResult<{ record: CatchRunRecord; starAwarded: boolean; familyUnlocked: boolean }>>;
+  ): Promise<VerifiedCatchRunStart>;
+  recordCatchRun?(
+    actor: PlayerId,
+    run: CatchRunSubmission,
+    actionId: string,
+    nowMs: number
+  ): Promise<CatchRunSubmitResult>;
   createCatchChallenge?(
     actor: PlayerId,
     runId: string,
@@ -441,10 +467,10 @@ export interface GameRepository {
   respondCatchChallenge?(
     actor: PlayerId,
     challengeId: string,
-    run: CatchRunInput,
+    run: CatchRunSubmission,
     actionId: string,
     nowMs: number
-  ): Promise<CatchActionResult<{ challenge: CatchChallenge; response: CatchChallengeResponse; alreadyDone: boolean }>>;
+  ): Promise<CatchChallengeRespondResult>;
   stampCatchChallenge?(
     actor: PlayerId,
     challengeId: string,
@@ -453,6 +479,14 @@ export interface GameRepository {
   ): Promise<CatchActionResult>;
 
   // === V2.2.1 Warm Slow-Care Pet Pacing ===
+  claimStarterNaming?(actor: PlayerId, actionId: string, nowMs: number): Promise<RoomSnapshot>;
+  setDeferredNaming?(
+    actor: PlayerId,
+    petId: PetId,
+    deferred: boolean,
+    actionId: string,
+    nowMs: number
+  ): Promise<RoomSnapshot>;
   syncPetPacing?(nowMs: number): Promise<RoomSnapshot>;
   interactVisitor?(
     actor: PlayerId,
@@ -480,7 +514,8 @@ export interface GameRepository {
   subscribe(
     onSnapshot: (snapshot: RoomSnapshot) => void,
     onPresence: (presence: PresenceSnapshot) => void,
-    currentActor: () => PlayerId | null
+    currentActor: () => PlayerId | null,
+    onStatus?: (event: CloudSyncStatusEvent) => void
   ): () => void;
   announcePresence(actor: PlayerId | null): void;
 }

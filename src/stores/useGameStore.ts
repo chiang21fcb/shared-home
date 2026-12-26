@@ -7,10 +7,22 @@ import {
 } from '@/services/supabase/supabaseGameRepository';
 import {
   extractInviteTokenFromUrl,
-  isSupabaseConfigured,
+  getSupabaseConfigStatus,
   stripInviteTokenFromUrl,
 } from '@/services/supabase/supabaseClient';
+import { isCloudWriteAllowed } from '@/services/supabase/v221RpcContract';
 import type {
+  BackendCapabilities,
+  CatchChallengeRespondResult,
+  CatchRunSubmission,
+  CatchRunSubmitResult,
+  CatchSubmitErrorKey,
+  CloudErrorCode,
+  CloudState,
+  VerifiedCatchRunStart,
+} from '@/types/cloud';
+import type {
+  CloudSyncStatusEvent,
   GameRepository,
   InvitePreview,
   PresenceSnapshot,
@@ -33,9 +45,6 @@ import type { BondCapReason } from '@/game/pets/petEngine';
 import type {
   CatchActionResult,
   CatchChallenge,
-  CatchChallengeResponse,
-  CatchRunInput,
-  CatchRunRecord,
   ChristmasActionResult,
   ChristmasEventState,
   FestiveDishInstance,
@@ -110,11 +119,20 @@ export interface GameStoreState {
   worldTime: WorldTimeSnapshot;
   presence: PresenceSnapshot;
 
-  /** Cloud invite & binding state (Supabase mode only) */
+  /** Cloud invite, binding & sync status (Supabase mode; safe defaults in local mode) */
   pendingInviteToken: string | null;
   invitePreview: InvitePreview | null;
   inviteError: string | null;
   authBusy: boolean;
+  cloudState: CloudState;
+  cloudConfigMissing: boolean;
+  cloudCapabilities: BackendCapabilities | null;
+  cloudError: string | null;
+  cloudErrorCode: CloudErrorCode | null;
+  cloudLastSyncedAt: number | null;
+  cloudPendingWrites: number;
+  cloudCanWrite: boolean;
+  cloudRoomGeneration: number | null;
 
   /** Dev-only visual overrides */
   devForceBothOnline: boolean;
@@ -141,6 +159,7 @@ export interface GameStoreState {
   setPerspective: (playerId: PlayerId) => void;
   setLocale: (locale: Locale) => void;
   tickClock: () => Promise<void>;
+  cloudRetrySync: () => Promise<void>;
 
   // UI drawers & toasts
   openDrawer: (drawer: ActiveDrawer, opts?: { petId?: PetId; codexTab?: 'pets' | 'recipes' | 'cabinet' }) => void;
@@ -294,14 +313,13 @@ export interface GameStoreState {
   replayWeatherEffect: (effectId: string) => Promise<ChristmasActionResult<WeatherEffectRecord>>;
 
   // V2.2 Scheme B Catch Game
-  recordCatchRun: (
-    run: CatchRunInput
-  ) => Promise<CatchActionResult<{ record: CatchRunRecord; starAwarded: boolean; familyUnlocked: boolean }>>;
+  startCatchRun: (challengeId?: string | null) => Promise<VerifiedCatchRunStart>;
+  recordCatchRun: (run: CatchRunSubmission) => Promise<CatchRunSubmitResult>;
   createCatchChallenge: (runId: string) => Promise<CatchActionResult<CatchChallenge>>;
   respondCatchChallenge: (
     challengeId: string,
-    run: CatchRunInput
-  ) => Promise<CatchActionResult<{ challenge: CatchChallenge; response: CatchChallengeResponse; alreadyDone: boolean }>>;
+    run: CatchRunSubmission
+  ) => Promise<CatchChallengeRespondResult>;
   stampCatchChallenge: (challengeId: string, stampId: FestiveStampId) => Promise<CatchActionResult>;
 
   // V2.2.1 Warm Slow-Care Pet Pacing
@@ -314,20 +332,29 @@ export interface GameStoreState {
   importMigratedCopy: (rawSnapshot: unknown) => Promise<MigrationImportResult>;
 }
 
-export function resolveGameRepository(): GameRepository {
+export interface ResolveRepositoryOptions {
+  isOfflineApp?: boolean;
+  isDev?: boolean;
+  search?: string;
+}
+
+export function resolveGameRepository(opts: ResolveRepositoryOptions = {}): GameRepository {
+  const isOfflineApp = opts.isOfflineApp ?? IS_OFFLINE_APP;
+  const isDev = opts.isDev ?? import.meta.env.DEV;
+  const search =
+    opts.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+
   // FIXED local entry: never inspect Supabase env, invite hashes or old auth when offline-mode is compiled in.
-  if (IS_OFFLINE_APP) {
+  if (isOfflineApp) {
     return new LocalGameRepository();
   }
-  if (typeof window !== 'undefined' && import.meta.env.DEV) {
-    if (new URLSearchParams(window.location.search).get('mode') === 'local') {
-      return new LocalGameRepository();
-    }
+  // DEV-only explicit ?mode=local switch.
+  if (isDev && new URLSearchParams(search).get('mode') === 'local') {
+    return new LocalGameRepository();
   }
-  if (isSupabaseConfigured()) {
-    return new SupabaseGameRepository();
-  }
-  return new LocalGameRepository();
+  // Production cloud build NEVER silently falls back to writable local IndexedDB!
+  // When config is missing or invalid, SupabaseGameRepository reports MISSING_CONFIG / INVALID_CONFIG.
+  return new SupabaseGameRepository();
 }
 
 function createDefaultRepository(): GameRepository {
@@ -439,19 +466,92 @@ function parseManualToken(rawInput: string): string {
 }
 
 const defaultRepo = createDefaultRepository();
+const defaultConfigStatus =
+  defaultRepo.mode === 'supabase' ? getSupabaseConfigStatus() : { configured: true as const };
 const initialSeat = readInitialSeat(defaultRepo.mode);
 const initialPerspective: PlayerId = initialSeat ?? 'cn';
 const initialLocale = readInitialLocale(initialSeat);
+const initialCloudState: CloudState =
+  defaultRepo.mode === 'local'
+    ? 'connected'
+    : !defaultConfigStatus.configured
+      ? 'service_unavailable'
+      : 'connecting';
 
 let activeRepoUnsub: (() => void) | null = null;
 
+function mapCatchSyncError(err: unknown): {
+  errorKey: CatchSubmitErrorKey;
+  cloudErrorCode?: CloudErrorCode;
+} {
+  if (err instanceof CloudSyncError) {
+    if (err.code === 'OFFLINE') {
+      return { errorKey: 'error.offlineWriteBlocked', cloudErrorCode: 'OFFLINE' };
+    }
+    if (err.code === 'AUTH_EXPIRED' || err.code === 'UNAUTHORIZED') {
+      return { errorKey: 'error.cloudUnauthorized', cloudErrorCode: err.code };
+    }
+    if (err.code === 'SERVICE_UNAVAILABLE') {
+      return { errorKey: 'error.cloudSyncFailed', cloudErrorCode: 'SERVICE_UNAVAILABLE' };
+    }
+    if (err.code === 'BACKEND_OUTDATED') {
+      return { errorKey: 'error.cloudV22Unsupported', cloudErrorCode: 'BACKEND_OUTDATED' };
+    }
+    return { errorKey: 'error.catchInvalidRun', cloudErrorCode: err.code };
+  }
+  return { errorKey: 'error.cloudSyncFailed' };
+}
+
 export const useGameStore = create<GameStoreState>((set, get) => {
+  const applyCloudStatus = (ev: CloudSyncStatusEvent): void => {
+    const isLocal = get().repository.mode === 'local';
+    const nextState = ev.cloudState;
+    const caps = ev.capabilities !== undefined ? ev.capabilities : get().cloudCapabilities;
+    set({
+      cloudState: nextState,
+      cloudErrorCode: ev.errorCode ?? null,
+      cloudError: ev.errorMessage ?? (ev.errorCode ? get().cloudError : null),
+      cloudPendingWrites: ev.pendingWrites ?? get().cloudPendingWrites,
+      cloudLastSyncedAt: ev.lastSyncedAt ?? get().cloudLastSyncedAt,
+      cloudCapabilities: caps,
+      cloudRoomGeneration: caps?.roomGeneration ?? get().cloudRoomGeneration,
+      cloudCanWrite: isLocal ? true : isCloudWriteAllowed(nextState),
+      isOffline: nextState === 'offline',
+    });
+  };
+
   const handleCloudError = (err: unknown): void => {
     const loc = get().locale;
     if (err instanceof CloudSyncError) {
+      if (err.code === 'MISSING_CONFIG' || err.code === 'INVALID_CONFIG') {
+        set({
+          cloudState: 'service_unavailable',
+          cloudConfigMissing: true,
+          cloudErrorCode: err.code,
+          cloudError: err.message,
+          cloudCanWrite: false,
+        });
+        return;
+      }
       if (err.code === 'OFFLINE') {
-        set({ isOffline: true });
+        set({
+          isOffline: true,
+          cloudState: 'offline',
+          cloudErrorCode: 'OFFLINE',
+          cloudError: t(loc, 'error.offlineWriteBlocked'),
+          cloudCanWrite: false,
+        });
         get().pushToast(t(loc, 'error.offlineWriteBlocked'), 'gentle');
+        return;
+      }
+      if (err.code === 'AUTH_EXPIRED') {
+        set({
+          cloudState: 'auth_expired',
+          cloudErrorCode: 'AUTH_EXPIRED',
+          cloudError: t(loc, 'error.cloudUnauthorized'),
+          cloudCanWrite: false,
+        });
+        get().pushToast(t(loc, 'error.cloudUnauthorized'), 'gentle');
         return;
       }
       if (err.code === 'UNAUTHORIZED') {
@@ -461,12 +561,36 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           seat: null,
           snapshot: null,
           activeDrawer: null,
+          cloudState: 'unbound',
+          cloudErrorCode: 'UNAUTHORIZED',
+          cloudError: t(loc, 'error.cloudUnauthorized'),
+          cloudCanWrite: false,
           inviteError: t(loc, 'error.cloudUnauthorized'),
         });
         return;
       }
+      if (err.code === 'BACKEND_OUTDATED') {
+        set({
+          cloudState: 'backend_outdated',
+          cloudErrorCode: 'BACKEND_OUTDATED',
+          cloudError: err.message,
+          cloudCanWrite: false,
+        });
+        get().pushToast(t(loc, 'error.cloudSyncFailed'), 'gentle');
+        return;
+      }
+      if (err.code === 'SERVICE_UNAVAILABLE') {
+        set({
+          cloudState: 'service_unavailable',
+          cloudErrorCode: 'SERVICE_UNAVAILABLE',
+          cloudError: err.message,
+          cloudCanWrite: false,
+        });
+        get().pushToast(t(loc, 'error.cloudSyncFailed'), 'gentle');
+        return;
+      }
     }
-    console.error('[shared-home] Cloud sync error:', err);
+    console.error('[shared-home] Cloud sync error');
     get().pushToast(t(loc, 'error.cloudSyncFailed'), 'gentle');
   };
 
@@ -475,11 +599,22 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     const repo = get().repository;
     activeRepoUnsub = repo.subscribe(
       (nextSnap) => {
-        set({ snapshot: nextSnap });
+        const current = get().snapshot;
+        // Monotonic stateVersion guard in store as well (unless room generation advanced).
+        if (
+          repo.mode === 'supabase' &&
+          current &&
+          typeof nextSnap.stateVersion === 'number' &&
+          typeof current.stateVersion === 'number' &&
+          nextSnap.stateVersion < current.stateVersion
+        ) {
+          return;
+        }
+        set({ snapshot: nextSnap, cloudLastSyncedAt: Date.now() });
       },
       async (presence) => {
         const prevBoth = get().presence.bothOnline;
-        const effectiveBoth = presence.bothOnline || get().devForceBothOnline;
+        const effectiveBoth = presence.bothOnline || (import.meta.env.DEV && get().devForceBothOnline);
         set({ presence });
         if (!prevBoth && effectiveBoth) {
           const curSeat = get().seat;
@@ -500,7 +635,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           }
         }
       },
-      () => get().seat
+      () => get().seat,
+      applyCloudStatus
     );
   };
 
@@ -522,6 +658,21 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     invitePreview: null,
     inviteError: null,
     authBusy: false,
+    cloudState: initialCloudState,
+    cloudConfigMissing: defaultRepo.mode === 'supabase' && !defaultConfigStatus.configured,
+    cloudCapabilities: null,
+    cloudError:
+      defaultRepo.mode === 'supabase' && !defaultConfigStatus.configured
+        ? defaultConfigStatus.reason
+        : null,
+    cloudErrorCode:
+      defaultRepo.mode === 'supabase' && !defaultConfigStatus.configured
+        ? defaultConfigStatus.reason
+        : null,
+    cloudLastSyncedAt: null,
+    cloudPendingWrites: 0,
+    cloudCanWrite: defaultRepo.mode === 'local',
+    cloudRoomGeneration: null,
 
     devForceBothOnline: false,
     devForcedPetIds: null,
@@ -541,6 +692,21 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const nowMs = getNowMs();
 
       if (repo.mode === 'supabase') {
+        const cfgStatus = repo.getConfigStatus?.() ?? getSupabaseConfigStatus();
+        if (!cfgStatus.configured) {
+          set({
+            initialized: true,
+            cloudState: 'service_unavailable',
+            cloudConfigMissing: true,
+            cloudErrorCode: cfgStatus.reason ?? 'MISSING_CONFIG',
+            cloudError: cfgStatus.reason ?? 'MISSING_CONFIG',
+            cloudCanWrite: false,
+          });
+          return () => {
+            activeRepoUnsub?.();
+            activeRepoUnsub = null;
+          };
+        }
         try {
           // 1. If a fresh #invite=... URL fragment is present, preview it first for seat confirmation
           const urlToken = extractInviteTokenFromUrl();
@@ -556,6 +722,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                 pendingInviteToken: urlToken,
                 invitePreview: preview,
                 inviteError: null,
+                cloudState: 'unbound',
+                cloudCanWrite: false,
                 worldTime: getWorldTimeSnapshot(preview.playerId, nowMs),
               });
             } else {
@@ -565,6 +733,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                 seat: null,
                 pendingInviteToken: null,
                 invitePreview: null,
+                cloudState: 'unbound',
+                cloudCanWrite: false,
                 inviteError: t(get().locale, 'cloud.inviteInvalid'),
               });
             }
@@ -577,19 +747,56 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                 seat: bound.playerId,
                 perspective: bound.playerId,
                 locale: loc,
+                cloudState: 'bound',
+                cloudCanWrite: false,
                 worldTime: getWorldTimeSnapshot(bound.playerId, nowMs),
               });
+              // Dynamic backend capability check gates V2/V2.2/V2.2.1 writes.
+              let capsOk = false;
+              if (repo.getBackendCapabilities) {
+                try {
+                  const caps = await repo.getBackendCapabilities();
+                  capsOk = caps.supportsV221 && caps.requiredTablesPresent && caps.schemaVersion >= 4;
+                  set({
+                    cloudCapabilities: caps,
+                    cloudRoomGeneration: caps.roomGeneration,
+                    cloudState: capsOk ? 'connected' : 'backend_outdated',
+                    cloudCanWrite: capsOk,
+                    cloudErrorCode: capsOk ? null : 'BACKEND_OUTDATED',
+                    cloudError: capsOk ? null : caps.missingCapabilities.join(', '),
+                  });
+                } catch (capErr) {
+                  if (capErr instanceof CloudSyncError && capErr.code === 'BACKEND_OUTDATED') {
+                    set({
+                      cloudState: 'backend_outdated',
+                      cloudErrorCode: 'BACKEND_OUTDATED',
+                      cloudError: capErr.message,
+                      cloudCanWrite: false,
+                    });
+                  } else {
+                    throw capErr;
+                  }
+                }
+              }
               const snap = await repo.loadSnapshot(nowMs);
-              set({ snapshot: snap, initialized: true });
-              try {
-                const entered = await repo.recordEnterHome(bound.playerId, nowMs);
-                set({ snapshot: entered });
-              } catch {
-                // Offline read-only cached view still works cleanly
+              set({ snapshot: snap, initialized: true, cloudLastSyncedAt: Date.now() });
+              if (capsOk) {
+                try {
+                  const entered = await repo.recordEnterHome(bound.playerId, nowMs);
+                  set({ snapshot: entered });
+                } catch {
+                  // Offline read-only cached view still works cleanly
+                }
               }
               attachRepoSubscription();
             } else {
-              set({ initialized: true, seat: null, snapshot: null });
+              set({
+                initialized: true,
+                seat: null,
+                snapshot: null,
+                cloudState: 'unbound',
+                cloudCanWrite: false,
+              });
             }
           }
         } catch (err) {
@@ -697,7 +904,23 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         const defaultLoc = PLAYERS[playerId].defaultLocale;
         localStorage.setItem(LOCALE_STORAGE_KEY, defaultLoc);
         const nowMs = getNowMs();
-        const snap = await repo.recordEnterHome(playerId, nowMs);
+        let capsOk = false;
+        let caps: BackendCapabilities | null = null;
+        if (repo.getBackendCapabilities) {
+          try {
+            caps = await repo.getBackendCapabilities();
+            capsOk = caps.supportsV221 && caps.requiredTablesPresent && caps.schemaVersion >= 4;
+          } catch (capErr) {
+            if (capErr instanceof CloudSyncError && capErr.code === 'BACKEND_OUTDATED') {
+              capsOk = false;
+            } else {
+              throw capErr;
+            }
+          }
+        }
+        const snap = capsOk
+          ? await repo.recordEnterHome(playerId, nowMs)
+          : await repo.loadSnapshot(nowMs);
         set({
           authBusy: false,
           seat: playerId,
@@ -707,6 +930,13 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           pendingInviteToken: null,
           invitePreview: null,
           inviteError: null,
+          cloudCapabilities: caps,
+          cloudRoomGeneration: caps?.roomGeneration ?? null,
+          cloudState: capsOk ? 'connected' : 'backend_outdated',
+          cloudCanWrite: capsOk,
+          cloudErrorCode: capsOk ? null : 'BACKEND_OUTDATED',
+          cloudError: capsOk ? null : 'Backend upgrade required',
+          cloudLastSyncedAt: Date.now(),
           worldTime: getWorldTimeSnapshot(playerId, nowMs),
         });
         attachRepoSubscription();
@@ -760,6 +990,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           pendingInviteToken: null,
           invitePreview: null,
           inviteError: null,
+          cloudState: 'unbound',
+          cloudCapabilities: null,
+          cloudCanWrite: false,
+          cloudRoomGeneration: null,
         });
       } else {
         if (!IS_OFFLINE_APP) localStorage.removeItem(SEAT_STORAGE_KEY);
@@ -787,7 +1021,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const nowMs = getNowMs();
       const perspective = get().perspective;
       const repo = get().repository;
-      if (repo.mode === 'supabase' && !get().seat) {
+      if (repo.mode === 'supabase' && (!get().seat || get().cloudConfigMissing)) {
         set({ worldTime: getWorldTimeSnapshot(perspective, nowMs) });
         return;
       }
@@ -795,13 +1029,68 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         const snap = await repo.syncTime(nowMs);
         set({
           snapshot: snap,
+          cloudLastSyncedAt: Date.now(),
           worldTime: getWorldTimeSnapshot(perspective, nowMs),
         });
       } catch (err) {
         set({ worldTime: getWorldTimeSnapshot(perspective, nowMs) });
-        if (err instanceof CloudSyncError && err.code === 'UNAUTHORIZED') {
+        if (err instanceof CloudSyncError) {
           handleCloudError(err);
         }
+      }
+    },
+
+    cloudRetrySync: async () => {
+      const repo = get().repository;
+      if (repo.mode !== 'supabase') return;
+      if (get().cloudConfigMissing) {
+        const status = repo.getConfigStatus?.() ?? getSupabaseConfigStatus();
+        if (!status.configured) {
+          set({
+            cloudState: 'service_unavailable',
+            cloudErrorCode: status.reason ?? 'MISSING_CONFIG',
+            cloudCanWrite: false,
+          });
+          return;
+        }
+        set({ cloudConfigMissing: false });
+      }
+      set({ cloudState: 'reconnecting', cloudErrorCode: null, cloudError: null });
+      try {
+        const bound = repo.getBoundSeat ? await repo.getBoundSeat() : { bound: false };
+        if (!bound.bound || !bound.playerId) {
+          set({ seat: null, snapshot: null, cloudState: 'unbound', cloudCanWrite: false });
+          return;
+        }
+        let capsOk = false;
+        if (repo.getBackendCapabilities) {
+          try {
+            const caps = await repo.getBackendCapabilities();
+            capsOk = caps.supportsV221 && caps.requiredTablesPresent && caps.schemaVersion >= 4;
+            set({
+              cloudCapabilities: caps,
+              cloudRoomGeneration: caps.roomGeneration,
+              cloudState: capsOk ? 'connected' : 'backend_outdated',
+              cloudCanWrite: capsOk,
+              cloudErrorCode: capsOk ? null : 'BACKEND_OUTDATED',
+            });
+          } catch (capErr) {
+            if (capErr instanceof CloudSyncError && capErr.code === 'BACKEND_OUTDATED') {
+              set({ cloudState: 'backend_outdated', cloudErrorCode: 'BACKEND_OUTDATED', cloudCanWrite: false });
+            } else {
+              throw capErr;
+            }
+          }
+        }
+        const snap = await repo.loadSnapshot(getNowMs());
+        set({
+          seat: bound.playerId,
+          snapshot: snap,
+          cloudLastSyncedAt: Date.now(),
+        });
+        attachRepoSubscription();
+      } catch (err) {
+        handleCloudError(err);
       }
     },
 
@@ -1157,6 +1446,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         writeNamingDeferred(s.seat, next);
         return { namingDismissedPetIds: next };
       });
+      const actor = get().seat;
+      const repo = get().repository;
+      if (actor && repo.setDeferredNaming && repo.supportsV221) {
+        for (const petId of petIds) {
+          void repo
+            .setDeferredNaming(actor, petId, true, createActionId('defer_name'), getNowMs())
+            .catch(() => {});
+        }
+      }
     },
 
     reopenNaming: (petIds) => {
@@ -1166,6 +1464,15 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         writeNamingDeferred(s.seat, next);
         return { namingDismissedPetIds: next };
       });
+      const actor = get().seat;
+      const repo = get().repository;
+      if (actor && repo.setDeferredNaming && repo.supportsV221) {
+        for (const petId of petIds) {
+          void repo
+            .setDeferredNaming(actor, petId, false, createActionId('reopen_name'), getNowMs())
+            .catch(() => {});
+        }
+      }
     },
 
     setShareFootprints: async (enabled) => {
@@ -2025,6 +2332,19 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     },
 
     // === V2.2 Catch Game ===
+    startCatchRun: async (challengeId = null) => {
+      const repo = get().repository;
+      if (!repo.startCatchRun) {
+        return { ok: false, errorKey: 'error.cloudV22Unsupported' };
+      }
+      try {
+        return await repo.startCatchRun(challengeId, createActionId('catch_start'), getNowMs());
+      } catch (err) {
+        handleCloudError(err);
+        return { ok: false, errorKey: 'error.catchInvalidRun' };
+      }
+    },
+
     recordCatchRun: async (run) => {
       const actor = get().seat;
       const repo = get().repository;
@@ -2037,7 +2357,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         return res;
       } catch (err) {
         handleCloudError(err);
-        return { ok: false, snapshot: get().snapshot!, errorKey: 'error.cloudV22Unsupported' };
+        const mapped = mapCatchSyncError(err);
+        return { ok: false, snapshot: get().snapshot!, ...mapped };
       }
     },
 
@@ -2080,7 +2401,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         return res;
       } catch (err) {
         handleCloudError(err);
-        return { ok: false, snapshot: get().snapshot!, errorKey: 'error.cloudV22Unsupported' };
+        const mapped = mapCatchSyncError(err);
+        return { ok: false, snapshot: get().snapshot!, ...mapped };
       }
     },
 
