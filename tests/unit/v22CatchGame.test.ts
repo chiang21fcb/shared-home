@@ -523,4 +523,58 @@ describe('V2.2 Catch Game Engine (圣诞接礼物)', () => {
       playerSeat: 'cl',
     });
   });
+
+  it('refuses to start a local fallback run when requireServerRun=true and onRequestRun returns null or rejects', async () => {
+    const getCtxSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    const onRequestNull = vi.fn(async () => null);
+    await act(async () => {
+      root.render(
+        React.createElement(CatchGameModal, {
+          locale: 'zh-CN',
+          requireServerRun: true,
+          onRequestRun: onRequestNull,
+        })
+      );
+    });
+
+    const modal = container.querySelector('[data-catch-modal="true"]') as HTMLElement;
+    const startBtn = container.querySelector('[data-catch-action="start-free"]') as HTMLButtonElement;
+    await act(async () => {
+      startBtn.click();
+      await Promise.resolve();
+    });
+    expect(onRequestNull).toHaveBeenCalledTimes(1);
+    expect(modal.dataset.catchState).toBe('idle');
+
+    // Rejection case must also stay idle (never start fake local seed)
+    const onRequestReject = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    await act(async () => {
+      root.render(
+        React.createElement(CatchGameModal, {
+          locale: 'zh-CN',
+          requireServerRun: true,
+          onRequestRun: onRequestReject,
+        })
+      );
+    });
+    await act(async () => {
+      startBtn.click();
+      await Promise.resolve();
+    });
+    expect(onRequestReject).toHaveBeenCalledTimes(1);
+    expect(modal.dataset.catchState).toBe('idle');
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+    getCtxSpy.mockRestore();
+  });
 });
