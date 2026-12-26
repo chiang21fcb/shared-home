@@ -5,12 +5,18 @@
   "description": "我们的小家 / Nuestro Hogar — Cross-timezone China-Chile shared cozy home & pet PWA game",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4174",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "dev:local": "node ./node_modules/vite/bin/vite.js --mode offline",
+    "build": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build",
+    "build:local": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build --mode offline",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "preview:local": "node ./node_modules/vite/bin/vite.js preview --mode offline",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node ./node_modules/vitest/vitest.mjs run",
+    "test:local": "node ./node_modules/vitest/vitest.mjs run --mode offline",
+    "validate:assets:v2": "node scripts/v2/validate-assets.mjs",
+    "validate:assets:v22": "node scripts/v22/validate-assets.mjs",
+    "test:watch": "node ./node_modules/vitest/vitest.mjs --mode offline"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

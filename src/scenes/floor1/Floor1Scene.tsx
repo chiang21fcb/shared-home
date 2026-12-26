@@ -6,14 +6,17 @@ import { DualWallClocks } from '@/components/room/DualWallClocks';
 import { RoomAmbientLighting } from '@/components/room/RoomAmbientLighting';
 import { ScenePropsLayer } from '@/components/room/ScenePropsLayer';
 import { PetSpriteLayer } from '@/components/pets/PetSpriteLayer';
-import type { Locale, PetId, PetPose, PlayerId, RoomSnapshot } from '@/types/game';
+import type { Locale, PetId, PetPose, PlaceableGoodId, PlayerId, RoomSnapshot } from '@/types/game';
 import type { WorldTimeSnapshot } from '@/services/time/gameClock';
-
-const CAMERA_STORAGE_KEY = 'shared-home:camera-1f';
+import { STORAGE_KEYS } from '@/services/runtime/offlineEntry';
 
 export interface CameraControlApi {
   resetToDefault: () => void;
   fitOverview: () => void;
+  /** Smoothly focus a 1344x756 scene point; pointer/wheel input cancels the motion immediately. */
+  focusPoint: (x: number, y: number, scale?: number) => void;
+  /** Centre the camera on a live pet while leaving the click/pat hitbox interactive. */
+  focusPet: (petId: PetId, scale?: number) => void;
 }
 
 interface Floor1SceneProps {
@@ -24,6 +27,9 @@ interface Floor1SceneProps {
   bothOnline: boolean;
   mailboxPopping: boolean;
   hasUnreadDiary: boolean;
+  showGuidePlaques: boolean;
+  entryPackCount: number;
+  mailboxPackCount: number;
   forcedPetIds: PetId[] | null;
   forcedPetPose: PetPose | null;
   lastFedEvent: { petId: PetId; ts: number } | null;
@@ -34,8 +40,16 @@ interface Floor1SceneProps {
   onOpenFridge: () => void;
   onOpenKitchen: () => void;
   onOpenRelay: () => void;
-  onOpenCloche: () => void;
+  onOpenCloche: (recipient: PlayerId) => void;
+  onOpenTimeline?: () => void;
+  hasPartnerReply?: boolean;
+  onOpenGoods?: () => void;
+  onInteractGood?: (goodId: PlaceableGoodId) => void;
+  onOpenChristmas?: (tab?: 'tree' | 'gifts' | 'stockings' | 'kitchen' | 'album' | 'eggs') => void;
+  onOpenCatchGame?: () => void;
+  onOpenVisitor?: () => void;
   onOpenMailbox: () => void;
+  onOpenPacks: () => void;
   onOpenCabinet: () => void;
   onOpenPawNote: () => void;
   onClickHerbs: () => void;
@@ -90,8 +104,8 @@ function computeDefaultCamera(vpW: number, vpH: number): CameraState {
   if (isPortraitMobile) {
     // Frame roughly ~65% of the room height so floor, pets, dining table & hooks are crisp & big
     const targetScale = Math.max((vpH * 0.76) / SCENE_HEIGHT, (vpW * 2.05) / SCENE_WIDTH);
-    const focusX = 715;
-    const focusY = 470;
+    const focusX = 800;
+    const focusY = 480;
     return clampCamera(
       {
         scale: targetScale,
@@ -136,6 +150,9 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
   bothOnline,
   mailboxPopping,
   hasUnreadDiary,
+  showGuidePlaques,
+  entryPackCount,
+  mailboxPackCount,
   forcedPetIds,
   forcedPetPose,
   lastFedEvent,
@@ -147,7 +164,15 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
   onOpenKitchen,
   onOpenRelay,
   onOpenCloche,
+  onOpenTimeline,
+  hasPartnerReply = false,
+  onOpenGoods,
+  onInteractGood,
+  onOpenChristmas,
+  onOpenCatchGame,
+  onOpenVisitor,
   onOpenMailbox,
+  onOpenPacks,
   onOpenCabinet,
   onOpenPawNote,
   onClickHerbs,
@@ -177,35 +202,113 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
     ty: number;
   } | null>(null);
   const suppressClickUntilRef = useRef<number>(0);
+  const focusAnimRef = useRef<number | null>(null);
+  const cameraRef = useRef<CameraState>(camera);
+  cameraRef.current = camera;
+
+  const cancelFocusAnimation = useCallback(() => {
+    if (focusAnimRef.current !== null) {
+      cancelAnimationFrame(focusAnimRef.current);
+      focusAnimRef.current = null;
+    }
+  }, []);
 
   const resetToDefault = useCallback(() => {
+    cancelFocusAnimation();
     const el = viewportRef.current;
     if (!el) return;
     const next = computeDefaultCamera(el.clientWidth, el.clientHeight);
     setCamera(next);
-    sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(next));
-  }, []);
+    sessionStorage.setItem(STORAGE_KEYS.camera, JSON.stringify(next));
+  }, [cancelFocusAnimation]);
 
   const fitOverview = useCallback(() => {
+    cancelFocusAnimation();
     const el = viewportRef.current;
     if (!el) return;
     const next = computeOverviewCamera(el.clientWidth, el.clientHeight);
     setCamera(next);
-  }, []);
+  }, [cancelFocusAnimation]);
+
+  const focusPoint = useCallback(
+    (worldX: number, worldY: number, scale?: number) => {
+      cancelFocusAnimation();
+      const el = viewportRef.current;
+      if (!el) return;
+      const targetScale = scale ?? Math.max(cameraRef.current.scale, 1.25);
+      const target = clampCamera(
+        {
+          scale: targetScale,
+          tx: el.clientWidth / 2 - worldX * targetScale,
+          ty: el.clientHeight / 2 - worldY * targetScale,
+        },
+        el.clientWidth,
+        el.clientHeight
+      );
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        setCamera(target);
+        sessionStorage.setItem(STORAGE_KEYS.camera, JSON.stringify(target));
+        return;
+      }
+      const from = { ...cameraRef.current };
+      const start = performance.now();
+      const duration = 360;
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const next = {
+          scale: from.scale + (target.scale - from.scale) * eased,
+          tx: from.tx + (target.tx - from.tx) * eased,
+          ty: from.ty + (target.ty - from.ty) * eased,
+        };
+        setCamera(next);
+        if (progress < 1) {
+          focusAnimRef.current = requestAnimationFrame(tick);
+        } else {
+          focusAnimRef.current = null;
+          sessionStorage.setItem(STORAGE_KEYS.camera, JSON.stringify(target));
+        }
+      };
+      focusAnimRef.current = requestAnimationFrame(tick);
+    },
+    [cancelFocusAnimation]
+  );
+
+  const focusPet = useCallback(
+    (petId: PetId, scale?: number) => {
+      let attempts = 0;
+      const attempt = () => {
+        const el = document.querySelector(`[data-pet-root="${petId}"]`) as HTMLElement | null;
+        if (!el) {
+          attempts += 1;
+          if (attempts <= 15) window.setTimeout(attempt, 100);
+          return;
+        }
+        const x = Number(el.dataset.petX);
+        const y = Number(el.dataset.petY);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        focusPoint(x, Math.max(150, y - 44), scale ?? 1.35);
+      };
+      attempt();
+    },
+    [focusPoint]
+  );
 
   useEffect(() => {
-    cameraApiRef.current = { resetToDefault, fitOverview };
+    cameraApiRef.current = { resetToDefault, fitOverview, focusPoint, focusPet };
     return () => {
+      cancelFocusAnimation();
       cameraApiRef.current = null;
     };
-  }, [cameraApiRef, resetToDefault, fitOverview]);
+  }, [cameraApiRef, resetToDefault, fitOverview, focusPoint, focusPet, cancelFocusAnimation]);
 
   // Initialize camera & handle window resize cleanly without drift
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
 
-    const savedRaw = sessionStorage.getItem(CAMERA_STORAGE_KEY);
+    const savedRaw = sessionStorage.getItem(STORAGE_KEYS.camera);
     if (savedRaw) {
       try {
         const parsed = JSON.parse(savedRaw) as CameraState;
@@ -245,6 +348,7 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const el = viewportRef.current;
     if (!el) return;
+    cancelFocusAnimation();
     e.preventDefault();
     const rect = el.getBoundingClientRect();
     const cx = e.clientX - rect.left;
@@ -261,7 +365,7 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
         ty: cy - worldY * nextScale,
       };
       const clamped = clampCamera(unclamped, el.clientWidth, el.clientHeight);
-      sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(clamped));
+      sessionStorage.setItem(STORAGE_KEYS.camera, JSON.stringify(clamped));
       return clamped;
     });
   };
@@ -269,6 +373,7 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = viewportRef.current;
     if (!el) return;
+    cancelFocusAnimation();
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pointersRef.current.size === 1) {
@@ -348,7 +453,7 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
     pointersRef.current.delete(e.pointerId);
     if (dragOriginRef.current?.moved) {
       suppressClickUntilRef.current = Date.now() + 220;
-      sessionStorage.setItem(CAMERA_STORAGE_KEY, JSON.stringify(camera));
+      sessionStorage.setItem(STORAGE_KEYS.camera, JSON.stringify(camera));
     }
     if (pointersRef.current.size === 0) {
       dragOriginRef.current = null;
@@ -428,11 +533,22 @@ export const Floor1Scene: React.FC<Floor1SceneProps> = ({
           locale={locale}
           mailboxPopping={mailboxPopping}
           hasUnreadDiary={hasUnreadDiary}
+          showGuidePlaques={showGuidePlaques}
+          entryPackCount={entryPackCount}
+          mailboxPackCount={mailboxPackCount}
+          onOpenPacks={onOpenPacks}
           onOpenBaskets={onOpenBaskets}
           onOpenFridge={onOpenFridge}
           onOpenKitchen={onOpenKitchen}
           onOpenRelay={onOpenRelay}
           onOpenCloche={onOpenCloche}
+          onOpenTimeline={onOpenTimeline}
+          hasPartnerReply={hasPartnerReply}
+          onOpenGoods={onOpenGoods}
+          onInteractGood={onInteractGood}
+          onOpenChristmas={onOpenChristmas}
+          onOpenCatchGame={onOpenCatchGame}
+          onOpenVisitor={onOpenVisitor}
           onOpenMailbox={onOpenMailbox}
           onOpenHooks={onOpenHooks}
           onOpenCabinet={onOpenCabinet}

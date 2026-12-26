@@ -25,6 +25,23 @@ OUT_ROOT = PROJECT_ROOT / "public"
 OUT_MANIFEST = OUT_ROOT / "assets" / "assets_manifest.json"
 VALIDATION_REPORT = PROJECT_ROOT / "work" / "diagnostics" / "validation_report.json"
 
+def assert_v2_assets_protected() -> None:
+    """V2.1 local integration uses a separate 128+12 asset pack; old V1 scripts must never downgrade it."""
+    candidate = globals().get("OUT_MANIFEST_PATH") or globals().get("OUT_MANIFEST")
+    if candidate is None or not Path(candidate).exists():
+        return
+    try:
+        data = json.loads(Path(candidate).read_text(encoding="utf-8"))
+    except Exception:
+        return
+    version = str(data.get("version", ""))
+    if data.get("layeredAssets") or len(data.get("assets", [])) != 110 or version.startswith("2"):
+        raise SystemExit(
+            "V2.1 asset pack detected in public/assets (128 official + 12 layered). "
+            "The legacy V1 pipeline is blocked to prevent downgrading. Use scripts/v2/validate-assets.mjs instead."
+        )
+
+
 
 def check_interior_integrity(alpha: np.ndarray) -> float:
     """
@@ -70,6 +87,7 @@ def check_dark_halo_metric(rgba: np.ndarray) -> dict[str, float]:
 
 
 def main() -> None:
+    assert_v2_assets_protected()
     raw_manifest = json.loads(RAW_MANIFEST.read_text(encoding="utf-8"))
     out_manifest = json.loads(OUT_MANIFEST.read_text(encoding="utf-8"))
 

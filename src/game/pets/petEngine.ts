@@ -1,7 +1,6 @@
-import { GAME_BALANCE } from '@/data/config';
+import { GAME_BALANCE, PET_PACING_CONFIG } from '@/data/config';
 import { MILESTONES } from '@/data/achievements';
 import { PETS, PET_IDS } from '@/data/pets';
-import { RECIPES } from '@/data/recipes';
 import { RARE_PET_INGREDIENTS } from '@/data/ingredients';
 import { getLocalTimeSnapshot, getWorldTimeSnapshot } from '@/services/time/gameClock';
 import type {
@@ -19,6 +18,14 @@ import {
   hasProcessedAction,
   recordProcessedAction,
 } from '@/game/world/initialState';
+import { tryAwardTreeStar } from '@/game/v22/christmasEngine';
+import {
+  addSharedDailyBondEarned,
+  evaluateAllCandidates,
+  getSharedDailyBondEarned,
+  grantPetMilestoneIfNew,
+  syncPetMilestones,
+} from '@/game/pets/petPacingEngine';
 
 export function getPetDisplayName(
   petId: PetId,
@@ -71,6 +78,7 @@ function grantPetKeepsakeIfReady(
   }
   progress.stage = 2;
   progress.giftUnlockedAt = nowMs;
+  grantPetMilestoneIfNew(snapshot, petId, 'max_bond', nowMs);
   const def = PETS[petId];
   const colId = `pet_gift_${petId}`;
   if (!snapshot.collectibles.some((c) => c.id === colId)) {
@@ -103,105 +111,23 @@ export interface PetUnlockContext {
 }
 
 /**
- * Evaluates all 12 pets' 3-tier arrival rules strictly matching the product spec.
- * Mutates `snapshot` in place (called inside cloned transaction helpers).
+ * V2.2.1: Gameplay actions NEVER directly write `unlockedAt` or emit `pet_arrived`!
+ * All attraction progress flows through `petPacingEngine` cumulative counters + visitor loop.
+ * Kept as a thin delegate so legacy callers only evaluate candidate eligibility.
  */
 export function evaluatePetUnlocks(
   snapshot: RoomSnapshot,
   actor: PlayerId,
   nowMs: number,
-  ctx: PetUnlockContext
+  _ctx: PetUnlockContext
 ): PetId[] {
-  const world = getWorldTimeSnapshot(actor, nowMs);
-  const unlockedNow: PetId[] = [];
-
-  const tryUnlock = (petId: PetId, cond: boolean) => {
-    if (!cond) return;
-    const p = snapshot.pets[petId];
-    if (!p || p.unlockedAt !== null) return;
-    p.unlockedAt = nowMs;
-    p.stage = 1;
-    p.bond = Math.max(p.bond, 5);
-    unlockedNow.push(petId);
-    appendRoomEvent(snapshot, actor, 'pet_arrived', `arrive_${petId}_${nowMs}`, nowMs, {
-      petId,
-    });
-  };
-
-  const cooked = ctx.cookedRecipeId ? RECIPES[ctx.cookedRecipeId] : null;
-  const relayRecipe = ctx.completedRelayRecipeId ? RECIPES[ctx.completedRelayRecipeId] : null;
-
-  // Tier 1: Early regulars
-  // G01: starter (already unlocked)
-  tryUnlock('c02', Boolean(cooked && cooked.isHotDish));
-  tryUnlock(
-    'c03',
-    Boolean(
-      ctx.collectedBasket ||
-        (cooked && (cooked.category === 'daily_cn' || cooked.category === 'daily_cl'))
-    )
-  );
-  tryUnlock(
-    'c01',
-    Boolean(
-      cooked &&
-        (cooked.category === 'daily_cn' ||
-          cooked.ingredients.includes('ing_cn_matcha'))
-    )
-  );
-  tryUnlock(
-    'g02',
-    Boolean(
-      (cooked && (cooked.id === 'd02' || cooked.id === 'd07' || cooked.id === 'd08')) ||
-        relayRecipe?.id === 'd18'
-    )
-  );
-
-  // Tier 2: Flavor & timezone difference
-  tryUnlock(
-    'c04',
-    Boolean(
-      world.viewer.isDaylight &&
-        cooked &&
-        cooked.category === 'fusion' &&
-        (cooked.ingredients.includes('ing_cl_salmon') ||
-          cooked.ingredients.includes('ing_cl_avocado'))
-    )
-  );
-  tryUnlock('c05', Boolean(ctx.leftMealAtLateNight));
-  tryUnlock(
-    'g03',
-    Boolean(
-      cooked &&
-        (cooked.id === 'd11' || cooked.id === 'd09' || cooked.category === 'fusion')
-    )
-  );
-  tryUnlock(
-    'g04',
-    Boolean(
-      (world.cl.isDaylight || world.isSunsetConvergence) &&
-        cooked &&
-        cooked.category === 'fusion'
-    )
-  );
-
-  // Tier 3: Dual-player bond finale
-  tryUnlock('c06', snapshot.stats.totalRelaysCompleted >= 1 || Boolean(relayRecipe));
-  tryUnlock(
-    'g05',
-    Boolean(relayRecipe && (relayRecipe.id === 'd17' || relayRecipe.id === 'd19'))
-  );
-  tryUnlock(
-    'g06',
-    snapshot.stats.totalRelaysCompleted >= 1 && snapshot.stats.totalRescuesCompleted >= 1
-  );
-
-  return unlockedNow;
+  evaluateAllCandidates(snapshot, actor, nowMs);
+  return [];
 }
 
 /**
- * Selects 3~5 currently present pets on 1F (or fewer if <3 unlocked — never unlocks early!).
- * Uses a gentle 2-hour seeded rotation combined with day/night bias & recent care.
+ * Selects 3~5 currently present adopted pets on 1F (or fewer if <3 adopted — never unlocks early
+ * and never includes active visitors!).
  */
 export function selectActiveRoomPets(
   snapshot: RoomSnapshot,
@@ -223,22 +149,22 @@ export function selectActiveRoomPets(
   }
 
   const world = getWorldTimeSnapshot(viewerId, nowMs);
-  const timeBucket = Math.floor(nowMs / (2 * 60 * 60 * 1000)); // gently rotates every 2 hours
+  const timeBucket = Math.floor(nowMs / (2 * 60 * 60 * 1000));
 
   const scored = available.map((petId, idx) => {
     const def = PETS[petId];
     const prog = snapshot.pets[petId];
     let score = 10;
 
-    // Day/night/sunset personality bias
+    // Newly welcomed family members linger visibly for their first 72h.
+    if (prog.unlockedAt !== null && nowMs - prog.unlockedAt < 72 * 3600_000) score += 12;
+
     if (def.activityBias === 'night' && !world.viewer.isDaylight) score += 7;
     if (def.activityBias === 'day' && world.viewer.isDaylight) score += 7;
     if (def.activityBias === 'sunset' && world.isSunsetConvergence) score += 9;
 
-    // Recently fed pet loves hanging around
     if (prog.lastFedAt && nowMs - prog.lastFedAt < 6 * 60 * 60 * 1000) score += 6;
 
-    // Attracting dish bonus
     if (
       snapshot.attractingDish &&
       def.favoriteRecipes.includes(snapshot.attractingDish.recipeId)
@@ -246,15 +172,12 @@ export function selectActiveRoomPets(
       score += 8;
     }
 
-    // Active relay pot attracts British Blue & Samoyed
     if (snapshot.relayPot && snapshot.relayPot.status !== 'collected') {
       if (petId === 'c06' || petId === 'g05') score += 6;
     }
 
-    // G01 loyal guardian boost
     if (petId === 'g01') score += 3;
 
-    // Gentle deterministic rotation hash
     const rotHash = ((timeBucket * 31 + idx * 17 + petId.charCodeAt(2) * 13) % 100) / 10;
     score += rotHash;
 
@@ -262,14 +185,16 @@ export function selectActiveRoomPets(
   });
 
   scored.sort((a, b) => b.score - a.score);
-  // Target 4 pets normally, 5 if 7+ pets unlocked
   const targetCount = available.length >= 8 ? 5 : 4;
   return scored.slice(0, targetCount).map((s) => s.petId);
 }
 
+export type BondCapReason = 'seat_cap' | 'family_cap' | 'max_bond' | null;
+
 export interface PatPetResult {
   snapshot: RoomSnapshot;
   bondGain: number;
+  capReason: BondCapReason;
   keepsakeUnlocked: boolean;
 }
 
@@ -282,7 +207,7 @@ export function patPet(
 ): PatPetResult {
   const prog = snapshot.pets[petId];
   if (!prog || prog.unlockedAt === null || prog.isAway) {
-    return { snapshot, bondGain: 0, keepsakeUnlocked: false };
+    return { snapshot, bondGain: 0, capReason: null, keepsakeUnlocked: false };
   }
 
   const next = cloneSnapshot(snapshot);
@@ -290,24 +215,58 @@ export function patPet(
   const localDate = getLocalTimeSnapshot(actor, nowMs).localDate;
   const key = `${actor}:${localDate}`;
   const todayPats = p.dailyPatCounts[key] ?? 0;
+  const sharedToday = getSharedDailyBondEarned(next, petId, nowMs);
 
   let bondGain = 0;
+  let capReason: BondCapReason = null;
   let keepsakeUnlocked = false;
-  if (todayPats < GAME_BALANCE.petDailyPatBondCap && p.bond < GAME_BALANCE.petMaxBond) {
-    bondGain = GAME_BALANCE.petPatBondGain;
-    p.bond = Math.min(GAME_BALANCE.petMaxBond, p.bond + bondGain);
-    p.dailyPatCounts[key] = todayPats + 1;
-    keepsakeUnlocked = grantPetKeepsakeIfReady(next, petId, actor, actionId, nowMs);
+  let mutated = false;
+
+  if (p.bond >= PET_PACING_CONFIG.maxBond) {
+    capReason = 'max_bond';
+  } else if (todayPats >= PET_PACING_CONFIG.patDailyEffectiveCapPerSeat) {
+    capReason = 'seat_cap';
+  } else if (sharedToday >= PET_PACING_CONFIG.familyDailyBondCapPerPet) {
+    capReason = 'family_cap';
+  } else {
+    const rawGain = PET_PACING_CONFIG.patBondGain;
+    bondGain = Math.max(
+      0,
+      Math.min(
+        rawGain,
+        PET_PACING_CONFIG.familyDailyBondCapPerPet - sharedToday,
+        PET_PACING_CONFIG.maxBond - p.bond
+      )
+    );
+    if (bondGain > 0) {
+      p.bond += bondGain;
+      p.dailyPatCounts[key] = todayPats + 1;
+      p.totalPats = (p.totalPats ?? 0) + 1;
+      p.careSeats = Array.from(new Set([...(p.careSeats ?? []), actor]));
+      addSharedDailyBondEarned(next, petId, bondGain, nowMs);
+      keepsakeUnlocked = grantPetKeepsakeIfReady(next, petId, actor, actionId, nowMs);
+      syncPetMilestones(next, nowMs);
+      evaluateAllCandidates(next, actor, nowMs);
+      mutated = true;
+    }
+  }
+
+  // V2.2 Christmas tree daily +1 star for patting (even when pet is already at max bond or capped!).
+  const patStar = tryAwardTreeStar(next, actor, 'pat', nowMs);
+  if (patStar.awarded > 0) mutated = true;
+
+  if (mutated) {
     next.stateVersion += 1;
     next.updatedAt = nowMs;
   }
 
-  return { snapshot: next, bondGain, keepsakeUnlocked };
+  return { snapshot: next, bondGain, capReason, keepsakeUnlocked };
 }
 
 export interface FeedPetResult {
   snapshot: RoomSnapshot;
   bondGain: number;
+  capReason: BondCapReason;
   hadTurnBonus: boolean;
   isFavorite: boolean;
   droppedIngredient: IngredientId | null;
@@ -326,6 +285,7 @@ export function feedPetWithDish(
     return {
       snapshot,
       bondGain: 0,
+      capReason: null,
       hadTurnBonus: false,
       isFavorite: false,
       droppedIngredient: null,
@@ -337,6 +297,7 @@ export function feedPetWithDish(
     return {
       snapshot,
       bondGain: 0,
+      capReason: null,
       hadTurnBonus: false,
       isFavorite: false,
       droppedIngredient: null,
@@ -350,50 +311,78 @@ export function feedPetWithDish(
   const localDate = getLocalTimeSnapshot(actor, nowMs).localDate;
   const key = `${actor}:${localDate}`;
   const todayFeeds = p.dailyFeedCounts[key] ?? 0;
+  const sharedToday = getSharedDailyBondEarned(next, petId, nowMs);
 
   const isFavorite = def.favoriteRecipes.includes(recipeId);
-  const hadTurnBonus = p.lastCaredBy !== null && p.lastCaredBy !== actor;
+  const isEffectiveFeedSlot = todayFeeds < PET_PACING_CONFIG.feedDailyEffectiveCapPerSeat;
+  const hadTurnBonus =
+    isEffectiveFeedSlot && p.lastCaredBy !== null && p.lastCaredBy !== actor;
 
   let bondGain = 0;
-  if (todayFeeds < GAME_BALANCE.petFeedDailyCap) {
-    bondGain =
-      GAME_BALANCE.petFeedBaseBond +
-      (isFavorite ? GAME_BALANCE.petFeedFavoriteBonus : 0) +
-      (hadTurnBonus ? GAME_BALANCE.petTurnTakingBonus : 0);
-    p.bond = Math.min(GAME_BALANCE.petMaxBond, p.bond + bondGain);
+  let capReason: BondCapReason = null;
+  let droppedIngredient: IngredientId | null = null;
+
+  if (!isEffectiveFeedSlot) {
+    capReason = 'seat_cap';
+  } else {
+    if (p.bond >= PET_PACING_CONFIG.maxBond) {
+      capReason = 'max_bond';
+    } else if (sharedToday >= PET_PACING_CONFIG.familyDailyBondCapPerPet) {
+      capReason = 'family_cap';
+    } else {
+      const rawGain =
+        PET_PACING_CONFIG.feedBaseBondGain +
+        (isFavorite ? PET_PACING_CONFIG.feedFavoriteBonus : 0) +
+        (hadTurnBonus ? PET_PACING_CONFIG.feedAlternatingBonus : 0);
+      bondGain = Math.max(
+        0,
+        Math.min(
+          rawGain,
+          PET_PACING_CONFIG.familyDailyBondCapPerPet - sharedToday,
+          PET_PACING_CONFIG.maxBond - p.bond
+        )
+      );
+      if (bondGain > 0) {
+        p.bond += bondGain;
+        addSharedDailyBondEarned(next, petId, bondGain, nowMs);
+        // Only effective bond-granting feeds may switch alternating feeder attribution!
+        p.lastCaredBy = actor;
+      }
+    }
+
     p.dailyFeedCounts[key] = todayFeeds + 1;
+    p.totalFeeds = (p.totalFeeds ?? 0) + 1;
+    p.careSeats = Array.from(new Set([...(p.careSeats ?? []), actor]));
+
+    // Rare-ingredient return gift + pity runs ONLY on non-duplicate within-cap feeds
+    // (continues even at bond 100 so D19 dried fish is never soft-locked!).
+    next.stats.petGiftPityCounter += 1;
+    const pseudoRoll = (((nowMs % 997) + next.stateVersion * 73) % 100) / 100;
+    if (
+      next.stats.petGiftPityCounter >= GAME_BALANCE.petGiftPityThreshold ||
+      pseudoRoll < GAME_BALANCE.petGiftDropChance
+    ) {
+      next.stats.petGiftPityCounter = 0;
+      const lowest = [...RARE_PET_INGREDIENTS].sort(
+        (a, b) => (next.inventory[a] ?? 0) - (next.inventory[b] ?? 0)
+      )[0];
+      droppedIngredient =
+        (next.inventory[def.preferredGiftIngredient] ?? 0) <= (next.inventory[lowest] ?? 0)
+          ? def.preferredGiftIngredient
+          : lowest;
+      next.inventory[droppedIngredient] = (next.inventory[droppedIngredient] ?? 0) + 1;
+    }
   }
 
   p.lastFedAt = nowMs;
-  p.lastCaredBy = actor;
   next.care.lastCareAt = nowMs;
-
-  // Pet rare-item return gift with deterministic pity so no recipe is ever soft-locked
-  let droppedIngredient: IngredientId | null = null;
-  next.stats.petGiftPityCounter += 1;
-  const pseudoRoll = ((nowMs % 997) + next.stateVersion * 73) % 100 / 100;
-  if (
-    next.stats.petGiftPityCounter >= GAME_BALANCE.petGiftPityThreshold ||
-    pseudoRoll < GAME_BALANCE.petGiftDropChance
-  ) {
-    next.stats.petGiftPityCounter = 0;
-    // Prefer lowest-stock rare pet ingredient, biasing slightly toward this pet's signature gift
-    const lowest = [...RARE_PET_INGREDIENTS].sort(
-      (a, b) => (next.inventory[a] ?? 0) - (next.inventory[b] ?? 0)
-    )[0];
-    droppedIngredient =
-      (next.inventory[def.preferredGiftIngredient] ?? 0) <= (next.inventory[lowest] ?? 0)
-        ? def.preferredGiftIngredient
-        : lowest;
-    next.inventory[droppedIngredient] = (next.inventory[droppedIngredient] ?? 0) + 1;
-  }
 
   recordProcessedAction(next, actionId);
   appendRoomEvent(next, actor, 'feed_pet', actionId, nowMs, {
     petId,
     recipeId,
     bondGain,
-    hadTurnBonus,
+    hadTurnBonus: bondGain > 0 ? hadTurnBonus : false,
     droppedIngredient,
   });
 
@@ -405,13 +394,16 @@ export function feedPetWithDish(
   }
 
   const keepsakeUnlocked = grantPetKeepsakeIfReady(next, petId, actor, actionId, nowMs);
+  syncPetMilestones(next, nowMs);
+  evaluateAllCandidates(next, actor, nowMs);
   next.stateVersion += 1;
   next.updatedAt = nowMs;
 
   return {
     snapshot: next,
     bondGain,
-    hadTurnBonus,
+    capReason,
+    hadTurnBonus: bondGain > 0 ? hadTurnBonus : false,
     isFavorite,
     droppedIngredient,
     keepsakeUnlocked,
@@ -435,17 +427,20 @@ export function renameAndMemoPet(
   const cleanName = Array.from(customName.trim()).slice(0, 20).join('');
   const cleanMemo = Array.from(memo.trim()).slice(0, 80).join('');
 
-  const nameChanged = (cleanName || null) !== p.customName;
-  p.customName = cleanName || null;
-  p.memo = cleanMemo;
-  if (nameChanged) {
-    p.renamedBy = actor;
-    p.renamedAt = nowMs;
-    appendRoomEvent(next, actor, 'pet_renamed', actionId, nowMs, {
-      petId,
-      newName: cleanName,
-    });
+  const canName = p.unlockedBy === actor;
+  if (canName) {
+    const nameChanged = (cleanName || null) !== p.customName;
+    p.customName = cleanName || null;
+    if (nameChanged) {
+      p.renamedBy = actor;
+      p.renamedAt = nowMs;
+      appendRoomEvent(next, actor, 'pet_renamed', actionId, nowMs, {
+        petId,
+        newName: cleanName,
+      });
+    }
   }
+  p.memo = cleanMemo;
 
   recordProcessedAction(next, actionId);
   next.stateVersion += 1;

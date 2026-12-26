@@ -28,7 +28,8 @@ export const WindowSkyLayer: React.FC<WindowSkyLayerProps> = React.memo(
     onClickSmallWindow,
   }) => {
     const bigUrl = getAssetUrl(bigWindowSky);
-    const smallUrl = getAssetUrl(smallWindowSky);
+    // Option 1 sync: keep prop for compatibility while rendering all 3 windows with bigUrl.
+    void smallWindowSky;
 
     return (
       <svg
@@ -40,43 +41,27 @@ export const WindowSkyLayer: React.FC<WindowSkyLayerProps> = React.memo(
         aria-hidden="true"
       >
         <defs>
-          {/* Exact mask for Big Window: 12 glass panes MINUS cushion & floor lamp occluders */}
+          {/* Exact V2 mask for 16-pane Big Window MINUS sofa cushion & sofa-back occluders */}
           <mask id="big-window-glass-mask">
             <rect x="0" y="0" width={SCENE_WIDTH} height={SCENE_HEIGHT} fill="black" />
             {BIG_WINDOW_LAYOUT.panes.map((p, i) => (
-              <rect
-                key={i}
-                x={p.x}
-                y={p.y}
-                width={p.width}
-                height={p.height}
-                rx={1.5}
-                fill="white"
-              />
+              <path key={i} d={p.svgPath} fill="white" />
             ))}
-            {/* Occluders painted strictly in black so sky NEVER leaks over pillow or lamp! */}
-            <path d={BIG_WINDOW_LAYOUT.occluders.pillowPath} fill="black" />
-            <path d={BIG_WINDOW_LAYOUT.occluders.lampShadePath} fill="black" />
-            <rect
-              x={BIG_WINDOW_LAYOUT.occluders.lampPoleRect.x}
-              y={BIG_WINDOW_LAYOUT.occluders.lampPoleRect.y}
-              width={BIG_WINDOW_LAYOUT.occluders.lampPoleRect.width}
-              height={BIG_WINDOW_LAYOUT.occluders.lampPoleRect.height}
-              fill="black"
-            />
+            <path d={BIG_WINDOW_LAYOUT.occluders.greenCushion.svgPath} fill="black" />
+            <path d={BIG_WINDOW_LAYOUT.occluders.sofaBack.svgPath} fill="black" />
           </mask>
 
           {/* Exact 6 arched perspective glass panes for the Kitchen Antipode Window */}
           <clipPath id="arch-window-glass-clip">
-            {ARCH_WINDOW_LAYOUT.panePaths.map((d, i) => (
-              <path key={i} d={d} />
+            {ARCH_WINDOW_LAYOUT.panes.map((p, i) => (
+              <path key={i} d={p.svgPath} />
             ))}
           </clipPath>
 
           {/* Exact 6 perspective glass panes on the Backyard Door */}
           <clipPath id="backdoor-glass-clip">
-            {BACKDOOR_GLASS_LAYOUT.panePaths.map((d, i) => (
-              <path key={i} d={d} />
+            {BACKDOOR_GLASS_LAYOUT.panes.map((p, i) => (
+              <path key={i} d={p.svgPath} />
             ))}
           </clipPath>
 
@@ -124,11 +109,11 @@ export const WindowSkyLayer: React.FC<WindowSkyLayerProps> = React.memo(
           {bothOnline && (
             <g>
               {[
-                { cx: 416, cy: 292, r: 2.3 },
-                { cx: 468, cy: 336, r: 2.8 },
-                { cx: 525, cy: 296, r: 2.2 },
-                { cx: 482, cy: 392, r: 2.1 },
-                { cx: 540, cy: 350, r: 2.6 },
+                { cx: 330, cy: 304, r: 2.3 },
+                { cx: 380, cy: 336, r: 2.8 },
+                { cx: 431, cy: 307, r: 2.2 },
+                { cx: 399, cy: 373, r: 2.1 },
+                { cx: 454, cy: 348, r: 2.6 },
               ].map((s, idx) => (
                 <circle
                   key={idx}
@@ -144,10 +129,10 @@ export const WindowSkyLayer: React.FC<WindowSkyLayerProps> = React.memo(
           )}
         </g>
 
-        {/* Arched Kitchen Antipode Small Window Sky (partner's opposite season & day/night!) */}
+        {/* Arched Kitchen Small Window Sky (synced with living-room big window & backdoor glass) */}
         <g clipPath="url(#arch-window-glass-clip)">
           <image
-            href={smallUrl}
+            href={bigUrl}
             x={ARCH_WINDOW_LAYOUT.bounds.x - 28}
             y={ARCH_WINDOW_LAYOUT.bounds.y - 8}
             width={ARCH_WINDOW_LAYOUT.bounds.width + 64}
@@ -186,19 +171,19 @@ export const WindowSkyLayer: React.FC<WindowSkyLayerProps> = React.memo(
 
         {/* Clickable transparent window targets */}
         <rect
-          x={392}
-          y={270}
-          width={166}
-          height={152}
+          x={BIG_WINDOW_LAYOUT.bounds.x}
+          y={BIG_WINDOW_LAYOUT.bounds.y}
+          width={BIG_WINDOW_LAYOUT.bounds.width}
+          height={BIG_WINDOW_LAYOUT.bounds.height}
           fill="transparent"
           style={{ pointerEvents: 'auto', cursor: 'pointer' }}
           onClick={onClickBigWindow}
         />
         <rect
-          x={1094}
-          y={248}
-          width={58}
-          height={154}
+          x={ARCH_WINDOW_LAYOUT.bounds.x}
+          y={ARCH_WINDOW_LAYOUT.bounds.y}
+          width={ARCH_WINDOW_LAYOUT.bounds.width}
+          height={ARCH_WINDOW_LAYOUT.bounds.height}
           fill="transparent"
           style={{ pointerEvents: 'auto', cursor: 'pointer' }}
           onClick={onClickSmallWindow}

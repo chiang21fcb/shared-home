@@ -1,0 +1,2423 @@
+{
+  "version": "V2.2",
+  "generatedAt": "2026-12-26",
+  "total": 63,
+  "transparentCount": 54,
+  "opaqueCount": 9,
+  "totalWebpBytes": 2285486,
+  "totalWebpMiB": 2.18,
+  "categories": {
+    "goods": 12,
+    "decor": 4,
+    "fest": 11,
+    "wrap": 4,
+    "gifts": 6,
+    "food": 6,
+    "catch": 8,
+    "album": 8,
+    "stickers": 4
+  },
+  "legacyToGoods": {
+    "acc_straw_hat": "home_moon_lamp",
+    "acc_sunglasses": "home_mug_pair",
+    "acc_matcha_scarf": "home_andes_globe",
+    "acc_red_bow": "home_golden_plush",
+    "acc_chef_hat": "home_cookie_jar",
+    "acc_star_beret": "home_handheld"
+  },
+  "processingParams": {
+    "alphaDustThreshold": 5,
+    "resizeFilter": "PIL.Image.Resampling.LANCZOS",
+    "webpQualityRgba": 86,
+    "webpQualityCatchStickers": 88,
+    "webpQualityRgb": 84,
+    "webpMethod": 6,
+    "coordinateSystem": "top-left origin (x right, y down), normalized [0..1] on full canvas"
+  },
+  "variantAlignment": {
+    "moon_lamp": [
+      {
+        "id": "home_moon_lamp_on",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "mug_pair": [
+      {
+        "id": "home_mug_pair_hot",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "home_mug_pair_cold",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "andes_globe": [
+      {
+        "id": "home_andes_globe_snow",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "cookie_jar": [
+      {
+        "id": "home_cookie_jar_empty",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "handheld": [
+      {
+        "id": "home_handheld_on",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "winter_tree": [
+      {
+        "id": "winter_tree_2",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "winter_tree_3",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "winter_tree_4",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "winter_tree_5",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "sock_cn": [
+      {
+        "id": "sock_cn_full",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "sock_cl": [
+      {
+        "id": "sock_cl_full",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ],
+    "wrap_box": [
+      {
+        "id": "wrap_ice",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "wrap_mint",
+        "dx_px": 0.0,
+        "dy_px": 0
+      },
+      {
+        "id": "wrap_cookie",
+        "dx_px": 0.0,
+        "dy_px": 0
+      }
+    ]
+  },
+  "assets": [
+    {
+      "n": 1,
+      "batch": "A",
+      "id": "home_moon_lamp",
+      "name": "月亮小夜灯·关",
+      "category": "goods",
+      "file": "assets/v22/goods/home_moon_lamp.webp",
+      "rawFile": "raw/goods/home_moon_lamp.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22162,
+      "alpha": true,
+      "bbox": {
+        "x": 109,
+        "y": 63,
+        "w": 294,
+        "h": 392
+      },
+      "bboxNorm": {
+        "x": 0.2129,
+        "y": 0.123,
+        "w": 0.5742,
+        "h": 0.7656
+      },
+      "anchor": [
+        0.5,
+        0.8887
+      ],
+      "variantGroup": "moon_lamp",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_moon_lamp.webp"
+    },
+    {
+      "n": 2,
+      "batch": "A",
+      "id": "home_mug_pair",
+      "name": "双人马克杯·空",
+      "category": "goods",
+      "file": "assets/v22/goods/home_mug_pair.webp",
+      "rawFile": "raw/goods/home_mug_pair.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 20282,
+      "alpha": true,
+      "bbox": {
+        "x": 57,
+        "y": 145,
+        "w": 398,
+        "h": 230
+      },
+      "bboxNorm": {
+        "x": 0.1113,
+        "y": 0.2832,
+        "w": 0.7773,
+        "h": 0.4492
+      },
+      "anchor": [
+        0.5,
+        0.7324
+      ],
+      "variantGroup": "mug_pair",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_mug_pair.webp"
+    },
+    {
+      "n": 3,
+      "batch": "A",
+      "id": "home_andes_globe",
+      "name": "安第斯雪景球·静",
+      "category": "goods",
+      "file": "assets/v22/goods/home_andes_globe.webp",
+      "rawFile": "raw/goods/home_andes_globe.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 30512,
+      "alpha": true,
+      "bbox": {
+        "x": 92,
+        "y": 50,
+        "w": 328,
+        "h": 421
+      },
+      "bboxNorm": {
+        "x": 0.1797,
+        "y": 0.0977,
+        "w": 0.6406,
+        "h": 0.8223
+      },
+      "anchor": [
+        0.5,
+        0.9199
+      ],
+      "variantGroup": "andes_globe",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_andes_globe.webp"
+    },
+    {
+      "n": 4,
+      "batch": "B",
+      "id": "home_golden_plush",
+      "name": "金毛毛绒玩偶",
+      "category": "goods",
+      "file": "assets/v22/goods/home_golden_plush.webp",
+      "rawFile": "raw/goods/home_golden_plush.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 33010,
+      "alpha": true,
+      "bbox": {
+        "x": 70,
+        "y": 50,
+        "w": 372,
+        "h": 421
+      },
+      "bboxNorm": {
+        "x": 0.1367,
+        "y": 0.0977,
+        "w": 0.7266,
+        "h": 0.8223
+      },
+      "anchor": [
+        0.5,
+        0.9199
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_golden_plush.webp"
+    },
+    {
+      "n": 5,
+      "batch": "B",
+      "id": "home_cookie_jar",
+      "name": "共享曲奇罐·满",
+      "category": "goods",
+      "file": "assets/v22/goods/home_cookie_jar.webp",
+      "rawFile": "raw/goods/home_cookie_jar.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 27008,
+      "alpha": true,
+      "bbox": {
+        "x": 86,
+        "y": 70,
+        "w": 340,
+        "h": 372
+      },
+      "bboxNorm": {
+        "x": 0.168,
+        "y": 0.1367,
+        "w": 0.6641,
+        "h": 0.7266
+      },
+      "anchor": [
+        0.5,
+        0.8633
+      ],
+      "variantGroup": "cookie_jar",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_cookie_jar.webp"
+    },
+    {
+      "n": 6,
+      "batch": "A",
+      "id": "home_handheld",
+      "name": "复古掌机·关机",
+      "category": "goods",
+      "file": "assets/v22/goods/home_handheld.webp",
+      "rawFile": "raw/goods/home_handheld.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 13600,
+      "alpha": true,
+      "bbox": {
+        "x": 48,
+        "y": 146,
+        "w": 416,
+        "h": 220
+      },
+      "bboxNorm": {
+        "x": 0.0938,
+        "y": 0.2852,
+        "w": 0.8125,
+        "h": 0.4297
+      },
+      "anchor": [
+        0.5,
+        0.7148
+      ],
+      "variantGroup": "handheld",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_handheld.webp"
+    },
+    {
+      "n": 7,
+      "batch": "B",
+      "id": "home_moon_lamp_on",
+      "name": "月亮小夜灯·亮",
+      "category": "goods",
+      "file": "assets/v22/goods/home_moon_lamp_on.webp",
+      "rawFile": "raw/goods/home_moon_lamp_on.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 21194,
+      "alpha": true,
+      "bbox": {
+        "x": 109,
+        "y": 63,
+        "w": 294,
+        "h": 392
+      },
+      "bboxNorm": {
+        "x": 0.2129,
+        "y": 0.123,
+        "w": 0.5742,
+        "h": 0.7656
+      },
+      "anchor": [
+        0.5,
+        0.8887
+      ],
+      "variantGroup": "moon_lamp",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_moon_lamp_on.webp"
+    },
+    {
+      "n": 8,
+      "batch": "B",
+      "id": "home_mug_pair_hot",
+      "name": "双人马克杯·热饮",
+      "category": "goods",
+      "file": "assets/v22/goods/home_mug_pair_hot.webp",
+      "rawFile": "raw/goods/home_mug_pair_hot.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22126,
+      "alpha": true,
+      "bbox": {
+        "x": 57,
+        "y": 145,
+        "w": 398,
+        "h": 230
+      },
+      "bboxNorm": {
+        "x": 0.1113,
+        "y": 0.2832,
+        "w": 0.7773,
+        "h": 0.4492
+      },
+      "anchor": [
+        0.5,
+        0.7324
+      ],
+      "variantGroup": "mug_pair",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_mug_pair_hot.webp"
+    },
+    {
+      "n": 9,
+      "batch": "B",
+      "id": "home_mug_pair_cold",
+      "name": "双人马克杯·冰饮",
+      "category": "goods",
+      "file": "assets/v22/goods/home_mug_pair_cold.webp",
+      "rawFile": "raw/goods/home_mug_pair_cold.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22456,
+      "alpha": true,
+      "bbox": {
+        "x": 57,
+        "y": 145,
+        "w": 398,
+        "h": 230
+      },
+      "bboxNorm": {
+        "x": 0.1113,
+        "y": 0.2832,
+        "w": 0.7773,
+        "h": 0.4492
+      },
+      "anchor": [
+        0.5,
+        0.7324
+      ],
+      "variantGroup": "mug_pair",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_mug_pair_cold.webp"
+    },
+    {
+      "n": 10,
+      "batch": "B",
+      "id": "home_andes_globe_snow",
+      "name": "安第斯雪景球·摇雪",
+      "category": "goods",
+      "file": "assets/v22/goods/home_andes_globe_snow.webp",
+      "rawFile": "raw/goods/home_andes_globe_snow.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 33320,
+      "alpha": true,
+      "bbox": {
+        "x": 92,
+        "y": 50,
+        "w": 328,
+        "h": 421
+      },
+      "bboxNorm": {
+        "x": 0.1797,
+        "y": 0.0977,
+        "w": 0.6406,
+        "h": 0.8223
+      },
+      "anchor": [
+        0.5,
+        0.9199
+      ],
+      "variantGroup": "andes_globe",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_andes_globe_snow.webp"
+    },
+    {
+      "n": 11,
+      "batch": "B",
+      "id": "home_cookie_jar_empty",
+      "name": "共享曲奇罐·空",
+      "category": "goods",
+      "file": "assets/v22/goods/home_cookie_jar_empty.webp",
+      "rawFile": "raw/goods/home_cookie_jar_empty.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 20062,
+      "alpha": true,
+      "bbox": {
+        "x": 86,
+        "y": 70,
+        "w": 340,
+        "h": 372
+      },
+      "bboxNorm": {
+        "x": 0.168,
+        "y": 0.1367,
+        "w": 0.6641,
+        "h": 0.7266
+      },
+      "anchor": [
+        0.5,
+        0.8633
+      ],
+      "variantGroup": "cookie_jar",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_cookie_jar_empty.webp"
+    },
+    {
+      "n": 12,
+      "batch": "B",
+      "id": "home_handheld_on",
+      "name": "复古掌机·开机",
+      "category": "goods",
+      "file": "assets/v22/goods/home_handheld_on.webp",
+      "rawFile": "raw/goods/home_handheld_on.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 15506,
+      "alpha": true,
+      "bbox": {
+        "x": 48,
+        "y": 146,
+        "w": 416,
+        "h": 220
+      },
+      "bboxNorm": {
+        "x": 0.0938,
+        "y": 0.2852,
+        "w": 0.8125,
+        "h": 0.4297
+      },
+      "anchor": [
+        0.5,
+        0.7148
+      ],
+      "variantGroup": "handheld",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/goods/home_handheld_on.webp"
+    },
+    {
+      "n": 13,
+      "batch": "B",
+      "id": "decor_vinyl_room",
+      "name": "唱机摆放态",
+      "category": "decor",
+      "file": "assets/v22/decor/decor_vinyl_room.webp",
+      "rawFile": "raw/decor/decor_vinyl_room.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 23872,
+      "alpha": true,
+      "bbox": {
+        "x": 52,
+        "y": 138,
+        "w": 408,
+        "h": 261
+      },
+      "bboxNorm": {
+        "x": 0.1016,
+        "y": 0.2695,
+        "w": 0.7969,
+        "h": 0.5098
+      },
+      "anchor": [
+        0.5,
+        0.7793
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/decor/decor_vinyl_room.webp"
+    },
+    {
+      "n": 14,
+      "batch": "B",
+      "id": "decor_lights_room",
+      "name": "星星灯串展开态",
+      "category": "decor",
+      "file": "assets/v22/decor/decor_lights_room.webp",
+      "rawFile": "raw/decor/decor_lights_room.png",
+      "width": 1152,
+      "height": 384,
+      "rawWidth": 1536,
+      "rawHeight": 512,
+      "bytes": 31180,
+      "alpha": true,
+      "bbox": {
+        "x": 128,
+        "y": 122,
+        "w": 896,
+        "h": 141
+      },
+      "bboxNorm": {
+        "x": 0.1111,
+        "y": 0.3177,
+        "w": 0.7778,
+        "h": 0.3672
+      },
+      "anchor": [
+        0.5,
+        0.3177
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/decor/decor_lights_room.webp"
+    },
+    {
+      "n": 15,
+      "batch": "B",
+      "id": "decor_board_room",
+      "name": "空白软木板",
+      "category": "decor",
+      "file": "assets/v22/decor/decor_board_room.webp",
+      "rawFile": "raw/decor/decor_board_room.png",
+      "width": 512,
+      "height": 384,
+      "rawWidth": 1024,
+      "rawHeight": 768,
+      "bytes": 12992,
+      "alpha": true,
+      "bbox": {
+        "x": 54,
+        "y": 29,
+        "w": 404,
+        "h": 326
+      },
+      "bboxNorm": {
+        "x": 0.1055,
+        "y": 0.0755,
+        "w": 0.7891,
+        "h": 0.849
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "pinnableInnerRect": {
+        "x": 98,
+        "y": 74,
+        "w": 315,
+        "h": 241
+      },
+      "pinnableInnerRectNorm": {
+        "x": 0.1914,
+        "y": 0.1927,
+        "w": 0.6152,
+        "h": 0.6276
+      },
+      "path": "assets/v22/decor/decor_board_room.webp"
+    },
+    {
+      "n": 16,
+      "batch": "B",
+      "id": "decor_tapestry_room",
+      "name": "安第斯挂毯展开态",
+      "category": "decor",
+      "file": "assets/v22/decor/decor_tapestry_room.webp",
+      "rawFile": "raw/decor/decor_tapestry_room.png",
+      "width": 384,
+      "height": 512,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 45918,
+      "alpha": true,
+      "bbox": {
+        "x": 32,
+        "y": 39,
+        "w": 320,
+        "h": 434
+      },
+      "bboxNorm": {
+        "x": 0.0833,
+        "y": 0.0762,
+        "w": 0.8333,
+        "h": 0.8477
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/decor/decor_tapestry_room.webp"
+    },
+    {
+      "n": 17,
+      "batch": "B",
+      "id": "winter_garland",
+      "name": "节日松枝横饰",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_garland.webp",
+      "rawFile": "raw/fest/winter_garland.png",
+      "width": 1152,
+      "height": 384,
+      "rawWidth": 1536,
+      "rawHeight": 512,
+      "bytes": 50404,
+      "alpha": true,
+      "bbox": {
+        "x": 170,
+        "y": 99,
+        "w": 812,
+        "h": 186
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.2578,
+        "w": 0.7049,
+        "h": 0.4844
+      },
+      "anchor": [
+        0.5,
+        0.2578
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_garland.webp"
+    },
+    {
+      "n": 18,
+      "batch": "B",
+      "id": "winter_wreath",
+      "name": "双半球花环",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_wreath.webp",
+      "rawFile": "raw/fest/winter_wreath.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 72206,
+      "alpha": true,
+      "bbox": {
+        "x": 32,
+        "y": 41,
+        "w": 450,
+        "h": 447
+      },
+      "bboxNorm": {
+        "x": 0.0625,
+        "y": 0.0801,
+        "w": 0.8789,
+        "h": 0.873
+      },
+      "anchor": [
+        0.502,
+        0.5166
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_wreath.webp"
+    },
+    {
+      "n": 19,
+      "batch": "A",
+      "id": "winter_tree_1",
+      "name": "圣诞树 1 · 初到",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_tree_1.webp",
+      "rawFile": "raw/fest/winter_tree_1.png",
+      "width": 576,
+      "height": 768,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 36372,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 119,
+        "w": 406,
+        "h": 616
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.1549,
+        "w": 0.7049,
+        "h": 0.8021
+      },
+      "anchor": [
+        0.5,
+        0.957
+      ],
+      "variantGroup": "winter_tree",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_tree_1.webp"
+    },
+    {
+      "n": 20,
+      "batch": "B",
+      "id": "winter_tree_2",
+      "name": "圣诞树 2 · 彩球",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_tree_2.webp",
+      "rawFile": "raw/fest/winter_tree_2.png",
+      "width": 576,
+      "height": 768,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 47350,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 119,
+        "w": 406,
+        "h": 616
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.1549,
+        "w": 0.7049,
+        "h": 0.8021
+      },
+      "anchor": [
+        0.5,
+        0.957
+      ],
+      "variantGroup": "winter_tree",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_tree_2.webp"
+    },
+    {
+      "n": 21,
+      "batch": "B",
+      "id": "winter_tree_3",
+      "name": "圣诞树 3 · 甜点",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_tree_3.webp",
+      "rawFile": "raw/fest/winter_tree_3.png",
+      "width": 576,
+      "height": 768,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 50518,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 119,
+        "w": 406,
+        "h": 616
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.1549,
+        "w": 0.7049,
+        "h": 0.8021
+      },
+      "anchor": [
+        0.5,
+        0.957
+      ],
+      "variantGroup": "winter_tree",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_tree_3.webp"
+    },
+    {
+      "n": 22,
+      "batch": "B",
+      "id": "winter_tree_4",
+      "name": "圣诞树 4 · 灯带",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_tree_4.webp",
+      "rawFile": "raw/fest/winter_tree_4.png",
+      "width": 576,
+      "height": 768,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 53846,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 119,
+        "w": 406,
+        "h": 616
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.1549,
+        "w": 0.7049,
+        "h": 0.8021
+      },
+      "anchor": [
+        0.5,
+        0.957
+      ],
+      "variantGroup": "winter_tree",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_tree_4.webp"
+    },
+    {
+      "n": 23,
+      "batch": "B",
+      "id": "winter_tree_5",
+      "name": "圣诞树 5 · 点亮",
+      "category": "fest",
+      "file": "assets/v22/fest/winter_tree_5.webp",
+      "rawFile": "raw/fest/winter_tree_5.png",
+      "width": 576,
+      "height": 768,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 58030,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 45,
+        "w": 406,
+        "h": 690
+      },
+      "bboxNorm": {
+        "x": 0.1476,
+        "y": 0.0586,
+        "w": 0.7049,
+        "h": 0.8984
+      },
+      "anchor": [
+        0.5,
+        0.957
+      ],
+      "variantGroup": "winter_tree",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/winter_tree_5.webp"
+    },
+    {
+      "n": 24,
+      "batch": "B",
+      "id": "sock_cn_empty",
+      "name": "上海圣诞袜·空",
+      "category": "fest",
+      "file": "assets/v22/fest/sock_cn_empty.webp",
+      "rawFile": "raw/fest/sock_cn_empty.png",
+      "width": 384,
+      "height": 512,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 23552,
+      "alpha": true,
+      "bbox": {
+        "x": 88,
+        "y": 98,
+        "w": 208,
+        "h": 380
+      },
+      "bboxNorm": {
+        "x": 0.2292,
+        "y": 0.1914,
+        "w": 0.5417,
+        "h": 0.7422
+      },
+      "anchor": [
+        0.5,
+        0.1914
+      ],
+      "variantGroup": "sock_cn",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/sock_cn_empty.webp"
+    },
+    {
+      "n": 25,
+      "batch": "B",
+      "id": "sock_cn_full",
+      "name": "上海圣诞袜·有礼",
+      "category": "fest",
+      "file": "assets/v22/fest/sock_cn_full.webp",
+      "rawFile": "raw/fest/sock_cn_full.png",
+      "width": 384,
+      "height": 512,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 26630,
+      "alpha": true,
+      "bbox": {
+        "x": 88,
+        "y": 98,
+        "w": 208,
+        "h": 380
+      },
+      "bboxNorm": {
+        "x": 0.2292,
+        "y": 0.1914,
+        "w": 0.5417,
+        "h": 0.7422
+      },
+      "anchor": [
+        0.5,
+        0.1914
+      ],
+      "variantGroup": "sock_cn",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/sock_cn_full.webp"
+    },
+    {
+      "n": 26,
+      "batch": "B",
+      "id": "sock_cl_empty",
+      "name": "圣地亚哥圣诞袜·空",
+      "category": "fest",
+      "file": "assets/v22/fest/sock_cl_empty.webp",
+      "rawFile": "raw/fest/sock_cl_empty.png",
+      "width": 384,
+      "height": 512,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 30064,
+      "alpha": true,
+      "bbox": {
+        "x": 71,
+        "y": 34,
+        "w": 243,
+        "h": 445
+      },
+      "bboxNorm": {
+        "x": 0.1849,
+        "y": 0.0664,
+        "w": 0.6328,
+        "h": 0.8691
+      },
+      "anchor": [
+        0.5013,
+        0.0664
+      ],
+      "variantGroup": "sock_cl",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/sock_cl_empty.webp"
+    },
+    {
+      "n": 27,
+      "batch": "B",
+      "id": "sock_cl_full",
+      "name": "圣地亚哥圣诞袜·有礼",
+      "category": "fest",
+      "file": "assets/v22/fest/sock_cl_full.webp",
+      "rawFile": "raw/fest/sock_cl_full.png",
+      "width": 384,
+      "height": 512,
+      "rawWidth": 768,
+      "rawHeight": 1024,
+      "bytes": 32620,
+      "alpha": true,
+      "bbox": {
+        "x": 71,
+        "y": 34,
+        "w": 243,
+        "h": 445
+      },
+      "bboxNorm": {
+        "x": 0.1849,
+        "y": 0.0664,
+        "w": 0.6328,
+        "h": 0.8691
+      },
+      "anchor": [
+        0.5013,
+        0.0664
+      ],
+      "variantGroup": "sock_cl",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/fest/sock_cl_full.webp"
+    },
+    {
+      "n": 28,
+      "batch": "B",
+      "id": "wrap_ruby",
+      "name": "红金礼盒",
+      "category": "wrap",
+      "file": "assets/v22/wrap/wrap_ruby.webp",
+      "rawFile": "raw/wrap/wrap_ruby.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22548,
+      "alpha": true,
+      "bbox": {
+        "x": 100,
+        "y": 116,
+        "w": 312,
+        "h": 296
+      },
+      "bboxNorm": {
+        "x": 0.1953,
+        "y": 0.2266,
+        "w": 0.6094,
+        "h": 0.5781
+      },
+      "anchor": [
+        0.5,
+        0.8047
+      ],
+      "variantGroup": "wrap_box",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/wrap/wrap_ruby.webp"
+    },
+    {
+      "n": 29,
+      "batch": "B",
+      "id": "wrap_ice",
+      "name": "冰蓝礼盒",
+      "category": "wrap",
+      "file": "assets/v22/wrap/wrap_ice.webp",
+      "rawFile": "raw/wrap/wrap_ice.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22528,
+      "alpha": true,
+      "bbox": {
+        "x": 100,
+        "y": 116,
+        "w": 312,
+        "h": 296
+      },
+      "bboxNorm": {
+        "x": 0.1953,
+        "y": 0.2266,
+        "w": 0.6094,
+        "h": 0.5781
+      },
+      "anchor": [
+        0.5,
+        0.8047
+      ],
+      "variantGroup": "wrap_box",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/wrap/wrap_ice.webp"
+    },
+    {
+      "n": 30,
+      "batch": "B",
+      "id": "wrap_mint",
+      "name": "薄荷礼盒",
+      "category": "wrap",
+      "file": "assets/v22/wrap/wrap_mint.webp",
+      "rawFile": "raw/wrap/wrap_mint.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 26186,
+      "alpha": true,
+      "bbox": {
+        "x": 100,
+        "y": 116,
+        "w": 312,
+        "h": 296
+      },
+      "bboxNorm": {
+        "x": 0.1953,
+        "y": 0.2266,
+        "w": 0.6094,
+        "h": 0.5781
+      },
+      "anchor": [
+        0.5,
+        0.8047
+      ],
+      "variantGroup": "wrap_box",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/wrap/wrap_mint.webp"
+    },
+    {
+      "n": 31,
+      "batch": "B",
+      "id": "wrap_cookie",
+      "name": "姜饼礼盒",
+      "category": "wrap",
+      "file": "assets/v22/wrap/wrap_cookie.webp",
+      "rawFile": "raw/wrap/wrap_cookie.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 23546,
+      "alpha": true,
+      "bbox": {
+        "x": 100,
+        "y": 116,
+        "w": 312,
+        "h": 296
+      },
+      "bboxNorm": {
+        "x": 0.1953,
+        "y": 0.2266,
+        "w": 0.6094,
+        "h": 0.5781
+      },
+      "anchor": [
+        0.5,
+        0.8047
+      ],
+      "variantGroup": "wrap_box",
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/wrap/wrap_cookie.webp"
+    },
+    {
+      "n": 32,
+      "batch": "B",
+      "id": "gift_bear",
+      "name": "礼物·圣诞熊",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_bear.webp",
+      "rawFile": "raw/gifts/gift_bear.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 32170,
+      "alpha": true,
+      "bbox": {
+        "x": 70,
+        "y": 49,
+        "w": 372,
+        "h": 422
+      },
+      "bboxNorm": {
+        "x": 0.1367,
+        "y": 0.0957,
+        "w": 0.7266,
+        "h": 0.8242
+      },
+      "anchor": [
+        0.5,
+        0.9199
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_bear.webp"
+    },
+    {
+      "n": 33,
+      "batch": "B",
+      "id": "gift_globe",
+      "name": "礼物·圣诞雪景球",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_globe.webp",
+      "rawFile": "raw/gifts/gift_globe.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 35098,
+      "alpha": true,
+      "bbox": {
+        "x": 92,
+        "y": 50,
+        "w": 328,
+        "h": 421
+      },
+      "bboxNorm": {
+        "x": 0.1797,
+        "y": 0.0977,
+        "w": 0.6406,
+        "h": 0.8223
+      },
+      "anchor": [
+        0.5,
+        0.9199
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_globe.webp"
+    },
+    {
+      "n": 34,
+      "batch": "B",
+      "id": "gift_mug",
+      "name": "礼物·圣诞杯",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_mug.webp",
+      "rawFile": "raw/gifts/gift_mug.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 22402,
+      "alpha": true,
+      "bbox": {
+        "x": 118,
+        "y": 100,
+        "w": 335,
+        "h": 324
+      },
+      "bboxNorm": {
+        "x": 0.2305,
+        "y": 0.1953,
+        "w": 0.6543,
+        "h": 0.6328
+      },
+      "anchor": [
+        0.5576,
+        0.8281
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_mug.webp"
+    },
+    {
+      "n": 35,
+      "batch": "B",
+      "id": "gift_musicbox",
+      "name": "礼物·八音盒",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_musicbox.webp",
+      "rawFile": "raw/gifts/gift_musicbox.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 31364,
+      "alpha": true,
+      "bbox": {
+        "x": 86,
+        "y": 66,
+        "w": 357,
+        "h": 381
+      },
+      "bboxNorm": {
+        "x": 0.168,
+        "y": 0.1289,
+        "w": 0.6973,
+        "h": 0.7441
+      },
+      "anchor": [
+        0.5166,
+        0.873
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_musicbox.webp"
+    },
+    {
+      "n": 36,
+      "batch": "B",
+      "id": "gift_house",
+      "name": "礼物·姜饼屋",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_house.webp",
+      "rawFile": "raw/gifts/gift_house.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 40252,
+      "alpha": true,
+      "bbox": {
+        "x": 73,
+        "y": 56,
+        "w": 366,
+        "h": 405
+      },
+      "bboxNorm": {
+        "x": 0.1426,
+        "y": 0.1094,
+        "w": 0.7148,
+        "h": 0.791
+      },
+      "anchor": [
+        0.5,
+        0.9004
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_house.webp"
+    },
+    {
+      "n": 37,
+      "batch": "B",
+      "id": "gift_starlight",
+      "name": "礼物·双星灯",
+      "category": "gifts",
+      "file": "assets/v22/gifts/gift_starlight.webp",
+      "rawFile": "raw/gifts/gift_starlight.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 34914,
+      "alpha": true,
+      "bbox": {
+        "x": 74,
+        "y": 69,
+        "w": 375,
+        "h": 386
+      },
+      "bboxNorm": {
+        "x": 0.1445,
+        "y": 0.1348,
+        "w": 0.7324,
+        "h": 0.7539
+      },
+      "anchor": [
+        0.5107,
+        0.8887
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/gifts/gift_starlight.webp"
+    },
+    {
+      "n": 38,
+      "batch": "A",
+      "id": "x01_ginger",
+      "name": "X01 姜饼人",
+      "category": "food",
+      "file": "assets/v22/food/x01_ginger.webp",
+      "rawFile": "raw/food/x01_ginger.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 19658,
+      "alpha": true,
+      "bbox": {
+        "x": 71,
+        "y": 118,
+        "w": 370,
+        "h": 285
+      },
+      "bboxNorm": {
+        "x": 0.1387,
+        "y": 0.2305,
+        "w": 0.7227,
+        "h": 0.5566
+      },
+      "anchor": [
+        0.5,
+        0.7871
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x01_ginger.webp"
+    },
+    {
+      "n": 39,
+      "batch": "B",
+      "id": "x02_cocoa",
+      "name": "X02 棉花糖热巧克力",
+      "category": "food",
+      "file": "assets/v22/food/x02_cocoa.webp",
+      "rawFile": "raw/food/x02_cocoa.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 23676,
+      "alpha": true,
+      "bbox": {
+        "x": 85,
+        "y": 86,
+        "w": 363,
+        "h": 339
+      },
+      "bboxNorm": {
+        "x": 0.166,
+        "y": 0.168,
+        "w": 0.709,
+        "h": 0.6621
+      },
+      "anchor": [
+        0.5205,
+        0.8301
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x02_cocoa.webp"
+    },
+    {
+      "n": 40,
+      "batch": "B",
+      "id": "x03_cake",
+      "name": "X03 草莓圣诞小蛋糕",
+      "category": "food",
+      "file": "assets/v22/food/x03_cake.webp",
+      "rawFile": "raw/food/x03_cake.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 36480,
+      "alpha": true,
+      "bbox": {
+        "x": 76,
+        "y": 68,
+        "w": 360,
+        "h": 381
+      },
+      "bboxNorm": {
+        "x": 0.1484,
+        "y": 0.1328,
+        "w": 0.7031,
+        "h": 0.7441
+      },
+      "anchor": [
+        0.5,
+        0.877
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x03_cake.webp"
+    },
+    {
+      "n": 41,
+      "batch": "B",
+      "id": "x04_pan",
+      "name": "X04 Pan de Pascua",
+      "category": "food",
+      "file": "assets/v22/food/x04_pan.webp",
+      "rawFile": "raw/food/x04_pan.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 33094,
+      "alpha": true,
+      "bbox": {
+        "x": 75,
+        "y": 119,
+        "w": 365,
+        "h": 287
+      },
+      "bboxNorm": {
+        "x": 0.1465,
+        "y": 0.2324,
+        "w": 0.7129,
+        "h": 0.5605
+      },
+      "anchor": [
+        0.5029,
+        0.793
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x04_pan.webp"
+    },
+    {
+      "n": 42,
+      "batch": "B",
+      "id": "x05_berry",
+      "name": "X05 夏日莓果冰饮",
+      "category": "food",
+      "file": "assets/v22/food/x05_berry.webp",
+      "rawFile": "raw/food/x05_berry.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 25472,
+      "alpha": true,
+      "bbox": {
+        "x": 146,
+        "y": 69,
+        "w": 220,
+        "h": 382
+      },
+      "bboxNorm": {
+        "x": 0.2852,
+        "y": 0.1348,
+        "w": 0.4297,
+        "h": 0.7461
+      },
+      "anchor": [
+        0.5,
+        0.8809
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x05_berry.webp"
+    },
+    {
+      "n": 43,
+      "batch": "B",
+      "id": "x06_dinner",
+      "name": "X06 双半球圣诞大餐",
+      "category": "food",
+      "file": "assets/v22/food/x06_dinner.webp",
+      "rawFile": "raw/food/x06_dinner.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 36198,
+      "alpha": true,
+      "bbox": {
+        "x": 50,
+        "y": 110,
+        "w": 412,
+        "h": 293
+      },
+      "bboxNorm": {
+        "x": 0.0977,
+        "y": 0.2148,
+        "w": 0.8047,
+        "h": 0.5723
+      },
+      "anchor": [
+        0.5,
+        0.7871
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/food/x06_dinner.webp"
+    },
+    {
+      "n": 44,
+      "batch": "A",
+      "id": "catch_backdrop",
+      "name": "掌机游戏竖版背景",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_backdrop.webp",
+      "rawFile": "raw/catch/catch_backdrop.png",
+      "width": 720,
+      "height": 1080,
+      "rawWidth": 1024,
+      "rawHeight": 1536,
+      "bytes": 39456,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 720,
+        "h": 1080
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/catch/catch_backdrop.webp"
+    },
+    {
+      "n": 45,
+      "batch": "B",
+      "id": "catch_sock",
+      "name": "接礼物·玩家圣诞袜",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_sock.webp",
+      "rawFile": "raw/catch/catch_sock.png",
+      "width": 512,
+      "height": 256,
+      "rawWidth": 1024,
+      "rawHeight": 512,
+      "bytes": 22804,
+      "alpha": true,
+      "bbox": {
+        "x": 86,
+        "y": 23,
+        "w": 340,
+        "h": 210
+      },
+      "bboxNorm": {
+        "x": 0.168,
+        "y": 0.0898,
+        "w": 0.6641,
+        "h": 0.8203
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "catchMouthRect": {
+        "x": 99,
+        "y": 31,
+        "w": 210,
+        "h": 46
+      },
+      "catchMouthRectNorm": {
+        "x": 0.1934,
+        "y": 0.1211,
+        "w": 0.4102,
+        "h": 0.1797
+      },
+      "path": "assets/v22/catch/catch_sock.webp"
+    },
+    {
+      "n": 46,
+      "batch": "B",
+      "id": "catch_box",
+      "name": "掉落物·礼物",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_box.webp",
+      "rawFile": "raw/catch/catch_box.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 8828,
+      "alpha": true,
+      "bbox": {
+        "x": 44,
+        "y": 46,
+        "w": 168,
+        "h": 174
+      },
+      "bboxNorm": {
+        "x": 0.1719,
+        "y": 0.1797,
+        "w": 0.6562,
+        "h": 0.6797
+      },
+      "anchor": [
+        0.5,
+        0.5195
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "hitbox": {
+        "x": 44,
+        "y": 46,
+        "w": 168,
+        "h": 174
+      },
+      "hitboxNorm": {
+        "x": 0.1719,
+        "y": 0.1797,
+        "w": 0.6562,
+        "h": 0.6797
+      },
+      "path": "assets/v22/catch/catch_box.webp"
+    },
+    {
+      "n": 47,
+      "batch": "B",
+      "id": "catch_star",
+      "name": "掉落物·星星",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_star.webp",
+      "rawFile": "raw/catch/catch_star.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 11552,
+      "alpha": true,
+      "bbox": {
+        "x": 12,
+        "y": 14,
+        "w": 232,
+        "h": 226
+      },
+      "bboxNorm": {
+        "x": 0.0469,
+        "y": 0.0547,
+        "w": 0.9062,
+        "h": 0.8828
+      },
+      "anchor": [
+        0.5,
+        0.4961
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "hitbox": {
+        "x": 12,
+        "y": 14,
+        "w": 232,
+        "h": 226
+      },
+      "hitboxNorm": {
+        "x": 0.0469,
+        "y": 0.0547,
+        "w": 0.9062,
+        "h": 0.8828
+      },
+      "path": "assets/v22/catch/catch_star.webp"
+    },
+    {
+      "n": 48,
+      "batch": "B",
+      "id": "catch_cookie",
+      "name": "掉落物·姜饼人",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_cookie.webp",
+      "rawFile": "raw/catch/catch_cookie.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 10898,
+      "alpha": true,
+      "bbox": {
+        "x": 40,
+        "y": 25,
+        "w": 176,
+        "h": 206
+      },
+      "bboxNorm": {
+        "x": 0.1562,
+        "y": 0.0977,
+        "w": 0.6875,
+        "h": 0.8047
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "hitbox": {
+        "x": 40,
+        "y": 25,
+        "w": 176,
+        "h": 206
+      },
+      "hitboxNorm": {
+        "x": 0.1562,
+        "y": 0.0977,
+        "w": 0.6875,
+        "h": 0.8047
+      },
+      "path": "assets/v22/catch/catch_cookie.webp"
+    },
+    {
+      "n": 49,
+      "batch": "B",
+      "id": "catch_candy",
+      "name": "掉落物·糖果",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_candy.webp",
+      "rawFile": "raw/catch/catch_candy.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 10320,
+      "alpha": true,
+      "bbox": {
+        "x": 25,
+        "y": 25,
+        "w": 206,
+        "h": 206
+      },
+      "bboxNorm": {
+        "x": 0.0977,
+        "y": 0.0977,
+        "w": 0.8047,
+        "h": 0.8047
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "hitbox": {
+        "x": 25,
+        "y": 25,
+        "w": 206,
+        "h": 206
+      },
+      "hitboxNorm": {
+        "x": 0.0977,
+        "y": 0.0977,
+        "w": 0.8047,
+        "h": 0.8047
+      },
+      "path": "assets/v22/catch/catch_candy.webp"
+    },
+    {
+      "n": 50,
+      "batch": "B",
+      "id": "catch_bauble",
+      "name": "掉落物·圣诞球",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_bauble.webp",
+      "rawFile": "raw/catch/catch_bauble.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 9378,
+      "alpha": true,
+      "bbox": {
+        "x": 47,
+        "y": 25,
+        "w": 162,
+        "h": 206
+      },
+      "bboxNorm": {
+        "x": 0.1836,
+        "y": 0.0977,
+        "w": 0.6328,
+        "h": 0.8047
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "hitbox": {
+        "x": 47,
+        "y": 25,
+        "w": 162,
+        "h": 206
+      },
+      "hitboxNorm": {
+        "x": 0.1836,
+        "y": 0.0977,
+        "w": 0.6328,
+        "h": 0.8047
+      },
+      "path": "assets/v22/catch/catch_bauble.webp"
+    },
+    {
+      "n": 51,
+      "batch": "B",
+      "id": "catch_cartridge",
+      "name": "圣诞限定卡带",
+      "category": "catch",
+      "file": "assets/v22/catch/catch_cartridge.webp",
+      "rawFile": "raw/catch/catch_cartridge.png",
+      "width": 512,
+      "height": 512,
+      "rawWidth": 1024,
+      "rawHeight": 1024,
+      "bytes": 14720,
+      "alpha": true,
+      "bbox": {
+        "x": 69,
+        "y": 104,
+        "w": 374,
+        "h": 304
+      },
+      "bboxNorm": {
+        "x": 0.1348,
+        "y": 0.2031,
+        "w": 0.7305,
+        "h": 0.5938
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/catch/catch_cartridge.webp"
+    },
+    {
+      "n": 52,
+      "batch": "A",
+      "id": "memory_g01",
+      "name": "小金叼礼物",
+      "category": "album",
+      "file": "assets/v22/album/memory_g01.webp",
+      "rawFile": "raw/album/memory_g01.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 73760,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_g01.webp"
+    },
+    {
+      "n": 53,
+      "batch": "B",
+      "id": "memory_c02",
+      "name": "橘猫钻礼盒",
+      "category": "album",
+      "file": "assets/v22/album/memory_c02.webp",
+      "rawFile": "raw/album/memory_c02.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 88872,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_c02.webp"
+    },
+    {
+      "n": 54,
+      "batch": "B",
+      "id": "memory_g05",
+      "name": "萨摩耶树下打盹",
+      "category": "album",
+      "file": "assets/v22/album/memory_g05.webp",
+      "rawFile": "raw/album/memory_g05.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 108094,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_g05.webp"
+    },
+    {
+      "n": 55,
+      "batch": "B",
+      "id": "memory_g04",
+      "name": "柯基偷看姜饼",
+      "category": "album",
+      "file": "assets/v22/album/memory_g04.webp",
+      "rawFile": "raw/album/memory_g04.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 67660,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_g04.webp"
+    },
+    {
+      "n": 56,
+      "batch": "B",
+      "id": "memory_c05",
+      "name": "黑猫与星灯",
+      "category": "album",
+      "file": "assets/v22/album/memory_c05.webp",
+      "rawFile": "raw/album/memory_c05.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 87038,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_c05.webp"
+    },
+    {
+      "n": 57,
+      "batch": "B",
+      "id": "memory_family",
+      "name": "全家福",
+      "category": "album",
+      "file": "assets/v22/album/memory_family.webp",
+      "rawFile": "raw/album/memory_family.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 141702,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_family.webp"
+    },
+    {
+      "n": 58,
+      "batch": "B",
+      "id": "memory_light",
+      "name": "点亮纪念",
+      "category": "album",
+      "file": "assets/v22/album/memory_light.webp",
+      "rawFile": "raw/album/memory_light.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 108118,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_light.webp"
+    },
+    {
+      "n": 59,
+      "batch": "B",
+      "id": "memory_feast",
+      "name": "双人晚餐纪念",
+      "category": "album",
+      "file": "assets/v22/album/memory_feast.webp",
+      "rawFile": "raw/album/memory_feast.png",
+      "width": 1280,
+      "height": 800,
+      "rawWidth": 1536,
+      "rawHeight": 960,
+      "bytes": 101554,
+      "alpha": false,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "bboxNorm": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/album/memory_feast.webp"
+    },
+    {
+      "n": 60,
+      "batch": "B",
+      "id": "fest_stamp_pine",
+      "name": "贴纸·小圣诞树",
+      "category": "stickers",
+      "file": "assets/v22/stickers/fest_stamp_pine.webp",
+      "rawFile": "raw/stickers/fest_stamp_pine.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 7566,
+      "alpha": true,
+      "bbox": {
+        "x": 40,
+        "y": 14,
+        "w": 176,
+        "h": 228
+      },
+      "bboxNorm": {
+        "x": 0.1562,
+        "y": 0.0547,
+        "w": 0.6875,
+        "h": 0.8906
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/stickers/fest_stamp_pine.webp"
+    },
+    {
+      "n": 61,
+      "batch": "B",
+      "id": "fest_stamp_cheers",
+      "name": "贴纸·双杯碰杯",
+      "category": "stickers",
+      "file": "assets/v22/stickers/fest_stamp_cheers.webp",
+      "rawFile": "raw/stickers/fest_stamp_cheers.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 8490,
+      "alpha": true,
+      "bbox": {
+        "x": 27,
+        "y": 53,
+        "w": 199,
+        "h": 150
+      },
+      "bboxNorm": {
+        "x": 0.1055,
+        "y": 0.207,
+        "w": 0.7773,
+        "h": 0.5859
+      },
+      "anchor": [
+        0.4941,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/stickers/fest_stamp_cheers.webp"
+    },
+    {
+      "n": 62,
+      "batch": "B",
+      "id": "fest_stamp_spark",
+      "name": "贴纸·双星",
+      "category": "stickers",
+      "file": "assets/v22/stickers/fest_stamp_spark.webp",
+      "rawFile": "raw/stickers/fest_stamp_spark.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 12688,
+      "alpha": true,
+      "bbox": {
+        "x": 16,
+        "y": 40,
+        "w": 224,
+        "h": 176
+      },
+      "bboxNorm": {
+        "x": 0.0625,
+        "y": 0.1562,
+        "w": 0.875,
+        "h": 0.6875
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/stickers/fest_stamp_spark.webp"
+    },
+    {
+      "n": 63,
+      "batch": "B",
+      "id": "fest_stamp_sock",
+      "name": "贴纸·小圣诞袜",
+      "category": "stickers",
+      "file": "assets/v22/stickers/fest_stamp_sock.webp",
+      "rawFile": "raw/stickers/fest_stamp_sock.png",
+      "width": 256,
+      "height": 256,
+      "rawWidth": 512,
+      "rawHeight": 512,
+      "bytes": 9610,
+      "alpha": true,
+      "bbox": {
+        "x": 56,
+        "y": 25,
+        "w": 144,
+        "h": 206
+      },
+      "bboxNorm": {
+        "x": 0.2188,
+        "y": 0.0977,
+        "w": 0.5625,
+        "h": 0.8047
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "variantGroup": null,
+      "qaStatus": "PASS",
+      "qaNotes": [],
+      "path": "assets/v22/stickers/fest_stamp_sock.webp"
+    }
+  ]
+}

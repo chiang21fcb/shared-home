@@ -1,0 +1,648 @@
+/* Mint handheld aesthetic outside the stage; generous playfield on 360×800 and 390×844. */
+
+.catch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(4px, env(safe-area-inset-top))
+    max(4px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(4px, env(safe-area-inset-left));
+  background: rgba(31, 43, 62, 0.72);
+  backdrop-filter: blur(6px);
+  overscroll-behavior: contain;
+  touch-action: none;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #2f433e;
+}
+
+.catch-handheld-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 426px);
+  height: min(100%, 820px);
+  max-height: 100%;
+  border-radius: 26px;
+  padding: 8px 8px 10px;
+  background: linear-gradient(165deg, #c7ede1 0%, #9fd8c9 52%, #86c6b6 100%);
+  border: 2.5px solid #4d8578;
+  box-shadow:
+    0 18px 42px rgba(17, 29, 41, 0.42),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -4px 0 rgba(56, 108, 96, 0.35);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.catch-handheld-shell:focus {
+  outline: 3px solid #f6c85f;
+  outline-offset: 2px;
+}
+
+/* Decorative top handheld notches (compact so vertical viewport stays large) */
+.catch-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px 6px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.catch-hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.catch-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff9ec;
+  border: 1.5px solid #598c80;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #364945;
+  box-shadow: inset 0 -1.5px 0 rgba(89, 140, 128, 0.22);
+  white-space: nowrap;
+}
+
+.catch-hud-pill--score {
+  color: #6b4125;
+  border-color: #d6985e;
+  background: #fff7e2;
+}
+
+.catch-hud-pill--combo {
+  color: #7c3556;
+  border-color: #cf7d9e;
+  background: #fff1f6;
+}
+
+.catch-hud-pill--combo.is-bonus {
+  background: #ffe39a;
+  border-color: #c78620;
+  color: #5c3605;
+}
+
+.catch-hud-pill--time {
+  color: #264860;
+  border-color: #6090b2;
+  background: #eef6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-hud-pill--time.is-urgent {
+  background: #ffe3dc;
+  border-color: #cf5e48;
+  color: #822b1b;
+}
+
+.catch-hud-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.catch-hud-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.catch-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #4d8578;
+  background: #fff9ec;
+  color: #2d4c45;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 0 rgba(56, 108, 96, 0.35);
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.catch-icon-btn:hover:not(:disabled) {
+  background: #f3fffb;
+}
+
+.catch-icon-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(56, 108, 96, 0.35);
+}
+
+.catch-icon-btn--close {
+  background: #fff1eb;
+  border-color: #b96e5a;
+  color: #7d3e2c;
+}
+
+/* Optional slim target bar in Challenge mode */
+.catch-challenge-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #294e46;
+  flex-shrink: 0;
+}
+
+.catch-challenge-chip {
+  background: rgba(255, 249, 236, 0.88);
+  border: 1px solid #5e9486;
+  border-radius: 999px;
+  padding: 1px 9px;
+  white-space: nowrap;
+}
+
+/* Screen bezel & generous 2:3 stage wrapper */
+.catch-screen-bezel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 18px;
+  background: #2f554e;
+  border: 2px solid #23423c;
+  box-shadow: inset 0 3px 8px rgba(10, 22, 20, 0.35);
+  overflow: hidden;
+}
+
+.catch-stage-wrap {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 360 / 540;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #9ec1e5;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.catch-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* Compact countdown badge in center of stage */
+.catch-countdown-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 8px;
+}
+
+.catch-countdown-num {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 248, 235, 0.94);
+  border: 4px solid #e09f4c;
+  color: #5c3a1f;
+  font-size: 52px;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(34, 48, 72, 0.25);
+  animation: catch-pop 0.35s ease-out;
+}
+
+.catch-countdown-label {
+  background: rgba(255, 248, 235, 0.92);
+  border: 1.5px solid #5c8b7f;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #304b44;
+}
+
+/* Idle / Paused / Result / Exit Confirm overlays inside the screen bezel */
+.catch-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(34, 48, 72, 0.42);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.catch-panel-card {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #fff9ec;
+  border: 2.5px solid #5e9184;
+  border-radius: 18px;
+  padding: 14px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #3c342d;
+  box-shadow: 0 14px 32px rgba(24, 38, 54, 0.3);
+}
+
+.catch-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.catch-cartridge-thumb {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(45, 70, 64, 0.22));
+}
+
+.catch-panel-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #2f544c;
+  line-height: 1.2;
+}
+
+.catch-panel-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #65574a;
+  line-height: 1.35;
+}
+
+.catch-records-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.catch-record-box {
+  background: #f2f8f5;
+  border: 1.5px solid #a9d0c4;
+  border-radius: 12px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.catch-record-box--partner {
+  background: #fff3ee;
+  border-color: #eab59f;
+}
+
+.catch-record-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5d6a65;
+}
+
+.catch-record-val {
+  font-size: 17px;
+  font-weight: 900;
+  color: #2f524a;
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  background: #f5f0e2;
+  border: 1.5px solid #e1d4ba;
+  border-radius: 12px;
+  padding: 7px 4px;
+}
+
+.catch-legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.catch-legend-item img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.catch-legend-pts {
+  font-size: 11px;
+  font-weight: 800;
+  color: #664226;
+}
+
+.catch-rules-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #574a3e;
+  text-align: center;
+}
+
+.catch-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.catch-btn {
+  appearance: none;
+  border-radius: 13px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.1s ease, filter 0.14s ease, opacity 0.15s ease;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.catch-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.catch-btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.catch-btn--primary {
+  background: linear-gradient(180deg, #f8ab86 0%, #ed835e 100%);
+  border-color: #b45334;
+  color: #fffdf9;
+  box-shadow: 0 3px 0 #a94c2e;
+}
+
+.catch-btn--challenge {
+  background: linear-gradient(180deg, #86c5b5 0%, #5da695 100%);
+  border-color: #3a7567;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #356c5f;
+}
+
+.catch-btn--secondary {
+  background: #f5efe1;
+  border-color: #cdb99d;
+  color: #594635;
+}
+
+.catch-btn--danger {
+  background: #fff0eb;
+  border-color: #cf6952;
+  color: #8f3220;
+}
+
+.catch-result-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #e7f6f1 0%, #fff8e8 100%);
+  border: 1.5px solid #96c7b9;
+}
+
+.catch-result-score-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #466d64;
+  letter-spacing: 0.04em;
+}
+
+.catch-result-score {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #6b3f1e;
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-new-best-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f6c85f;
+  color: #573504;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.catch-compare-box {
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: #eef6ff;
+  border: 1.5px solid #8ab8e6;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #294c6c;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.catch-compare-box.is-win {
+  background: #eefbf0;
+  border-color: #7cb46b;
+  color: #2a5d24;
+}
+
+.catch-compare-box.is-tie {
+  background: #fff6e0;
+  border-color: #e4b44e;
+  color: #6d4706;
+}
+
+.catch-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.catch-stat-tile {
+  background: #f7f2e7;
+  border: 1px solid #e1d4bc;
+  border-radius: 10px;
+  padding: 5px 4px;
+  text-align: center;
+}
+
+.catch-stat-k {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #746251;
+}
+
+.catch-stat-v {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  color: #3a3027;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact bottom control hint bar on handheld chin */
+.catch-shell-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 0;
+  min-height: 28px;
+  flex-shrink: 0;
+}
+
+.catch-shell-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #244f46;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catch-shell-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.catch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f6c85f;
+  border: 1px solid #966a1d;
+}
+
+.catch-dot--coral {
+  background: #f49a7a;
+  border-color: #9e523a;
+}
+
+.catch-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes catch-pop {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .catch-countdown-num,
+  .catch-icon-btn,
+  .catch-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.catch-overlay.is-reduced-motion .catch-countdown-num,
+.catch-overlay.is-reduced-motion .catch-icon-btn,
+.catch-overlay.is-reduced-motion .catch-btn {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Slightly tighter chrome on very short screens (e.g. landscape/compact mobile) */
+@media (max-height: 680px) {
+  .catch-handheld-shell {
+    padding: 6px 6px 7px;
+    border-radius: 20px;
+  }
+
+  .catch-shell-header {
+    min-height: 38px;
+    padding-bottom: 4px;
+  }
+
+  .catch-shell-footer {
+    min-height: 22px;
+    padding-top: 4px;
+  }
+
+  .catch-panel-card {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .catch-cartridge-thumb {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -9,6 +9,7 @@ import {
   recordProcessedAction,
 } from '@/game/world/initialState';
 import { evaluatePetUnlocks } from '@/game/pets/petEngine';
+import { recordPacingBasketClaimed } from '@/game/pets/petPacingEngine';
 
 function buildBalancedBasketContents(
   owner: PlayerId,
@@ -183,6 +184,7 @@ export function claimMorningBasket(
     }
   );
 
+  recordPacingBasketClaimed(next, actor, basket.id, nowMs);
   const newlyUnlockedPets = evaluatePetUnlocks(next, actor, nowMs, {
     collectedBasket: true,
   });

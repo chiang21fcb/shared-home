@@ -1,8 +1,8 @@
 # 开发进度跟踪（PROGRESS）
 
-- **当前阶段**：V1.0 已正式上线 GitHub Pages（`https://chiang21fcb.github.io/shared-home/`），现已完成 **V1.0.1 热修复**（本地提交就绪，待云端执行迁移 `0006` 并推送 `main`），同步开启 **V2.1 玩法深化设计对齐**
+- **当前阶段**：V1.0 已正式上线 GitHub Pages（`https://chiang21fcb.github.io/shared-home/`），V1.0.1 热修复仍停在本地、未推送；V2.1/V2.2 均停在本地完成验证；**V2.2.1 · 慢慢成为一家人（方案 B 温馨慢养，`schemaVersion = 4`）已完成本地开发、120 天确定性模拟、46/46 真实浏览器 E2E 与访客热区修复复测，停在本地等待实际试玩确认**（未连接云端、未执行迁移、未提交、未部署）
 - **阶段 1 人工验收状态**：✅ 已通过用户人工验收（2026-12-20，用户确认「没问题」）
-- **最后更新时间**：2026-12-22
+- **最后更新时间**：2026-12-26
 
 ## 阶段 1：素材智能去底、抗锯齿与 WebP 压缩（✅ 已完成并提交 `80a4b0b`）
 
@@ -54,3 +54,35 @@
 - [x] **裸网址首屏自动切换西班牙语**：新增 `detectBrowserPreferredLocale()`（`src/stores/useGameStore.ts` + `src/components/ui/OnboardingGate.tsx`），智利好友直接打开裸网址（不带 `#invite=`）时按浏览器语言 `es*` 或美洲时区自动以 `es-CL` 展示口令输入页
 - [x] **强化自动化回归防线**：扩展 `supabase/tests/rls_and_concurrency_check.sql`（校验 16 规范食材、D02/D13/D14/D17/D19 与采香草）及 Vitest 单元测试（强制校验前端 20 菜谱与 SQL `0006` 1:1 一致 + 5 场景语言自动探测）
 - [ ] 待云端连接器执行 `0006_align_ingredient_ids.sql` + `rls_and_concurrency_check.sql`，并推送本提交至 `origin/main` 触发 GitHub Pages 自动重部署
+
+## V2.1 本地开发（✅ 本地完成，等待试玩确认；未上线）
+
+- [x] 只读接入 `../v2_assets_review2/delivery/`：128 正式 WebP + 12 衍生分层（3,730,410 字节），manifest 与交付包 0 字节偏差；旧 V1 素材脚本加防降级保护
+- [x] 渲染校准：墨镜有效支点 0.3949、背景锅唯一锅身、餐罩四层、16 格大窗/6 格拱窗/新双钟/新场景坐标与宠物姿态锚点
+- [x] 纯本地入口：`offline` 模式、空 envDir + `OFFLINE_APP_` 前缀、固定 `LocalGameRepository`、专用房间/IndexedDB/BroadcastChannel/席位/PWA 缓存命名空间；开发 5180、预览 4180，均 `/shared-home/`
+- [x] 单事务 IDB 读写与动作幂等；V1→V2 快照迁移；云端 V1 快照只读兼容包装
+- [x] V2.1 玩法：48h 晨暮足迹双轨、回章不产光点、共用 10 格同心章、点单、3 槽心愿、余料盒、第一弹 16 张卡册/卡包/留包/7 天转信箱、配饰试衣间、命名权、教程与今日小便签
+- [x] DEV 面板扩展：两城时间/季节/霞光、4h 锅、24/48/72h、48h 边界、周界、7 天转信箱、满卡池、迟到第二席、教程断点、432 组宠物矩阵、20 道菜餐罩矩阵；调试不产生足迹/不产章
+- [x] 第一轮本地验证：`tsc` 0 错误、Vitest **35/35**、Chromium E2E **107/107**、资产校验 PASS、离线构建 PASS；无外联/迁移/提交/部署
+- [x] **第二轮试玩反馈修复**：餐罩分层/双餐罩/气泡、晨暮足迹密集点簇与弧线/双钟光带、卡片缩略图/拆包直戴、手机端 8 步导览/今日便签/待命名小提醒/玩家文案、4180-5180 重置说明与 `STORAGE_KEYS.camera`；新增 4 个真实鼠标/触摸 E2E 脚本
+- [x] 第二轮复测：`tsc` 0 错误、Vitest **37/37**、Chromium E2E **198/198（9 个脚本）**、资产校验 PASS、`build:local` PASS；无外联/迁移/清档/提交/部署（详见 `docs/V2.1_ROUND2_FIX_REPORT.md`）
+- [ ] 等待用户实际试玩确认后，再单独讨论云端接口与上线（接口差异见 `docs/V2.1_LOCAL_TEST_REPORT.md` §8）
+
+## V2.2 本地开发（✅ 本地完成并通过 147/147 真实浏览器验收，等待试玩确认；未上线）
+
+- [x] **63 张 V2.2 美术资产接入与校验**：`public/assets/v22/` 严格 63 张 WebP（54 RGBA / 9 RGB，`2,285,486` B），与 `../v22_assets/delivery` 逐字节一致；`npm run validate:assets:v22` PASS
+- [x] **取消宠物换装 → 「小家好物」与 8 个固定摆放位**：6 件旧配饰 1:1 替换为月亮灯/双人马克杯/雪景球/金毛玩偶/曲奇罐/复古掌机，4 件装饰（黑胶默认静音/灯串/软木板/挂毯）可摆可互动；12 只猫狗回归原生手绘
+- [x] **圣诞季 `christmas_01`**：手动开启 14×24h 活动、个人视觉独立开关、20 星圣诞树（4→5 显式点亮/重播）、双向秘密礼盒（拆前 UI 零泄漏）、红/薄荷袜与固定每日宠物彩蛋、X01–X06 节日厨房与 X06 双人独立大餐、8 张永久回忆相册与 4 枚节日印章、飘雪与蓝花楹花瓣彩蛋
+- [x] **Scheme B 小游戏《圣诞接礼物》**：固定 `1/120s` 物理步长、Mulberry32 确定性种子、扫掠袜口判定、3s+45s 实玩、暂停冻结时钟、同种子挑战；活动开启即永久解锁卡带
+- [x] **隔离升级与非执行态后端草案**：独立库 `casa-manana-v22-offline-db` 与缓存 `casa-manana-v22-offline-webp-v1`（自动清理 V1/V2.1 旧缓存）；`schemaVersion 2 -> 3` 幂等副本升级；非执行态合同与草案位于 `docs/V2.2_BACKEND_CONTRACT.md` 与 `supabase/drafts/v22/`
+- [x] **缺陷修复闭环**：修复 `vite.config.ts` SW `isOffline` 闭包泄漏、`TutorialCard.tsx` React #300、`migrateSnapshot.ts` 畸形副本校验、`home_mug_pair` 与双餐罩轻碰、秘密礼盒/相册放大弹窗 Portal 遮挡、`WeatherEffectOverlay` 贴底定位
+- [x] **最终验证门禁**：`validate:assets:v22` PASS、`typecheck` 0 错误、Vitest **8/8 文件 62/62 PASS**、`build:local` PASS（88 precache / 3295.81 KiB，0 退役文件 / 0 DEV / 0 密钥泄漏）、Chromium CDP E2E **5 套脚本 147/147 PASS**（含两局完整 45s 实玩与同种子平局挑战）
+- [ ] 待用户试玩确认；真机手机 PWA 与真实 Supabase 云端联调仍未执行（详单见 `docs/V2.2_LOCAL_TEST_REPORT.md`）
+
+## V2.2.1 · 慢慢成为一家人 / 方案 B 温馨慢养（✅ 本地完成并通过 73/73 单测 + 46/46 E2E，未上线）
+
+- [x] **全局冷却 + 12 宠累积条件 + 单访客状态机**：仅 G01 首日入住（bond 15）；按入住数全局 UTC 冷却 `48/96/168/240h`（硬下界 73 天）；`trace → visiting → ready_to_welcome →` 显式欢迎入住；起名权锁定最初吸引席位；独居宠物防空屋
+- [x] **亲密度经济与成长档案**：每宠全家共享上海 `06:00` 每日上限 `+8`、6 阶段文案、6 类唯一永久里程碑与信箱合并「收入档案」、诚实无历史标注
+- [x] **独立离线命名空间与迁移**：`casa-manana-v221-offline-db` + `casa-manana-v221-offline-webp-v1`（自动清理 V1/V2.1/V2.2 旧缓存）；支持 `schemaVersion 1/2/3 → 4` 可选副本幂等升级
+- [x] **访客热区修复**：`ScenePropsLayer` 收紧访客热区（右缘 `<= 611 < 615` CN 清晨篮），`PetSpriteLayer` 增加门口避让区（半径 `135`）避免已入住宠物遮挡
+- [x] **最终验证**：`validate:assets:v22` PASS、`typecheck` 0 错误、Vitest **10/10 文件 73/73 PASS**（120 天模拟：双人常规 **Day 83** 集齐、高频 **Day 78**、单人 6/12）、`build:local` PASS（88 precache / 3346.19 KiB）、Chromium CDP E2E **46/46 PASS**（`4188` 35/35 + `5190` 11/11，详见 `docs/V2.2.1_PET_PACING.md`）

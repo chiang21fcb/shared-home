@@ -68,8 +68,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Siempre finge ser muy serio, pero en cuanto aparece algo de matcha se sienta cerquita de la mesa a olfatear en silencio. De noche ronronea feliz bajo la lámpara de pie.',
     },
     unlockHint: {
-      'zh-CN': '制作任意中式家常菜或抹茶甜点即可吸引它推门而来',
-      'es-CL': 'Prepara cualquier plato casero chino o postre de matcha para atraerlo',
+      'zh-CN': '做过 3 种不同的中式家常菜后，可能会在门口留下爪印',
+      'es-CL': 'Tras preparar 3 platos caseros chinos distintos, puede dejar huellitas en la entrada',
     },
     activityBias: 'any',
     preferredAnchors: ['lamp_side', 'sofa_seat', 'dining_side'],
@@ -109,8 +109,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Redondito y de guantes blancos. Apenas sale olor rico de la cocina corre desde la alfombra hasta la mesa y celebra cada comida casera como un banquete.',
     },
     unlockHint: {
-      'zh-CN': '首日做出任意一道热菜就会闻香而来',
-      'es-CL': 'Cocina cualquier plato calientito y llegará siguiendo el aroma',
+      'zh-CN': '厨房累计端出 5 份热乎乎的家常热菜后，会闻香慢慢靠近',
+      'es-CL': 'Tras cocinar 5 platos calientes en la cocina, se irá acercando por el aroma',
     },
     activityBias: 'any',
     preferredAnchors: ['dining_side', 'kitchen_front', 'living_rug'],
@@ -150,8 +150,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Parece llevar un gorrito negro chueco. Vigila cada canasta matutina y cada notita nueva en el refri para contártelo todo apenas llegas.',
     },
     unlockHint: {
-      'zh-CN': '收取清晨补给篮或做出任意家常菜就会登门',
-      'es-CL': 'Recoge una canasta de la mañana o cocina un plato casero',
+      'zh-CN': '累计收下 3 个不同的清晨补给篮（帮 TA 代收也算）后会被吸引',
+      'es-CL': 'Recoge 3 canastas matutinas distintas (también cuenta ayudar a la otra persona)',
     },
     activityBias: 'any',
     preferredAnchors: ['fridge_front', 'kitchen_front', 'entry_rug'],
@@ -191,8 +191,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'De manchas suaves y pasitos silenciosos. Le encanta estirarse al sol del mediodía y acercarse suavemente cuando huele a palta y salmón.',
     },
     unlockHint: {
-      'zh-CN': '在白天制作含三文鱼或牛油果的跨半球融合菜吸引她',
-      'es-CL': 'Cocina de día un plato fusión con salmón o palta para invitarla',
+      'zh-CN': '做过 3 种不同的跨半球融合菜（至少一种含三文鱼或牛油果）后吸引她来访',
+      'es-CL': 'Prepara 3 platos fusión distintos (al menos uno con salmón o palta) para invitarla',
     },
     activityBias: 'day',
     preferredAnchors: ['window_area', 'sofa_seat', 'living_rug'],
@@ -232,8 +232,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'De ojos dorados brillantes. Te hace compañía cuando cocinas de madrugada para dejar comida, y cuando amanece al otro lado duerme hecho bolita en el sofá.',
     },
     unlockHint: {
-      'zh-CN': '任一方在当地深夜（22:00～05:00）开灯给 TA 留一份饭',
-      'es-CL': 'Deja un plato guardado bajo la campana durante la noche local (22:00–05:00)',
+      'zh-CN': '在 3 个不同的当地夜晚（22:00～次日 05:00）开灯给 TA 留饭后悄悄靠近',
+      'es-CL': 'Deja comida en 3 noches locales distintas (22:00–05:00) para atraerlo',
     },
     activityBias: 'night',
     preferredAnchors: ['sofa_seat', 'lamp_side', 'window_area'],
@@ -273,8 +273,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'De mejillas redondas y mirada serena. Al ver que dos amigos cocinan juntos por relevos a través del planeta, decidió quedarse junto al calor de la olla.',
     },
     unlockHint: {
-      'zh-CN': '两人合作完成任意一道双人接力慢炖料理后登门',
-      'es-CL': 'Completen juntos cualquier receta en relevo de la olla lenta',
+      'zh-CN': '两人共同揭开 5 锅常规双人接力料理后，会在屋檐下留踪迹',
+      'es-CL': 'Completen juntos 5 ollas en relevo para que se acerque con calma',
     },
     activityBias: 'any',
     preferredAnchors: ['kitchen_front', 'dining_side', 'sofa_front'],
@@ -302,7 +302,7 @@ export const PETS: Record<PetId, PetDefinition> = {
     scaleGroup: 'large_dog',
     targetRelativeHeight: 1.0,
     tier: 1,
-    breedName: { 'zh-CN': '暖黄垂耳大黄狗', 'es-CL': 'Perrito Dorado Orejón' },
+    breedName: { 'zh-CN': '金毛寻回犬', 'es-CL': 'Golden Retriever' },
     personalityShort: {
       'zh-CN': '温柔忠诚的头号守家暖男，爱趴在玄关地毯等你们回家',
       'es-CL': 'El guardián más tierno y leal; siempre espera junto a la entrada',
@@ -314,8 +314,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Desde el primer día cuida la casa con sus orejas caídas y sonrisa cálida. No importa si es de noche en Shanghái o de mañana en Santiago: siempre te recibe moviendo la cola.',
     },
     unlockHint: {
-      'zh-CN': '首日推门即驻守在玄关的头号家人',
-      'es-CL': 'Te espera en la casa desde el mismísimo primer día',
+      'zh-CN': '新房首位确认身份时推门迎接的第一位家人',
+      'es-CL': 'El primer amigo que reciben al confirmar quién entra a la casa',
     },
     activityBias: 'any',
     preferredAnchors: ['entry_rug', 'living_rug', 'dining_side'],
@@ -355,8 +355,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'De patitas cortas y cuerpo largo color chocolate. Camina con un vaivén adorable y corre en cuanto salen gyozas o empanadas de queso recién horneadas.',
     },
     unlockHint: {
-      'zh-CN': '制作青菜猪肉煎饺（D02）、烤馅饼（D07）或热狗（D08）即可吸引它',
-      'es-CL': 'Cocina gyozas (D02), empanadas de queso (D07) o completo (D08)',
+      'zh-CN': '累计制作煎饺（D02）、烤馅饼（D07）或热狗（D08）共 3 次',
+      'es-CL': 'Cocina 3 veces entre gyozas (D02), empanadas de queso (D07) o completo (D08)',
     },
     activityBias: 'any',
     preferredAnchors: ['sofa_front', 'living_rug', 'dining_side'],
@@ -396,8 +396,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Con cejitas redondas y colita enroscada. Siente un respeto enorme por la cocina fusión: se sienta muy derechito a observar cada paso.',
     },
     unlockHint: {
-      'zh-CN': '制作黄金番茄炒蛋盖饭（D11）、茶泡饭（D09）等融合菜吸引它',
-      'es-CL': 'Cocina arroz con huevo y tomate (D11), ochazuke (D09) u otro plato fusión',
+      'zh-CN': '累计完成对方点单 5 笔（快手菜与接力单均计入）后吸引它来访',
+      'es-CL': 'Completa 5 pedidos de la otra persona (rápidos o en relevo) para atraerlo',
     },
     activityBias: 'any',
     preferredAnchors: ['kitchen_front', 'dining_side', 'entry_rug'],
@@ -437,8 +437,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Orejas grandes y pasitos saltarines. Cuando brilla el sol de Santiago o llega el atardecer compartido, patrulla feliz alrededor de la mesa.',
     },
     unlockHint: {
-      'zh-CN': '在智利白天或霞光交汇时段制作任意一道跨半球融合菜',
-      'es-CL': 'Cocina un plato fusión durante el día en Chile o en el encuentro del atardecer',
+      'zh-CN': '累计 5 份留给 TA 的餐食被对方实际收下后会被吸引',
+      'es-CL': 'Cuando la otra persona reciba 5 comidas que le dejaste, vendrá de visita',
     },
     activityBias: 'sunset',
     preferredAnchors: ['dining_side', 'entry_rug', 'living_rug'],
@@ -478,8 +478,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Como una nube blanca que entró a vivir al living. Llegó atraído por las ollas compartidas y a veces deja rodar alguna pelusita esponjosa.',
     },
     unlockHint: {
-      'zh-CN': '双人合作完成排骨玉米暖锅（D17）或山海海鲜暖锅（D19）',
-      'es-CL': 'Completen juntos la cazuela (D17) o la olla de mariscos (D19)',
+      'zh-CN': '共同完成 8 锅常规接力（含至少 1 次 D17 和 1 次 D19）后吸引它',
+      'es-CL': 'Completen 8 ollas en relevo (al menos 1 cazuela D17 y 1 de mariscos D19)',
     },
     activityBias: 'any',
     preferredAnchors: ['living_rug', 'sofa_front', 'window_area'],
@@ -519,8 +519,8 @@ export const PETS: Record<PetId, PetDefinition> = {
         'Inteligente y atento a todo. Solo se une al hogar cuando comprueba que ambos se cuidan la casa mutuamente y cocinan en equipo a distancia.',
     },
     unlockHint: {
-      'zh-CN': '房间完成过「队友救场」且完成过「双人接力料理」后到来',
-      'es-CL': 'Se une tras completar al menos un rescate de compañero y una receta en relevo',
+      'zh-CN': '累计 12 次有效双人互助，且家里至少有 5 位伙伴亲密度 ≥60',
+      'es-CL': 'Acumulen 12 ayudas mutuas y al menos 5 mascotas con vínculo ≥60',
     },
     activityBias: 'any',
     preferredAnchors: ['entry_rug', 'dining_side', 'fridge_front'],
@@ -545,3 +545,67 @@ export const PETS: Record<PetId, PetDefinition> = {
 
 export const PET_LIST: PetDefinition[] = Object.values(PETS);
 export const PET_IDS: PetId[] = PET_LIST.map((p) => p.id);
+
+/** Three bilingual naming suggestions for the seat that unlocked each pet. */
+export const PET_RECOMMENDED_NAMES: Record<PetId, BilingualText[]> = {
+  g01: [
+    { 'zh-CN': '小金', 'es-CL': 'Sol' },
+    { 'zh-CN': '团子', 'es-CL': 'Toby' },
+    { 'zh-CN': '麦芽', 'es-CL': 'Panqueque' },
+  ],
+  g02: [
+    { 'zh-CN': '香肠', 'es-CL': 'Chorizo' },
+    { 'zh-CN': '短腿豆', 'es-CL': 'Frijolito' },
+    { 'zh-CN': '可可', 'es-CL': 'Cacao' },
+  ],
+  g03: [
+    { 'zh-CN': '小柴', 'es-CL': 'Shiba' },
+    { 'zh-CN': '豆豆', 'es-CL': 'Mochi' },
+    { 'zh-CN': '栗子', 'es-CL': 'Castaña' },
+  ],
+  g04: [
+    { 'zh-CN': '吐司', 'es-CL': 'Tostada' },
+    { 'zh-CN': '柯基豆', 'es-CL': 'Corgito' },
+    { 'zh-CN': '黄油', 'es-CL': 'Mantequilla' },
+  ],
+  g05: [
+    { 'zh-CN': '云朵', 'es-CL': 'Nube' },
+    { 'zh-CN': '雪球', 'es-CL': 'Copito' },
+    { 'zh-CN': '棉花', 'es-CL': 'Algodón' },
+  ],
+  g06: [
+    { 'zh-CN': '小管家', 'es-CL': 'Mayordomo' },
+    { 'zh-CN': '墨墨', 'es-CL': 'Tinta' },
+    { 'zh-CN': '闪电', 'es-CL': 'Rayito' },
+  ],
+  c01: [
+    { 'zh-CN': '暹暹', 'es-CL': 'Michi' },
+    { 'zh-CN': '奶茶', 'es-CL': 'Latte' },
+    { 'zh-CN': '可可', 'es-CL': 'Coco' },
+  ],
+  c02: [
+    { 'zh-CN': '橘子', 'es-CL': 'Mandarina' },
+    { 'zh-CN': '大橘', 'es-CL': 'Naranjito' },
+    { 'zh-CN': '南瓜', 'es-CL': 'Calabaza' },
+  ],
+  c03: [
+    { 'zh-CN': '奶牛', 'es-CL': 'Vaquita' },
+    { 'zh-CN': '芝麻', 'es-CL': 'Sésamo' },
+    { 'zh-CN': '豆花', 'es-CL': 'Panda' },
+  ],
+  c04: [
+    { 'zh-CN': '三花', 'es-CL': 'Calicó' },
+    { 'zh-CN': '花卷', 'es-CL': 'Manchas' },
+    { 'zh-CN': '桃桃', 'es-CL': 'Durazno' },
+  ],
+  c05: [
+    { 'zh-CN': '煤球', 'es-CL': 'Carbón' },
+    { 'zh-CN': '夜夜', 'es-CL': 'Noche' },
+    { 'zh-CN': '黑豆', 'es-CL': 'Olivia' },
+  ],
+  c06: [
+    { 'zh-CN': '蓝蓝', 'es-CL': 'Azulito' },
+    { 'zh-CN': '灰灰', 'es-CL': 'Gris' },
+    { 'zh-CN': '雾雾', 'es-CL': 'Niebla' },
+  ],
+};

@@ -1,0 +1,278 @@
+{
+  "version": "2.1",
+  "totalDerivativeAssets": 12,
+  "clocheFoodSafeZone": {
+    "canvasSize": {
+      "width": 512,
+      "height": 512
+    },
+    "foodAnchorPx": {
+      "cx": 250,
+      "bottomY": 348,
+      "maxWidth": 220,
+      "maxHeight": 155
+    },
+    "foodAnchorNorm": {
+      "cx": 0.4883,
+      "bottomY": 0.6797,
+      "maxWidth": 0.4297,
+      "maxHeight": 0.3027
+    },
+    "renderOrder": [
+      "obj_meal_cloche_base",
+      "<dynamic_dish_asset>",
+      "obj_meal_cloche_glass",
+      "obj_meal_cloche_card"
+    ]
+  },
+  "relayPotLayers": {
+    "renderOrder": [
+      "obj_pot_body",
+      "obj_pot_lid",
+      "obj_pot_steam",
+      "obj_pot_sparkles"
+    ],
+    "note": "Use obj_pot_idle / obj_pot_cooking for simple 2-state swap, or compose these 4 layers for lid-bounce & rising-steam animation."
+  },
+  "dachshundNoCollar": {
+    "usage": "When G02 wears a neck accessory (acc_red_bow or acc_matcha_scarf), swap base sprite to pet_g02_dachshund_<pose>_nocollar.webp to prevent double-collar overlap."
+  },
+  "assets": [
+    {
+      "id": "obj_meal_cloche_base",
+      "category": "layers",
+      "path": "assets/layers/obj_meal_cloche_base.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 18034,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 24,
+        "y": 211,
+        "width": 464,
+        "height": 207
+      },
+      "anchorX": 0.499,
+      "anchorY": 0.8164,
+      "zhName": "分层餐罩：空木托盘底座（去固定派与便签）",
+      "parentAsset": "obj_meal_cloche"
+    },
+    {
+      "id": "obj_meal_cloche_glass",
+      "category": "layers",
+      "path": "assets/layers/obj_meal_cloche_glass.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 18238,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 81,
+        "y": 70,
+        "width": 339,
+        "height": 304
+      },
+      "anchorX": 0.4883,
+      "anchorY": 0.7305,
+      "zhName": "分层餐罩：半透明玻璃罩与高光（可覆盖任意20道料理）",
+      "parentAsset": "obj_meal_cloche"
+    },
+    {
+      "id": "obj_meal_cloche_card",
+      "category": "layers",
+      "path": "assets/layers/obj_meal_cloche_card.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 2246,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 274,
+        "y": 360,
+        "width": 106,
+        "height": 82
+      },
+      "anchorX": 0.6377,
+      "anchorY": 0.8633,
+      "zhName": "分层餐罩：右下角独立奶油便签卡片",
+      "parentAsset": "obj_meal_cloche"
+    },
+    {
+      "id": "obj_pot_body",
+      "category": "layers",
+      "path": "assets/layers/obj_pot_body.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 17168,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 34,
+        "y": 203,
+        "width": 444,
+        "height": 218
+      },
+      "anchorX": 0.499,
+      "anchorY": 0.8223,
+      "zhName": "分层接力锅：独立绿色锅身与双耳把手",
+      "parentAsset": "obj_pot_cooking"
+    },
+    {
+      "id": "obj_pot_lid",
+      "category": "layers",
+      "path": "assets/layers/obj_pot_lid.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 12048,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 43,
+        "y": 91,
+        "width": 426,
+        "height": 138
+      },
+      "anchorX": 0.499,
+      "anchorY": 0.4473,
+      "zhName": "分层接力锅：独立锅盖与金色盖钮（支持微抬动画）",
+      "parentAsset": "obj_pot_cooking"
+    },
+    {
+      "id": "obj_pot_steam",
+      "category": "layers",
+      "path": "assets/layers/obj_pot_steam.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 19228,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 66,
+        "y": 33,
+        "width": 412,
+        "height": 183
+      },
+      "anchorX": 0.5303,
+      "anchorY": 0.4219,
+      "zhName": "分层接力锅：独立炖煮热气蒸汽层",
+      "parentAsset": "obj_pot_cooking"
+    },
+    {
+      "id": "obj_pot_sparkles",
+      "category": "layers",
+      "path": "assets/layers/obj_pot_sparkles.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 7582,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 66,
+        "y": 45,
+        "width": 383,
+        "height": 181
+      },
+      "anchorX": 0.502,
+      "anchorY": 0.4414,
+      "zhName": "分层接力锅：独立金色小星光装饰层",
+      "parentAsset": "obj_pot_cooking"
+    },
+    {
+      "id": "pet_g02_dachshund_idle_nocollar",
+      "category": "layers",
+      "path": "assets/layers/pet_g02_dachshund_idle_nocollar.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 30836,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 40,
+        "y": 69,
+        "width": 433,
+        "height": 377
+      },
+      "anchorX": 0.5,
+      "anchorY": 0.8711,
+      "zhName": "腊肠犬无项圈基础版（idle，供围巾/蝴蝶结换装使用）",
+      "parentAsset": "pet_g02_dachshund_idle"
+    },
+    {
+      "id": "pet_g02_dachshund_happy_nocollar",
+      "category": "layers",
+      "path": "assets/layers/pet_g02_dachshund_happy_nocollar.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 32378,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 33,
+        "y": 70,
+        "width": 458,
+        "height": 358
+      },
+      "anchorX": 0.5107,
+      "anchorY": 0.8359,
+      "zhName": "腊肠犬无项圈基础版（happy，供围巾/蝴蝶结换装使用）",
+      "parentAsset": "pet_g02_dachshund_happy"
+    },
+    {
+      "id": "pet_g02_dachshund_sleep_nocollar",
+      "category": "layers",
+      "path": "assets/layers/pet_g02_dachshund_sleep_nocollar.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 20986,
+      "hasAlpha": true,
+      "visibleBoundingBox": {
+        "x": 31,
+        "y": 141,
+        "width": 454,
+        "height": 240
+      },
+      "anchorX": 0.5029,
+      "anchorY": 0.7441,
+      "zhName": "腊肠犬无项圈基础版（sleep，供围巾/蝴蝶结换装使用）",
+      "parentAsset": "pet_g02_dachshund_sleep"
+    },
+    {
+      "id": "acc_matcha_scarf_back",
+      "category": "layers",
+      "path": "assets/layers/acc_matcha_scarf_back.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 9510,
+      "hasAlpha": true,
+      "zhName": "分层抹茶围巾：后领环片（渲染于宠物颈部后方，使脖颈自然穿过围巾环）",
+      "parentAsset": "acc_matcha_scarf",
+      "visibleBoundingBox": {
+        "x": 110,
+        "y": 100,
+        "width": 269,
+        "height": 107
+      },
+      "anchorX": 0.4766,
+      "anchorY": 0.4043
+    },
+    {
+      "id": "acc_matcha_scarf_front",
+      "category": "layers",
+      "path": "assets/layers/acc_matcha_scarf_front.webp",
+      "width": 512,
+      "height": 512,
+      "fileSize": 17058,
+      "hasAlpha": true,
+      "zhName": "分层抹茶围巾：前围片与垂坠流苏（渲染于宠物胸前）",
+      "parentAsset": "acc_matcha_scarf",
+      "visibleBoundingBox": {
+        "x": 109,
+        "y": 192,
+        "width": 294,
+        "height": 220
+      },
+      "anchorX": 0.499,
+      "anchorY": 0.8047
+    }
+  ],
+  "matchaScarfLayers": {
+    "renderOrder": [
+      "acc_matcha_scarf_back (behind pet)",
+      "<pet_base_sprite>",
+      "acc_matcha_scarf_front (in front of pet)"
+    ],
+    "note": "Splitting the scarf along the inner collar ring ensures the pet's neck physically passes through the scarf ring."
+  }
+}

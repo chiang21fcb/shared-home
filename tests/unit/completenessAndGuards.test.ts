@@ -94,16 +94,19 @@ describe('Bilateral Meals, 12 Pet Keepsakes, Assets & i18n Completeness', () => 
     expect(totalPatGain).toBeLessThanOrEqual(12);
     expect(snap.pets.g01.bond).toBe(startBond + totalPatGain);
 
-    // Alternating feed from CL grants turn-taking bonus!
-    const f1 = feedPetWithDish(snap, 'cn', 'g01', 'd01', 'feed_1', t0 + 30000);
-    const f2 = feedPetWithDish(f1.snapshot, 'cl', 'g01', 'd01', 'feed_2', t0 + 40000);
+    // Alternating feed from CL grants turn-taking bonus! (Use non-favorite d03 so f1=+2, f2=+3 within +8 family cap)
+    const f1 = feedPetWithDish(snap, 'cn', 'g01', 'd03', 'feed_1', t0 + 30000);
+    const f2 = feedPetWithDish(f1.snapshot, 'cl', 'g01', 'd03', 'feed_2', t0 + 40000);
+    expect(f1.bondGain).toBe(2);
     expect(f2.hadTurnBonus).toBe(true);
+    expect(f2.bondGain).toBe(3);
     expect(f2.bondGain).toBeGreaterThan(f1.bondGain);
   });
 
-  it('verifies manifest completeness (110 WebPs, 36 pet poses, 20 recipes, 16 ingredients, 8 stamps, full zh-CN/es-CL parity)', () => {
-    expect(ASSET_MANIFEST.total).toBe(110);
-    expect(ASSET_MANIFEST.assets).toHaveLength(110);
+  it('verifies V2.1 manifest completeness (128 official + 12 layered WebPs, 36 pet poses, 20 recipes, 16 ingredients, 8 stamps, full zh-CN/es-CL parity)', () => {
+    expect(ASSET_MANIFEST.total).toBe(128);
+    expect(ASSET_MANIFEST.assets).toHaveLength(128);
+    expect(ASSET_MANIFEST.layeredAssets).toHaveLength(12);
     expect(RECIPE_IDS).toHaveLength(20);
     expect(ALL_INGREDIENT_IDS).toHaveLength(16);
     expect(STAMP_LIST).toHaveLength(8);

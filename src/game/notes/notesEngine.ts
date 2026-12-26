@@ -16,6 +16,15 @@ import {
   recordProcessedAction,
 } from '@/game/world/initialState';
 import { evaluatePetUnlocks } from '@/game/pets/petEngine';
+import {
+  recordPacingLateNightMealLeft,
+  recordPacingLeftMealClaimed,
+} from '@/game/pets/petPacingEngine';
+import {
+  fulfillQuickOrderOnLeave,
+  isQuickOrderEligible,
+} from '@/game/v2/orders';
+import { tryAwardTreeStar } from '@/game/v22/christmasEngine';
 
 export function sanitizeNoteText(raw: string): string {
   // Safe plain text, Unicode code-point aware max 80 characters (preserving Chinese, Spanish accents & Emoji)
@@ -85,15 +94,36 @@ export function leaveMealForPartner(
   }
 
   recordProcessedAction(next, actionId);
-  appendRoomEvent(next, actor, 'leave_meal', actionId, nowMs, {
+  const quickOrderEligible = isQuickOrderEligible(snapshot, actor, receiver, recipeId);
+  const quickOrderId = quickOrderEligible ? snapshot.orders[receiver]?.id ?? null : null;
+  const leaveEvent = appendRoomEvent(next, actor, 'leave_meal', actionId, nowMs, {
     mealId,
     recipeId,
     receiver,
     stampId,
     hasMessage: Boolean(message),
+    orderId: quickOrderId,
   });
+  tryAwardTreeStar(next, actor, 'leave_meal', nowMs, { instanceId: mealId });
+  let fulfilledOrderId: string | null = null;
+  if (quickOrderId) {
+    const fulfilled = fulfillQuickOrderOnLeave(
+      next,
+      actor,
+      receiver,
+      recipeId,
+      mealId,
+      leaveEvent.id,
+      nowMs
+    );
+    if (fulfilled) {
+      next.stats.totalOrdersFulfilled += 1;
+      fulfilledOrderId = fulfilled.orderId;
+    }
+  }
 
-  // Check Black Cat C05 unlock: leaving a meal during actor's local late night (22:00 - 05:00)!
+  // V2.2.1: track late-night local-date key (22:00..04:59 attributed to night-start date) & order fulfillment.
+  recordPacingLateNightMealLeft(next, actor, mealId, fulfilledOrderId, nowMs);
   const actorLocal = getLocalTimeSnapshot(actor, nowMs);
   const newlyUnlockedPets = evaluatePetUnlocks(next, actor, nowMs, {
     leftMealAtLateNight: actorLocal.isLateNight,
@@ -151,6 +181,7 @@ export function claimPartnerMeal(
     from: sender,
     replyStampId,
   });
+  recordPacingLeftMealClaimed(next, actor, meal.id, nowMs);
 
   if (replyStampId) {
     next.notes.push({

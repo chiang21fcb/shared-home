@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { getAssetUrl, getPetPoseMeta, getPetPoseUrl } from '@/data/assets';
+import { getAssetUrl } from '@/data/assets';
 import { PETS } from '@/data/pets';
 import {
-  LARGE_DOG_REF_VISUAL_HEIGHT,
   PET_ANCHORS,
+  PLUSH_ATTRACT_POINT,
   type PetActivityAnchor,
 } from '@/data/sceneLayout';
+import { PetRig } from '@/components/pets/PetRig';
+import { computePetCanvasPx, getPetPoseAnchor } from '@/game/pets/petRig';
 import { getPetDisplayName, selectActiveRoomPets } from '@/game/pets/petEngine';
 import { computeCareStage } from '@/game/care/careEngine';
 import type { BubbleId, Locale, PetId, PetPose, PlayerId, RoomSnapshot } from '@/types/game';
@@ -39,26 +41,39 @@ interface PetSpriteLayerProps {
   lastFedEvent?: { petId: PetId; ts: number } | null;
 }
 
+const VISITOR_KEEPOUT_CENTER = { x: 562, y: 584 };
+const VISITOR_KEEPOUT_RADIUS = 135;
+
+function isNearDoorwayVisitor(x: number, y: number): boolean {
+  return Math.hypot(x - VISITOR_KEEPOUT_CENTER.x, y - VISITOR_KEEPOUT_CENTER.y) < VISITOR_KEEPOUT_RADIUS;
+}
+
 function chooseAnchorForPet(
   petId: PetId,
   occupiedIds: Set<string>,
   preferEntry: boolean,
-  preferSleep: boolean
+  preferSleep: boolean,
+  avoidDoorwayVisitor = false
 ): PetActivityAnchor {
   const def = PETS[petId];
   const isLarge = def.scaleGroup === 'large_dog';
   const isDog = def.species === 'dog';
 
-  const valid = PET_ANCHORS.filter((a) => {
+  const baseValid = PET_ANCHORS.filter((a) => {
     if (isDog && !a.allowDogs) return false;
     if (isLarge && !a.allowLargeDogs) return false;
     return true;
   });
 
+  const visitorClear = avoidDoorwayVisitor
+    ? baseValid.filter((a) => !isNearDoorwayVisitor(a.x, a.y))
+    : baseValid;
+  const valid = visitorClear.length > 0 ? visitorClear : baseValid;
+
   const free = valid.filter((a) => !occupiedIds.has(a.id));
   const pool = free.length > 0 ? free : valid;
 
-  if (preferEntry) {
+  if (preferEntry && !avoidDoorwayVisitor) {
     const entry = pool.find((a) => a.tag === 'entry_rug');
     if (entry) return entry;
   }
@@ -69,7 +84,7 @@ function chooseAnchorForPet(
 
   const preferred = pool.filter((a) => def.preferredAnchors.includes(a.tag));
   const list = preferred.length > 0 ? preferred : pool;
-  return list[Math.floor(Math.random() * list.length)] ?? PET_ANCHORS[0];
+  return list[Math.floor(Math.random() * list.length)] ?? valid[0] ?? PET_ANCHORS[0];
 }
 
 export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
@@ -83,15 +98,56 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
   onOpenPetDetail,
   lastFedEvent,
 }) => {
-  const activePetIds = useMemo(
-    () => selectActiveRoomPets(snapshot, worldTime.viewerId, worldTime.epochMs, forcedPetIds),
-    [snapshot, worldTime.viewerId, worldTime.epochMs, forcedPetIds]
-  );
+  const activePetIds = useMemo(() => {
+    const visitorPetId = snapshot.petPacing?.activeVisitor?.petId ?? null;
+    const raw = selectActiveRoomPets(
+      snapshot,
+      worldTime.viewerId,
+      worldTime.epochMs,
+      forcedPetIds
+    );
+    // V2.2.1 defensive guard: never mix active doorway visitor into adopted pet rotation.
+    const adoptedOnly = raw.filter(
+      (id) => snapshot.pets[id]?.unlockedAt !== null && id !== visitorPetId
+    );
+    // Never leave the house completely empty if at least one adopted pet exists.
+    if (adoptedOnly.length === 0 && !forcedPetIds) {
+      const firstAdopted = (Object.keys(snapshot.pets) as PetId[]).find(
+        (id) => snapshot.pets[id]?.unlockedAt !== null
+      );
+      if (firstAdopted) return [firstAdopted];
+    }
+    return adoptedOnly;
+  }, [snapshot, worldTime.viewerId, worldTime.epochMs, forcedPetIds]);
 
   const careStage = useMemo(
     () => computeCareStage(snapshot, worldTime.epochMs),
     [snapshot, worldTime.epochMs]
   );
+
+  // Keep doorway clear for real mouse/touch taps whenever a visitor pet is standing by the door.
+  const hasDoorwayVisitor = useMemo(() => {
+    const v = snapshot.petPacing?.activeVisitor ?? null;
+    if (!v) return false;
+    if (snapshot.pets[v.petId]?.unlockedAt !== null) return false;
+    return v.stage === 'visiting' || v.stage === 'ready_to_welcome';
+  }, [snapshot.petPacing, snapshot.pets]);
+
+  // V2.2: gentle attraction toward the golden plush when placed in the room.
+  const isPlushPlaced = useMemo(
+    () =>
+      Object.values(snapshot.goods?.slots ?? {}).some(
+        (slot) => slot.goodId === 'home_golden_plush'
+      ),
+    [snapshot.goods]
+  );
+  const plushAttractedPetId = useMemo(() => {
+    if (!isPlushPlaced) return null;
+    const plush = snapshot.goods?.goldenPlush;
+    if (!plush?.attractedPetId || !plush.attractedUntil) return null;
+    if (plush.attractedUntil <= worldTime.epochMs) return null;
+    return plush.attractedPetId as PetId;
+  }, [isPlushPlaced, snapshot.goods, worldTime.epochMs]);
 
   const [runtimeMap, setRuntimeMap] = useState<Record<string, PetRuntimeState>>({});
   const runtimeRef = useRef<Record<string, PetRuntimeState>>({});
@@ -108,40 +164,82 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
         }
       }
       const now = Date.now();
-      for (const id of activePetIds) {
-        if (prev[id]) {
-          next[id] = prev[id];
+      for (const petId of activePetIds) {
+        if (prev[petId]) {
+          next[petId] = prev[petId];
           continue;
         }
-        const def = PETS[id];
+        const def = PETS[petId];
+        const prog = snapshot.pets[petId];
+        const isNewlyWelcomed =
+          prog?.unlockedAt !== null && worldTime.epochMs - prog.unlockedAt < 72 * 3600_000;
+        const bond = prog?.bond ?? 0;
         const wantsSleep =
-          (id === 'c05' && worldTime.viewer.isDaylight) ||
-          (def.species === 'cat' && !worldTime.viewer.isDaylight && Math.random() < 0.45);
+          !isNewlyWelcomed &&
+          ((petId === 'c05' && worldTime.viewer.isDaylight) ||
+            (def.species === 'cat' && !worldTime.viewer.isDaylight && Math.random() < 0.45));
         const anchor = chooseAnchorForPet(
-          id,
+          petId,
           occupied,
-          careStage !== 'cozy' && id === 'g01',
-          wantsSleep
+          careStage !== 'cozy' && petId === 'g01',
+          wantsSleep,
+          hasDoorwayVisitor
         );
         occupied.add(anchor.id);
-        next[id] = {
-          petId: id,
+        next[petId] = {
+          petId,
           x: anchor.x,
           y: anchor.y,
           targetX: anchor.x,
           targetY: anchor.y,
           anchorId: anchor.id,
           facingLeft: anchor.x > 720,
-          pose: wantsSleep ? 'sleep' : 'idle',
+          pose: wantsSleep ? 'sleep' : isNewlyWelcomed ? 'happy' : 'idle',
           walking: false,
-          happyUntil: 0,
+          happyUntil: isNewlyWelcomed ? now + 3200 : 0,
           nextDecisionAt: now + 3500 + Math.random() * 5500,
-          bubble: wantsSleep ? { id: 'bubble_zzz', key: now } : null,
+          bubble: wantsSleep
+            ? { id: 'bubble_zzz', key: now }
+            : isNewlyWelcomed || bond >= 80
+              ? { id: 'bubble_heart', key: now }
+              : null,
         };
       }
       return next;
     });
-  }, [activePetIds, careStage, worldTime.viewer.isDaylight]);
+  }, [activePetIds, careStage, worldTime.viewer.isDaylight, hasDoorwayVisitor]);
+
+  // Gently relocate any adopted pet standing inside the doorway visitor keep-out zone.
+  useEffect(() => {
+    if (!hasDoorwayVisitor) return;
+    setRuntimeMap((prev) => {
+      const keys = Object.keys(prev);
+      const occupied = new Set(keys.map((k) => prev[k].anchorId));
+      let changed = false;
+      const next: Record<string, PetRuntimeState> = { ...prev };
+      for (const id of keys) {
+        const cur = prev[id];
+        if (!isNearDoorwayVisitor(cur.x, cur.y) && !isNearDoorwayVisitor(cur.targetX, cur.targetY)) {
+          continue;
+        }
+        occupied.delete(cur.anchorId);
+        const safe = chooseAnchorForPet(cur.petId, occupied, false, cur.pose === 'sleep', true);
+        occupied.add(safe.id);
+        next[id] = {
+          ...cur,
+          x: safe.x,
+          y: safe.y,
+          targetX: safe.x,
+          targetY: safe.y,
+          anchorId: safe.id,
+          facingLeft: safe.x > 720,
+          walking: false,
+        };
+        changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [hasDoorwayVisitor]);
 
   // React to feed events with happy pose + bubble_yum!
   useEffect(() => {
@@ -161,6 +259,30 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
       };
     });
   }, [lastFedEvent]);
+
+  // Gently guide the attracted pet beside the golden plush when hugged.
+  useEffect(() => {
+    if (!plushAttractedPetId) return;
+    setRuntimeMap((prev) => {
+      const cur = prev[plushAttractedPetId];
+      if (!cur) return prev;
+      const dist = Math.hypot(PLUSH_ATTRACT_POINT.x - cur.x, PLUSH_ATTRACT_POINT.y - cur.y);
+      if (dist <= 18) return prev;
+      return {
+        ...prev,
+        [plushAttractedPetId]: {
+          ...cur,
+          targetX: PLUSH_ATTRACT_POINT.x,
+          targetY: PLUSH_ATTRACT_POINT.y,
+          facingLeft: PLUSH_ATTRACT_POINT.x < cur.x,
+          walking: true,
+          pose: 'happy',
+          happyUntil: Date.now() + 2600,
+          bubble: { id: 'bubble_heart', key: Date.now() },
+        },
+      };
+    });
+  }, [plushAttractedPetId]);
 
   // Gentle autonomous behavior ticker (pauses when tab is hidden or prefers-reduced-motion!)
   useEffect(() => {
@@ -183,6 +305,7 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
       for (const id of keys) {
         const p = { ...curMap[id] };
         const def = PETS[p.petId];
+        const bond = snapshot.pets[p.petId]?.bond ?? 0;
 
         // Return from temporary happy state back to idle
         if (p.happyUntil > 0 && now >= p.happyUntil) {
@@ -234,14 +357,49 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
             p.bubble = { id: 'bubble_zzz', key: now };
             p.nextDecisionAt = now + 6500 + Math.random() * 6500;
           } else if (roll < 0.72) {
-            // Stroll to a new reachable anchor (avoiding furniture & crowding!)
+            // Stay near the golden plush while gently attracted
+            if (plushAttractedPetId === p.petId) {
+              const distToPlush = Math.hypot(
+                PLUSH_ATTRACT_POINT.x - p.x,
+                PLUSH_ATTRACT_POINT.y - p.y
+              );
+              if (distToPlush > 24) {
+                p.targetX = PLUSH_ATTRACT_POINT.x;
+                p.targetY = PLUSH_ATTRACT_POINT.y;
+                p.facingLeft = PLUSH_ATTRACT_POINT.x < p.x;
+                p.walking = true;
+                p.pose = 'idle';
+              } else {
+                p.bubble = { id: 'bubble_heart', key: now };
+                p.nextDecisionAt = now + 5000 + Math.random() * 4500;
+              }
+              changed = true;
+              next[id] = p;
+              continue;
+            }
+            // Stroll to a new reachable anchor (bond 40-59 subtly prefers cozy favorite spots!)
             occupied.delete(p.anchorId);
             const dest = chooseAnchorForPet(
               p.petId,
               occupied,
               careStage !== 'cozy' && Math.random() < 0.55,
-              false
+              false,
+              hasDoorwayVisitor
             );
+            const staysNearFavorite =
+              bond >= 40 &&
+              bond < 60 &&
+              def.preferredAnchors.includes(
+                (PET_ANCHORS.find((a) => a.id === p.anchorId)?.tag ?? 'living_rug')
+              ) &&
+              Math.random() < 0.4;
+            if (staysNearFavorite) {
+              occupied.add(p.anchorId);
+              p.nextDecisionAt = now + 4500 + Math.random() * 4500;
+              changed = true;
+              next[id] = p;
+              continue;
+            }
             occupied.add(dest.id);
             if (dest.id !== p.anchorId && Math.hypot(dest.x - p.x, dest.y - p.y) > 20) {
               p.anchorId = dest.id;
@@ -254,9 +412,11 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
               p.nextDecisionAt = now + 3500 + Math.random() * 4500;
             }
           } else {
-            // Gentle idle emotion bubble
+            // Gentle idle emotion bubble (bond 80+ greets warmly!)
             if (careStage !== 'cozy') {
               p.bubble = { id: 'bubble_miss', key: now };
+            } else if (bond >= 80 && Math.random() < 0.55) {
+              p.bubble = { id: 'bubble_heart', key: now };
             } else if (snapshot.attractingDish && Math.random() < 0.5) {
               p.bubble = { id: 'bubble_yum', key: now };
             }
@@ -273,7 +433,7 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
     }, 120);
 
     return () => window.clearInterval(timer);
-  }, [careStage, snapshot.attractingDish]);
+  }, [careStage, snapshot.attractingDish, snapshot.pets, plushAttractedPetId, hasDoorwayVisitor]);
 
   const unreadCollarPetIds = useMemo(() => {
     const setIds = new Set<PetId>();
@@ -312,11 +472,11 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
 
         const def = PETS[petId];
         const pose: PetPose = forcedPose ?? st.pose;
-        const poseMeta = getPetPoseMeta(petId, pose);
-        const canvasPx = LARGE_DOG_REF_VISUAL_HEIGHT * (poseMeta.canvasHeightMultiplier ?? 1);
-        const anchorOffsetX = canvasPx * poseMeta.anchorX;
-        const anchorOffsetY = canvasPx * poseMeta.anchorY;
-        const shadowW = LARGE_DOG_REF_VISUAL_HEIGHT * (poseMeta.effectiveVisualWidth ?? 0.6) * 0.76;
+        const poseAnchor = getPetPoseAnchor(petId, pose);
+        const canvasPx = computePetCanvasPx(petId, pose);
+        const anchorOffsetX = canvasPx * poseAnchor.groundAnchor.norm.x;
+        const anchorOffsetY = canvasPx * poseAnchor.groundAnchor.norm.y;
+        const shadowW = canvasPx * (poseAnchor.visibleBoundingBox.width / 512) * 0.78;
 
         const hasUnreadCollar = unreadCollarPetIds.has(petId);
         const displayName = getPetDisplayName(petId, snapshot, locale);
@@ -332,6 +492,9 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
         return (
           <div
             key={petId}
+            data-pet-root={petId}
+            data-pet-x={st.x}
+            data-pet-y={st.y}
             style={{
               position: 'absolute',
               left: st.x,
@@ -386,23 +549,24 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
                   transition: 'transform 0.22s ease',
                 }}
               >
-                <img
-                  src={getPetPoseUrl(petId, pose)}
-                  alt={displayName}
-                  draggable={false}
+                <div
                   className={animClass}
                   style={
                     {
                       width: '100%',
                       height: '100%',
-                      objectFit: 'contain',
-                      display: 'block',
                       '--breath-sec': `${def.breathCycleSec}s`,
                       '--breath-delay': `${-(idx * 0.75).toFixed(2)}s`,
                       '--waddle-deg': `${def.waddleTiltDeg}deg`,
                     } as React.CSSProperties
                   }
-                />
+                >
+                  <PetRig
+                    petId={petId}
+                    pose={pose}
+                    alt={displayName}
+                  />
+                </div>
               </div>
 
               {/* Floating emotion bubble (bubble_heart / zzz / miss / yum) */}
@@ -413,7 +577,7 @@ export const PetSpriteLayer: React.FC<PetSpriteLayerProps> = ({
                   alt=""
                   className="pet-bubble"
                   style={{
-                    top: Math.max(0, poseMeta.visibleBoundingBox.y * (canvasPx / 512) - 24),
+                    top: Math.max(0, poseAnchor.visibleBoundingBox.y * (canvasPx / 512) - 24),
                   }}
                 />
               )}

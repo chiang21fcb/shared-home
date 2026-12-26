@@ -1,27 +1,51 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { PLAYERS, SPACES, getPartnerId } from '@/data/config';
 import { INGREDIENTS } from '@/data/ingredients';
-import { PETS } from '@/data/pets';
+import { PETS, PET_IDS } from '@/data/pets';
+import { SCENE_PROPS } from '@/data/sceneLayout';
 import { Floor1Scene, type CameraControlApi } from '@/scenes/floor1/Floor1Scene';
+import { DailyNote, type DailyAction } from '@/components/ui/DailyNote';
+import { TutorialCard } from '@/components/ui/TutorialCard';
+import { NamingModal } from '@/components/pets/NamingModal';
+import { TogetherDrawer, type TogetherTab } from '@/components/together/TogetherPanels';
 import { OnboardingGate } from '@/components/ui/OnboardingGate';
 import { ClockAndSeasonsDrawer } from '@/components/room/ClockAndSeasonsDrawer';
 import { BasketsDrawer } from '@/components/kitchen/BasketsDrawer';
 import { FridgeDrawer } from '@/components/kitchen/FridgeDrawer';
 import { KitchenDrawer } from '@/components/kitchen/KitchenDrawer';
 import { ClocheDrawer } from '@/components/kitchen/ClocheDrawer';
-import { MailboxDrawer } from '@/components/diary/MailboxDrawer';
+import { MailboxDrawer, type MailboxTab } from '@/components/diary/MailboxDrawer';
 import { CodexDrawer } from '@/components/collection/CodexDrawer';
 import { PetDetailDrawer } from '@/components/pets/PetDetailDrawer';
 import { SettingsDrawer } from '@/components/ui/SettingsDrawer';
 import { PawNoteDrawer } from '@/components/ui/PawNoteDrawer';
 import { PwaUpdateNotice } from '@/components/ui/PwaUpdateNotice';
+import { GoodsWarehouseDrawer } from '@/components/v22/GoodsWarehouseDrawer';
+import { HomeGoodInteractDrawer } from '@/components/v22/HomeGoodInteractDrawer';
+import { WeatherEffectOverlay } from '@/components/v22/WeatherEffectOverlay';
+import { ChristmasHubDrawer, type ChristmasTab } from '@/components/v22/ChristmasHubDrawer';
+import { CatchGameModal, type CatchGameChallengeInput } from '@/components/v22/CatchGameModal';
+import { VisitorPetDrawer } from '@/components/v22/VisitorPetDrawer';
+import { IS_OFFLINE_APP } from '@/services/runtime/offlineEntry';
 import { getUnclaimedBaskets } from '@/game/baskets/basketEngine';
 import { selectUnreadPartnerEvents } from '@/game/diary/diaryEngine';
+import { findLatestPartnerReplyGroupId } from '@/game/v2/timeline';
+import { resolveTutorialStep8Phase } from '@/game/v2/tutorial';
+import { isGoodOwned } from '@/game/v22/goodsEngine';
+import { getStockingUnreadCount, isSeasonStarted } from '@/game/v22/christmasEngine';
+import { toCatchRunInput, type CatchGameRunSummary } from '@/game/v22/catchGameEngine';
 import { getPetDisplayName } from '@/game/pets/petEngine';
 import { formatClockTime } from '@/services/time/gameClock';
 import { useGameStore } from '@/stores/useGameStore';
 import { pickText, t } from '@/i18n';
-import type { IngredientId, PetId } from '@/types/game';
+import type {
+  IngredientId,
+  MugDrinkId,
+  PetId,
+  PlaceableGoodId,
+  PlayerId,
+  SeriesCardId,
+} from '@/types/game';
 
 // Strictly stripped out of production builds via import.meta.env.DEV gate!
 const DevTimezonePanel = import.meta.env.DEV
@@ -33,6 +57,30 @@ export const App: React.FC = () => {
   const cameraApiRef = useRef<CameraControlApi | null>(null);
   const [lastFedEvent, setLastFedEvent] = useState<{ petId: PetId; ts: number } | null>(null);
   const [isOverviewMode, setIsOverviewMode] = useState(false);
+  const [clocheFocusSlot, setClocheFocusSlot] = useState<PlayerId | null>(null);
+  const [mailboxInitialTab, setMailboxInitialTab] = useState<MailboxTab>('diary');
+  const [mailboxFocusCardKey, setMailboxFocusCardKey] = useState<string | null>(null);
+  const [togetherInitialTab, setTogetherInitialTab] = useState<TogetherTab>('stamp');
+  const [christmasInitialTab, setChristmasInitialTab] = useState<ChristmasTab>('tree');
+  const [goodsInitialFilter, setGoodsInitialFilter] = useState<'all' | 'placed' | 'stored'>('all');
+  const [activeGoodId, setActiveGoodId] = useState<PlaceableGoodId | null>(null);
+  const [visitorDrawerOpen, setVisitorDrawerOpen] = useState(false);
+  const [namingSessionLimitHit, setNamingSessionLimitHit] = useState(false);
+  const [manualWeatherEffect, setManualWeatherEffect] = useState<
+    'snow' | 'petals' | 'tree_light' | 'dual_star' | null
+  >(null);
+  const [catchDebugShowHitboxes, setCatchDebugShowHitboxes] = useState(false);
+  const [catchForcedSeed, setCatchForcedSeed] = useState<number | null>(null);
+  const catchFinishPromiseRef = useRef<Promise<unknown> | null>(null);
+  const lastTreeReplayRef = useRef<number | null>(null);
+  const lastDualStarRef = useRef<number | null>(null);
+
+  const prefersReducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
+    []
+  );
 
   useEffect(() => {
     let active = true;
@@ -62,6 +110,7 @@ export const App: React.FC = () => {
     devForceBothOnline,
     devForcedPetIds,
     devForcedPetPose,
+    namingDismissedPetIds,
     activeDrawer,
     selectedPetId,
     codexInitialTab,
@@ -72,6 +121,253 @@ export const App: React.FC = () => {
   } = store;
 
   const bothOnline = presence.bothOnline || devForceBothOnline;
+  const v2Enabled = store.repository.supportsV2 === true;
+  const currentMember = seat && snapshot ? snapshot.members[seat] : null;
+  const dayCount = snapshot ? (worldTime.epochMs - snapshot.createdAt) / (24 * 60 * 60 * 1000) : 0;
+  const autoMap = dayCount < 3;
+  const mapEnabled = currentMember
+    ? currentMember.mapPlaques === null
+      ? autoMap
+      : currentMember.mapPlaques
+    : autoMap;
+  const entryPackCount = snapshot
+    ? snapshot.packs.filter((pack) => pack.status === 'unopened' && pack.location === 'entry').length
+    : 0;
+  const mailboxPackCount =
+    seat && snapshot
+      ? snapshot.packs.filter(
+          (pack) => pack.status === 'unopened' && pack.location === 'mailbox' && pack.recipient === seat
+        ).length
+      : 0;
+
+  const namingQueue = useMemo(() => {
+    if (!snapshot || !seat) return [] as PetId[];
+    return PET_IDS.filter((petId) => {
+      const progress = snapshot.pets[petId];
+      return (
+        progress.unlockedAt !== null &&
+        progress.unlockedBy === seat &&
+        !progress.customName &&
+        !namingDismissedPetIds.includes(petId)
+      );
+    });
+  }, [snapshot, seat, namingDismissedPetIds]);
+  const namingPetId = namingSessionLimitHit ? null : (namingQueue[0] ?? null);
+
+  const focusScenePoint = (x: number, y: number, scale?: number) => {
+    cameraApiRef.current?.focusPoint(x, y, scale);
+  };
+
+  const openMailbox = (tab: MailboxTab = 'diary', focusCardKey: string | null = null) => {
+    setMailboxInitialTab(tab);
+    setMailboxFocusCardKey(focusCardKey);
+    store.openDrawer('mailbox');
+  };
+
+  const openTogether = (tab: TogetherTab = 'stamp') => {
+    setTogetherInitialTab(tab);
+    store.openDrawer('together');
+  };
+
+  const openGoods = (filter: 'all' | 'placed' | 'stored' = 'all') => {
+    setActiveGoodId(null);
+    setGoodsInitialFilter(filter);
+    store.openDrawer('goods');
+  };
+
+  const openChristmas = (tab: ChristmasTab = 'tree') => {
+    setActiveGoodId(null);
+    setChristmasInitialTab(tab);
+    store.openDrawer('christmas');
+  };
+
+  const openCatchGame = () => {
+    setActiveGoodId(null);
+    store.openDrawer('catch_game');
+  };
+
+  useEffect(() => {
+    if (!snapshot) return;
+    const replayAt = snapshot.christmas.tree.lastReplayAt;
+    if (replayAt !== null && lastTreeReplayRef.current !== null && replayAt !== lastTreeReplayRef.current) {
+      setManualWeatherEffect('tree_light');
+    }
+    lastTreeReplayRef.current = replayAt;
+  }, [snapshot?.christmas.tree.lastReplayAt]);
+
+  useEffect(() => {
+    if (!snapshot) return;
+    const shimmerAt = snapshot.christmas.dualStarShimmerAt;
+    if (shimmerAt !== null && lastDualStarRef.current !== null && shimmerAt !== lastDualStarRef.current) {
+      setManualWeatherEffect('dual_star');
+    }
+    lastDualStarRef.current = shimmerAt;
+  }, [snapshot?.christmas.dualStarShimmerAt]);
+
+  const latestPartnerReplyGroupId = useMemo(() => {
+    if (!v2Enabled || !snapshot || !seat) return null;
+    return findLatestPartnerReplyGroupId(snapshot, seat, worldTime.epochMs);
+  }, [v2Enabled, snapshot, seat, worldTime.epochMs]);
+
+  const openLatestReplyTimeline = () => {
+    openMailbox('timeline', latestPartnerReplyGroupId);
+  };
+
+  const handleDailyAction = (action: DailyAction) => {
+    switch (action) {
+      case 'basket':
+        focusScenePoint(SCENE_PROPS.baskets.cn.cx, SCENE_PROPS.baskets.cn.bottom - 30, 1.55);
+        store.openDrawer('baskets');
+        break;
+      case 'fridge':
+        focusScenePoint(SCENE_PROPS.fridge.hotspot.x + 50, SCENE_PROPS.fridge.hotspot.y + 100, 1.5);
+        store.openDrawer('fridge');
+        break;
+      case 'kitchen':
+        focusScenePoint(SCENE_PROPS.kitchenStove.x + 60, SCENE_PROPS.kitchenStove.y + 10, 1.5);
+        store.openDrawer('kitchen');
+        break;
+      case 'relay':
+        focusScenePoint(SCENE_PROPS.relayPot.hotspot.x + 42, SCENE_PROPS.relayPot.hotspot.y + 30, 1.55);
+        store.openDrawer('relay');
+        break;
+      case 'cloche':
+        focusScenePoint(SCENE_PROPS.diningTable.cloche.cx, SCENE_PROPS.diningTable.cloche.bottom - 35, 1.6);
+        setClocheFocusSlot(null);
+        store.openDrawer('cloche');
+        break;
+      case 'mailbox':
+        focusScenePoint(SCENE_PROPS.mailbox.x + 21, SCENE_PROPS.mailbox.y + 20, 1.6);
+        openMailbox('diary');
+        break;
+      case 'packs':
+        focusScenePoint(SCENE_PROPS.mailbox.x + 21, SCENE_PROPS.mailbox.y + 20, 1.6);
+        openMailbox('packs');
+        break;
+      case 'orders':
+        openTogether('orders');
+        break;
+      case 'timeline':
+        openMailbox('timeline', latestPartnerReplyGroupId);
+        break;
+      case 'naming': {
+        if (!snapshot || !seat) break;
+        const pending = PET_IDS.filter((petId) => {
+          const progress = snapshot.pets[petId];
+          return (
+            progress.unlockedAt !== null &&
+            progress.unlockedBy === seat &&
+            !progress.customName
+          );
+        });
+        if (pending.length > 0) {
+          setNamingSessionLimitHit(false);
+          store.reopenNaming([pending[0]]);
+          cameraApiRef.current?.focusPet(pending[0], 1.3);
+        }
+        break;
+      }
+      case 'pets':
+        focusScenePoint(SCENE_PROPS.sofa.rect.x + 80, SCENE_PROPS.sofa.rect.y + 80, 1.35);
+        store.openDrawer('codex', { codexTab: 'pets' });
+        break;
+      case 'care':
+        focusScenePoint(SCENE_PROPS.herbs.cx, SCENE_PROPS.herbs.bottom - 20, 1.55);
+        store.pushToast(t(locale, 'dailyNote.focusCare'), 'warm');
+        break;
+      case 'goods':
+        openGoods('all');
+        break;
+      case 'christmas':
+        openChristmas('tree');
+        break;
+      case 'xmas_gifts':
+        openChristmas('gifts');
+        break;
+      case 'xmas_stockings':
+        openChristmas('stockings');
+        break;
+      case 'xmas_dinner':
+        openChristmas('kitchen');
+        break;
+      case 'catch':
+        openCatchGame();
+        break;
+      case 'visitor':
+        setVisitorDrawerOpen(true);
+        break;
+      case 'pet_milestones':
+        openMailbox('diary');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleTutorialFocus = (step: number) => {
+    switch (step) {
+      case 1: {
+        const g01 = snapshot?.pets.g01;
+        if (g01 && g01.unlockedBy === seat && !g01.customName) {
+          store.reopenNaming(['g01']);
+        }
+        cameraApiRef.current?.focusPet('g01', 1.75);
+        break;
+      }
+      case 2:
+        focusScenePoint(995, 320, 1.55);
+        store.openDrawer('clocks');
+        break;
+      case 3:
+        focusScenePoint(SCENE_PROPS.baskets.cn.cx, SCENE_PROPS.baskets.cn.bottom - 20, 1.55);
+        store.openDrawer('baskets');
+        break;
+      case 4:
+        focusScenePoint(SCENE_PROPS.fridge.hotspot.x + 50, SCENE_PROPS.fridge.hotspot.y + 100, 1.5);
+        store.openDrawer('fridge');
+        break;
+      case 5:
+      case 6:
+        focusScenePoint(SCENE_PROPS.kitchenStove.x + 60, SCENE_PROPS.kitchenStove.y, 1.5);
+        store.openDrawer('kitchen');
+        break;
+      case 7:
+        focusScenePoint(SCENE_PROPS.relayPot.hotspot.x + 42, SCENE_PROPS.relayPot.hotspot.y + 30, 1.6);
+        store.openDrawer('relay');
+        break;
+      case 8: {
+        if (snapshot && seat) {
+          const phase = resolveTutorialStep8Phase(snapshot, seat);
+          if (phase === 'inspect_good' || phase === 'try_place') {
+            openGoods('stored');
+            break;
+          }
+          if (phase === 'send_warmth') {
+            if (isGoodOwned(snapshot, 'home_moon_lamp')) {
+              setActiveGoodId('home_moon_lamp');
+              break;
+            }
+            if (isGoodOwned(snapshot, 'home_mug_pair')) {
+              setActiveGoodId('home_mug_pair');
+              break;
+            }
+            openGoods('all');
+            break;
+          }
+        }
+        focusScenePoint(SCENE_PROPS.mailbox.x + 21, SCENE_PROPS.mailbox.y + 20, 1.6);
+        openMailbox('packs');
+        break;
+      }
+      default:
+        break;
+    }
+  };
+
+  const handleOpenPacks = () => {
+    focusScenePoint(SCENE_PROPS.mailbox.x + 21, SCENE_PROPS.mailbox.y + 20, 1.6);
+    openMailbox('packs');
+  };
 
   const unreadDiaryCount = useMemo(() => {
     if (!snapshot || !seat) return 0;
@@ -82,6 +378,37 @@ export const App: React.FC = () => {
     if (!snapshot) return 0;
     return getUnclaimedBaskets(snapshot).length;
   }, [snapshot]);
+
+  const incomingWeatherEffect = useMemo(() => {
+    if (!snapshot || !seat) return null;
+    return (
+      snapshot.christmas.weatherEffects.find(
+        (fx) => fx.toSeat === seat && fx.consumedAt === null
+      ) ?? null
+    );
+  }, [snapshot, seat]);
+
+  const pendingCatchChallenge = useMemo(() => {
+    if (!snapshot || !seat) return null;
+    return (
+      snapshot.catchGame.challenges.find(
+        (ch) => ch.targetSeat === seat && ch.response === null
+      ) ?? null
+    );
+  }, [snapshot, seat]);
+
+  const activeCatchChallengeInput = useMemo<CatchGameChallengeInput | null>(() => {
+    if (!pendingCatchChallenge) return null;
+    return {
+      challengeId: pendingCatchChallenge.id,
+      seed: pendingCatchChallenge.seed,
+      rulesVersion: pendingCatchChallenge.rulesVersion,
+      targetScore: pendingCatchChallenge.originScore,
+      fromSeat: pendingCatchChallenge.challengerSeat,
+      fromLabel: pickText(PLAYERS[pendingCatchChallenge.challengerSeat].shortLabel, locale),
+      alreadyResponded: pendingCatchChallenge.response !== null,
+    };
+  }, [pendingCatchChallenge, locale]);
 
   if (!initialized) {
     return (
@@ -127,6 +454,8 @@ export const App: React.FC = () => {
       );
     } else if (res.bondGain > 0) {
       store.pushToast(t(locale, 'pet.patBondGain', { name, gain: res.bondGain }));
+    } else if (res.capReason) {
+      store.pushToast(t(locale, `pet.cap.${res.capReason}` as const, { name }), 'gentle');
     } else {
       store.pushToast(t(locale, 'pet.patToast', { name }));
     }
@@ -152,6 +481,153 @@ export const App: React.FC = () => {
   const handleFutureSpace = (spaceId: 'floor2' | 'backyard') => {
     const hint = SPACES[spaceId].comingSoonHint;
     if (hint) store.pushToast(pickText(hint, locale), 'gentle');
+  };
+
+  const handleNamingLater = () => {
+    setNamingSessionLimitHit(true);
+    if (namingPetId) {
+      store.deferNaming([namingPetId]);
+    }
+  };
+
+  const handleTutorialAdvance = (completedStep: number, nextStep: number, finish: boolean) => {
+    void store.updateTutorial(
+      { step: finish ? 8 : nextStep - 1, skipped: false, completed: finish },
+      completedStep
+    );
+  };
+
+  const handleTutorialSkip = () => {
+    void store.updateTutorial({ skipped: true }, null);
+  };
+
+  const handleGrantTutorialKit = () => {
+    void store.grantTutorialKit().then((granted) => {
+      if (granted) store.pushToast(t(locale, 'tutorial.kitGranted'), 'celebrate');
+    });
+  };
+
+  const handleTutorialHerbs = () => {
+    cameraApiRef.current?.focusPoint(
+      SCENE_PROPS.herbs.cx,
+      SCENE_PROPS.herbs.bottom - 18,
+      1.65
+    );
+    store.pushToast(t(locale, 'tutorial.herbsGuide'), 'warm');
+  };
+
+  const handleReplayTutorial = () => {
+    void store.updateTutorial({ step: 0, skipped: false, completed: false }, null);
+    store.closeDrawer();
+    store.pushToast(t(locale, 'tutorial.replayStarted'), 'gentle');
+  };
+
+  const handleWishAction = (actionHint: 'basket' | 'fridge' | 'kitchen' | 'relay' | 'mailbox' | 'pets') => {
+    switch (actionHint) {
+      case 'basket':
+        handleDailyAction('basket');
+        break;
+      case 'fridge':
+        handleDailyAction('fridge');
+        break;
+      case 'kitchen':
+        handleDailyAction('kitchen');
+        break;
+      case 'relay':
+        handleDailyAction('relay');
+        break;
+      case 'mailbox':
+        handleDailyAction('mailbox');
+        break;
+      case 'pets':
+        handleDailyAction('pets');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleToggleMap = () => {
+    void store.setMapPlaques(!mapEnabled);
+  };
+
+  const christmasStarted = isSeasonStarted(snapshot);
+  const christmasHasBadge =
+    snapshot.christmas.gifts.some((g) => g.recipient === seat && g.openedAt === null) ||
+    getStockingUnreadCount(snapshot, seat) > 0 ||
+    Boolean(
+      snapshot.christmas.dinner &&
+        snapshot.christmas.dinner.readyAt !== null &&
+        snapshot.christmas.dinner.enjoyedBy[seat] === null
+    );
+
+  const activeWeatherOverlay: 'snow' | 'petals' | 'tree_light' | 'dual_star' | null =
+    manualWeatherEffect ??
+    (incomingWeatherEffect
+      ? incomingWeatherEffect.kind === 'snow'
+        ? 'snow'
+        : 'petals'
+      : null);
+
+  const handleDismissWeather = () => {
+    if (manualWeatherEffect) {
+      setManualWeatherEffect(null);
+      return;
+    }
+    if (incomingWeatherEffect) {
+      void store.consumeWeatherEffect(incomingWeatherEffect.id);
+    }
+  };
+
+  const handlePlaceGood = async (goodId: PlaceableGoodId, slotId: keyof typeof snapshot.goods.slots) => {
+    const expectedVersion = snapshot.goods.slots[slotId]?.slotVersion ?? 0;
+    const res = await store.placeGood(slotId, goodId, expectedVersion);
+    if (!res.ok && res.errorKey) {
+      store.pushToast(t(locale, res.errorKey), 'gentle');
+    }
+    return res.ok;
+  };
+
+  const handleStoreGood = async (slotId: keyof typeof snapshot.goods.slots) => {
+    const expectedVersion = snapshot.goods.slots[slotId]?.slotVersion ?? 0;
+    const res = await store.storeGood(slotId, expectedVersion);
+    if (!res.ok && res.errorKey) {
+      store.pushToast(t(locale, res.errorKey), 'gentle');
+    }
+    return res.ok;
+  };
+
+  const handleFinishCatchRun = (summary: CatchGameRunSummary) => {
+    const runInput = toCatchRunInput(summary, seat);
+    const task =
+      summary.mode === 'challenge' && summary.challengeId
+        ? store.respondCatchChallenge(summary.challengeId, runInput).then((res) => {
+            if (!res.ok && res.errorKey) {
+              store.pushToast(t(locale, res.errorKey), 'gentle');
+            }
+            return res;
+          })
+        : store.recordCatchRun(runInput).then((res) => {
+            if (res.ok && res.data?.starAwarded) {
+              store.pushToast(
+                pickText({ 'zh-CN': '✨ 获得 1 颗圣诞树星星！', 'es-CL': '✨ ¡Ganaste 1 estrella para el árbol!' }, locale),
+                'celebrate'
+              );
+            }
+            return res;
+          });
+    catchFinishPromiseRef.current = task;
+  };
+
+  const handleSendCatchChallenge = async (summary: CatchGameRunSummary): Promise<boolean> => {
+    if (catchFinishPromiseRef.current) {
+      await catchFinishPromiseRef.current.catch(() => null);
+    }
+    const res = await store.createCatchChallenge(summary.runId);
+    if (!res.ok && res.errorKey) {
+      store.pushToast(t(locale, res.errorKey), 'gentle');
+    }
+    return res.ok;
   };
 
   return (
@@ -180,6 +656,19 @@ export const App: React.FC = () => {
             <span className="wood-pill" style={{ background: '#F6E3D7' }}>
               {t(locale, 'hud.offlineBadge')}
             </span>
+          )}
+          {v2Enabled && (
+            <button
+              type="button"
+              className="wood-pill xmas-pill"
+              onClick={() => openChristmas('tree')}
+            >
+              <span>{t(locale, 'hud.christmas')}</span>
+              {christmasHasBadge && <span className="dot-soft" />}
+            </button>
+          )}
+          {IS_OFFLINE_APP && (
+            <span className="wood-pill local-v2-pill">{t(locale, 'hud.localV2')}</span>
           )}
         </div>
 
@@ -242,6 +731,9 @@ export const App: React.FC = () => {
         bothOnline={bothOnline}
         mailboxPopping={mailboxPopping}
         hasUnreadDiary={unreadDiaryCount > 0}
+        showGuidePlaques={v2Enabled && mapEnabled}
+        entryPackCount={entryPackCount}
+        mailboxPackCount={mailboxPackCount}
         forcedPetIds={devForcedPetIds}
         forcedPetPose={devForcedPetPose}
         lastFedEvent={lastFedEvent}
@@ -252,8 +744,19 @@ export const App: React.FC = () => {
         onOpenFridge={() => store.openDrawer('fridge')}
         onOpenKitchen={() => store.openDrawer('kitchen')}
         onOpenRelay={() => store.openDrawer('relay')}
-        onOpenCloche={() => store.openDrawer('cloche')}
-        onOpenMailbox={() => store.openDrawer('mailbox')}
+        onOpenCloche={(recipient) => {
+          setClocheFocusSlot(recipient);
+          store.openDrawer('cloche');
+        }}
+        onOpenTimeline={v2Enabled ? openLatestReplyTimeline : undefined}
+        hasPartnerReply={Boolean(latestPartnerReplyGroupId)}
+        onOpenGoods={v2Enabled ? () => openGoods('all') : undefined}
+        onInteractGood={v2Enabled ? (goodId) => setActiveGoodId(goodId) : undefined}
+        onOpenChristmas={v2Enabled ? (tab) => openChristmas(tab ?? 'tree') : undefined}
+        onOpenCatchGame={v2Enabled ? openCatchGame : undefined}
+        onOpenVisitor={v2Enabled ? () => setVisitorDrawerOpen(true) : undefined}
+        onOpenMailbox={() => openMailbox('diary')}
+        onOpenPacks={handleOpenPacks}
         onOpenCabinet={() => store.openDrawer('codex', { codexTab: 'cabinet' })}
         onOpenPawNote={() => store.openDrawer('paw_note')}
         onClickHerbs={() => void handleClickHerbs()}
@@ -268,7 +771,7 @@ export const App: React.FC = () => {
         <button
           type="button"
           className={`dock-btn ${activeDrawer === 'mailbox' ? 'active' : ''}`}
-          onClick={() => store.openDrawer('mailbox')}
+          onClick={() => openMailbox('diary')}
         >
           {t(locale, 'hud.diary')}
           {unreadDiaryCount > 0 && <span className="mini-dot" />}
@@ -302,6 +805,16 @@ export const App: React.FC = () => {
         >
           {t(locale, 'hud.codex')}
         </button>
+        {v2Enabled && (
+          <button
+            type="button"
+            className={`dock-btn ${activeDrawer === 'together' ? 'active' : ''}`}
+            onClick={() => openTogether('stamp')}
+          >
+            {t(locale, 'hud.together')}
+            <span className="dock-count">{snapshot.stampCard.slots.length}/10</span>
+          </button>
+        )}
       </nav>
 
       {/* Storybook Interactive Drawers */}
@@ -323,8 +836,11 @@ export const App: React.FC = () => {
           seat={seat}
           locale={locale}
           onClaimBasket={async (basketId, isHelp) => {
-            await store.claimBasket(basketId);
-            store.pushToast(t(locale, isHelp ? 'basket.helpToast' : 'basket.claimedToast'));
+            const claimed = await store.claimBasket(basketId);
+            store.pushToast(
+              t(locale, claimed ? (isHelp ? 'basket.helpToast' : 'basket.claimedToast') : 'basket.claimedAlready'),
+              claimed ? 'warm' : 'gentle'
+            );
           }}
           onClose={store.closeDrawer}
         />
@@ -335,8 +851,12 @@ export const App: React.FC = () => {
           snapshot={snapshot}
           seat={seat}
           locale={locale}
+          nowMs={worldTime.epochMs}
+          v2Enabled={v2Enabled}
           onPostSticky={(content, stamp) => store.postNote('fridge', content, stamp, null)}
           onReplyRescueStamp={(st) => store.replyRescueStamp(st)}
+          onPlaceOrder={store.placeOrder}
+          onWithdrawOrder={store.withdrawOrder}
           onClose={store.closeDrawer}
         />
       )}
@@ -354,11 +874,24 @@ export const App: React.FC = () => {
             const res = await store.feedPet(petId, recipeId);
             setLastFedEvent({ petId, ts: Date.now() });
             const name = getPetDisplayName(petId, snapshot, locale);
-            store.pushToast(
-              `${t(locale, 'pet.feedToast', { name, gain: res.bondGain })}${
-                res.hadTurnBonus ? ` · ${t(locale, 'pet.feedTurnBonus')}` : ''
-              }`
-            );
+            if (res.keepsakeUnlocked) {
+              store.pushToast(
+                t(locale, 'pet.keepsakeUnlocked', {
+                  title: pickText(PETS[petId].keepsake.title, locale),
+                }),
+                'celebrate'
+              );
+            } else if (res.bondGain > 0) {
+              store.pushToast(
+                `${t(locale, 'pet.feedToast', { name, gain: res.bondGain })}${
+                  res.hadTurnBonus ? ` · ${t(locale, 'pet.feedTurnBonus')}` : ''
+                }`
+              );
+            } else if (res.capReason) {
+              store.pushToast(t(locale, `pet.cap.${res.capReason}` as const, { name }), 'gentle');
+            } else {
+              store.pushToast(t(locale, 'pet.feedToast', { name, gain: 0 }));
+            }
             if (res.droppedIngredient) {
               const item = pickText(INGREDIENTS[res.droppedIngredient as IngredientId].name, locale);
               store.pushToast(t(locale, 'pet.broughtGift', { name, item }), 'celebrate');
@@ -391,7 +924,11 @@ export const App: React.FC = () => {
             return ok;
           }}
           onGoToKitchen={() => store.openDrawer('kitchen')}
-          onClose={store.closeDrawer}
+          focusSlot={clocheFocusSlot}
+          onClose={() => {
+            setClocheFocusSlot(null);
+            store.closeDrawer();
+          }}
         />
       )}
 
@@ -400,7 +937,18 @@ export const App: React.FC = () => {
           snapshot={snapshot}
           seat={seat}
           locale={locale}
+          nowMs={worldTime.epochMs}
+          v2Enabled={v2Enabled}
+          initialTab={mailboxInitialTab}
+          initialFocusCardKey={mailboxFocusCardKey}
           onMarkDiaryRead={(evtId) => void store.markDiaryRead(evtId)}
+          onSetTimelineStamp={store.setTimelineStamp}
+          onOpenPack={store.openPack}
+          onGiftPack={store.giftPack}
+          onSetCardReview={store.setCardReview}
+          onOpenGoodsForCard={() => openGoods('stored')}
+          onAcknowledgePetMilestones={() => void store.acknowledgePetMilestones()}
+          onOpenVisitor={() => setVisitorDrawerOpen(true)}
           onClose={store.closeDrawer}
         />
       )}
@@ -411,6 +959,8 @@ export const App: React.FC = () => {
           snapshot={snapshot}
           locale={locale}
           onSelectPet={(pid) => store.openDrawer('pet_detail', { petId: pid })}
+          onOpenGoods={v2Enabled ? () => openGoods('all') : undefined}
+          onOpenVisitor={v2Enabled ? () => setVisitorDrawerOpen(true) : undefined}
           onClose={store.closeDrawer}
         />
       )}
@@ -446,9 +996,270 @@ export const App: React.FC = () => {
           storageMode={store.repository.mode}
           onSetLocale={store.setLocale}
           onSetPerspective={store.setPerspective}
+          v2Enabled={v2Enabled}
+          shareFootprints={currentMember?.shareFootprints !== false}
+          mapPlaques={currentMember?.mapPlaques ?? null}
+          onSetShareFootprints={(enabled) => void store.setShareFootprints(enabled)}
+          onSetMapPlaques={(enabled) => void store.setMapPlaques(enabled)}
+          christmasStarted={christmasStarted}
+          christmasVisualEnabled={snapshot.christmas.visualEnabled[seat] !== false}
+          onSetChristmasVisualEnabled={(enabled) => void store.setChristmasVisualEnabled(enabled)}
+          onExportSnapshotCopy={store.exportSnapshotCopy}
+          onImportMigratedCopy={store.importMigratedCopy}
+          onReplayTutorial={handleReplayTutorial}
           onResetSeat={() => void store.resetSeat()}
           onClose={store.closeDrawer}
         />
+      )}
+
+      {v2Enabled && activeDrawer === 'goods' && !activeGoodId && (
+        <GoodsWarehouseDrawer
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          initialFilter={goodsInitialFilter}
+          onPlaceGood={handlePlaceGood}
+          onStoreGood={handleStoreGood}
+          onInteractGood={(goodId) => setActiveGoodId(goodId)}
+          onOpenCatchGame={openCatchGame}
+          onExportSnapshotCopy={async () => {
+            const copy = await store.exportSnapshotCopy();
+            if (!copy) return;
+            const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `casa-manana-v22-copy-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            store.pushToast(t(locale, 'settings.migrationExported'), 'gentle');
+          }}
+          onImportSnapshotCopy={async (raw) => {
+            try {
+              const parsed: unknown = JSON.parse(raw);
+              const res = await store.importMigratedCopy(parsed);
+              if (res.ok) {
+                store.pushToast(
+                  t(locale, 'settings.migrationSuccess', {
+                    cards: res.report.mappedCards,
+                    packs: res.report.mappedPacks,
+                  }),
+                  'celebrate'
+                );
+              } else {
+                store.pushToast(
+                  res.errorKey ? t(locale, res.errorKey) : t(locale, 'settings.migrationFailed'),
+                  'gentle'
+                );
+              }
+            } catch {
+              store.pushToast(t(locale, 'settings.migrationFailed'), 'gentle');
+            }
+          }}
+          onClose={store.closeDrawer}
+        />
+      )}
+
+      {v2Enabled && activeGoodId && (
+        <HomeGoodInteractDrawer
+          goodId={activeGoodId}
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          nowMs={worldTime.epochMs}
+          onSetMoonLamp={async (on, note, replyMorning) => {
+            const res = await store.setMoonLampState(
+              replyMorning ? { isOn: on, reply: note } : { isOn: on, note }
+            );
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onSendMugDrink={async (drinkId, festiveMealId) => {
+            const res = await store.sendMugDrink(drinkId as MugDrinkId, {
+              festiveDishId: festiveMealId ?? null,
+            });
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onClaimMugDrink={async (stamp) => {
+            const res = await store.claimMugDrink(stamp ?? null);
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onShakeSnowGlobe={async (sendSnowToPartner) => {
+            const res = await store.shakeSnowGlobe({ sendSnow: sendSnowToPartner });
+            if (res.ok && sendSnowToPartner) {
+              setManualWeatherEffect('snow');
+            } else if (!res.ok && res.errorKey) {
+              store.pushToast(t(locale, res.errorKey), 'gentle');
+            }
+            return res.ok;
+          }}
+          onHugPlush={async () => {
+            const res = await store.hugGoldenPlush(null);
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onBakeCookies={async (ingredients, confirmOrderImpact) => {
+            const res = await store.bakeCookies(ingredients, Boolean(confirmOrderImpact));
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onTakeCookie={async () => {
+            const res = await store.takeCookie();
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onToggleFairyLights={async (on) => {
+            const res = await store.toggleFairyLights(on);
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onUpdateVinyl={async (playing, wind, rain, _purr) => {
+            const res = await store.updateVinylControls({
+              vinylPlaying: playing,
+              ambientWind: wind,
+              ambientRain: rain,
+              audioMuted: !playing,
+            });
+            return res.ok;
+          }}
+          onToggleCorkboardPin={async (cardId) => {
+            const pinned = snapshot.goods.decor.corkboardPinnedCardIds.includes(
+              cardId as SeriesCardId
+            );
+            const res = await store.toggleCorkboardPin(cardId as SeriesCardId, !pinned);
+            if (!res.ok && res.errorKey) store.pushToast(t(locale, res.errorKey), 'gentle');
+            return res.ok;
+          }}
+          onOpenCatchGame={openCatchGame}
+          onPlaceOrStore={() => openGoods('all')}
+          onClose={() => setActiveGoodId(null)}
+        />
+      )}
+
+      {v2Enabled && activeDrawer === 'christmas' && (
+        <ChristmasHubDrawer
+          initialTab={christmasInitialTab}
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          nowMs={worldTime.epochMs}
+          bothOnline={bothOnline}
+          onOpenCatchGame={openCatchGame}
+          onClose={store.closeDrawer}
+        />
+      )}
+
+      {v2Enabled && (
+        <CatchGameModal
+          isOpen={activeDrawer === 'catch_game'}
+          locale={locale}
+          playerSeat={seat}
+          personalBest={snapshot.catchGame.personalBest[seat] ?? 0}
+          partnerBest={snapshot.catchGame.personalBest[partnerId] ?? null}
+          activeChallenge={activeCatchChallengeInput}
+          forcedSeed={catchForcedSeed ?? undefined}
+          debugShowHitboxes={catchDebugShowHitboxes}
+          reducedMotion={prefersReducedMotion}
+          onFinishRun={handleFinishCatchRun}
+          onSendChallenge={handleSendCatchChallenge}
+          onClose={store.closeDrawer}
+        />
+      )}
+
+      {v2Enabled && visitorDrawerOpen && (
+        <VisitorPetDrawer
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          nowMs={worldTime.epochMs}
+          onInteract={async (expectedPetId, kind) => {
+            const res = await store.interactVisitor(expectedPetId, kind);
+            if (!res.ok && res.errorKey) {
+              store.pushToast(t(locale, res.errorKey), 'gentle');
+            }
+            return res;
+          }}
+          onWelcome={async (expectedPetId) => {
+            const res = await store.welcomeVisitorPet(expectedPetId);
+            if (res.ok && res.petId) {
+              store.pushToast(
+                t(locale, 'pet.arrivedToast', {
+                  name: getPetDisplayName(res.petId, res.snapshot, locale),
+                }),
+                'celebrate'
+              );
+              setVisitorDrawerOpen(false);
+            } else if (!res.ok && res.errorKey) {
+              store.pushToast(t(locale, res.errorKey), 'gentle');
+            }
+            return res;
+          }}
+          onClose={() => setVisitorDrawerOpen(false)}
+        />
+      )}
+
+      {v2Enabled && (
+        <WeatherEffectOverlay
+          activeEffect={activeWeatherOverlay}
+          locale={locale}
+          reducedMotion={prefersReducedMotion}
+          onDismiss={handleDismissWeather}
+        />
+      )}
+
+      {v2Enabled && activeDrawer === 'together' && (
+        <TogetherDrawer
+          initialTab={togetherInitialTab}
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          nowMs={worldTime.epochMs}
+          onPlaceOrder={store.placeOrder}
+          onWithdrawOrder={store.withdrawOrder}
+          onExchange={store.exchangeLeftovers}
+          onWishAction={handleWishAction}
+          onClose={store.closeDrawer}
+        />
+      )}
+
+      {v2Enabled && (
+        <>
+          <DailyNote
+            snapshot={snapshot}
+            seat={seat}
+            locale={locale}
+            nowMs={worldTime.epochMs}
+            mapEnabled={mapEnabled}
+            onAction={handleDailyAction}
+            onToggleMap={handleToggleMap}
+          />
+          <TutorialCard
+            snapshot={snapshot}
+            seat={seat}
+            locale={locale}
+            onFocusStep={handleTutorialFocus}
+            onAdvance={handleTutorialAdvance}
+            onSkip={handleTutorialSkip}
+            onGrantKit={handleGrantTutorialKit}
+            onFocusHerbs={handleTutorialHerbs}
+            pendingCookedRecipeId={pendingCookedRecipeId}
+          />
+          {namingPetId && (
+            <NamingModal
+              petId={namingPetId}
+              snapshot={snapshot}
+              locale={locale}
+              queueCount={namingQueue.length}
+              onSave={async (petId, name) => {
+                setNamingSessionLimitHit(true);
+                await store.renamePet(petId, name, snapshot.pets[petId].memo);
+              }}
+              onLater={handleNamingLater}
+            />
+          )}
+        </>
       )}
 
       {/* Gentle PWA update prompt (appears only when a fresh deployed build is ready) */}
@@ -457,7 +1268,14 @@ export const App: React.FC = () => {
       {/* DEV-only Timezone & Gameplay Debugger (lazy loaded, stripped in production build!) */}
       {DevTimezonePanel && (
         <Suspense fallback={null}>
-          <DevTimezonePanel />
+          <DevTimezonePanel
+            catchDebugShowHitboxes={catchDebugShowHitboxes}
+            catchForcedSeed={catchForcedSeed}
+            onSetCatchDebug={(patch) => {
+              if (patch.showHitboxes !== undefined) setCatchDebugShowHitboxes(patch.showHitboxes);
+              if (patch.forcedSeed !== undefined) setCatchForcedSeed(patch.forcedSeed);
+            }}
+          />
         </Suspense>
       )}
     </div>

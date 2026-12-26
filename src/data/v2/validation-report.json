@@ -1,0 +1,202 @@
+{
+  "version": "2.1.1",
+  "status": "PASS",
+  "summary": {
+    "officialCount": 128,
+    "expectedOfficialCount": 128,
+    "layeredCount": 12,
+    "allFilesPresent": true,
+    "allByteSizesExactMatch": true,
+    "allDimensionsMatch": true,
+    "allTransparentAssetsHaveAlpha": true,
+    "officialWebpTotalBytes": 3525098,
+    "officialWebpTotalMB": 3.36,
+    "totalWithLayersBytes": 3730410,
+    "totalWithLayersMB": 3.56,
+    "rawTotalMB": 80.32,
+    "avgCompressionSavedPct": 95.8,
+    "petAnchorCount": 36,
+    "bigWindowPaneCount": 16,
+    "archWindowPaneCount": 6,
+    "backdoorPaneCount": 6,
+    "dayNightGlobalShiftPx": {
+      "dx": -0.011,
+      "dy": -0.03
+    },
+    "meanEdgeBrightRatio": 0.026
+  },
+  "warnings": [],
+  "byteMismatches": [],
+  "categories": {
+    "accessories": {
+      "count": 6,
+      "rawBytes": 2854421,
+      "rawMB": 2.72,
+      "webpBytes": 130510,
+      "webpMB": 0.12,
+      "savedPercent": 95.4
+    },
+    "bg": {
+      "count": 2,
+      "rawBytes": 2188196,
+      "rawMB": 2.09,
+      "webpBytes": 211474,
+      "webpMB": 0.2,
+      "savedPercent": 90.3
+    },
+    "cards": {
+      "count": 10,
+      "rawBytes": 8941111,
+      "rawMB": 8.53,
+      "webpBytes": 840428,
+      "webpMB": 0.8,
+      "savedPercent": 90.6
+    },
+    "dishes": {
+      "count": 20,
+      "rawBytes": 15335771,
+      "rawMB": 14.63,
+      "webpBytes": 273040,
+      "webpMB": 0.26,
+      "savedPercent": 98.2
+    },
+    "ingredients": {
+      "count": 16,
+      "rawBytes": 9121182,
+      "rawMB": 8.7,
+      "webpBytes": 163882,
+      "webpMB": 0.16,
+      "savedPercent": 98.2
+    },
+    "objects": {
+      "count": 12,
+      "rawBytes": 8082271,
+      "rawMB": 7.71,
+      "webpBytes": 433408,
+      "webpMB": 0.41,
+      "savedPercent": 94.6
+    },
+    "pets": {
+      "count": 36,
+      "rawBytes": 20395543,
+      "rawMB": 19.45,
+      "webpBytes": 944070,
+      "webpMB": 0.9,
+      "savedPercent": 95.4
+    },
+    "sky": {
+      "count": 5,
+      "rawBytes": 4953851,
+      "rawMB": 4.72,
+      "webpBytes": 280750,
+      "webpMB": 0.27,
+      "savedPercent": 94.3
+    },
+    "trinkets": {
+      "count": 7,
+      "rawBytes": 4790510,
+      "rawMB": 4.57,
+      "webpBytes": 85978,
+      "webpMB": 0.08,
+      "savedPercent": 98.2
+    },
+    "ui_bubbles": {
+      "count": 4,
+      "rawBytes": 1964962,
+      "rawMB": 1.87,
+      "webpBytes": 28780,
+      "webpMB": 0.03,
+      "savedPercent": 98.5
+    },
+    "ui_stamps": {
+      "count": 8,
+      "rawBytes": 4223225,
+      "rawMB": 4.03,
+      "webpBytes": 74934,
+      "webpMB": 0.07,
+      "savedPercent": 98.2
+    },
+    "v21": {
+      "count": 2,
+      "rawBytes": 1374661,
+      "rawMB": 1.31,
+      "webpBytes": 57844,
+      "webpMB": 0.06,
+      "savedPercent": 95.8
+    }
+  },
+  "layeredChecks": [
+    {
+      "id": "obj_meal_cloche_base",
+      "exists": true,
+      "fileSize": 18034,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_meal_cloche_glass",
+      "exists": true,
+      "fileSize": 18238,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_meal_cloche_card",
+      "exists": true,
+      "fileSize": 2246,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_pot_body",
+      "exists": true,
+      "fileSize": 17168,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_pot_lid",
+      "exists": true,
+      "fileSize": 12048,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_pot_steam",
+      "exists": true,
+      "fileSize": 19228,
+      "bytesMatch": true
+    },
+    {
+      "id": "obj_pot_sparkles",
+      "exists": true,
+      "fileSize": 7582,
+      "bytesMatch": true
+    },
+    {
+      "id": "pet_g02_dachshund_idle_nocollar",
+      "exists": true,
+      "fileSize": 30836,
+      "bytesMatch": true
+    },
+    {
+      "id": "pet_g02_dachshund_happy_nocollar",
+      "exists": true,
+      "fileSize": 32378,
+      "bytesMatch": true
+    },
+    {
+      "id": "pet_g02_dachshund_sleep_nocollar",
+      "exists": true,
+      "fileSize": 20986,
+      "bytesMatch": true
+    },
+    {
+      "id": "acc_matcha_scarf_back",
+      "exists": true,
+      "fileSize": 9510,
+      "bytesMatch": true
+    },
+    {
+      "id": "acc_matcha_scarf_front",
+      "exists": true,
+      "fileSize": 17058,
+      "bytesMatch": true
+    }
+  ]
+}

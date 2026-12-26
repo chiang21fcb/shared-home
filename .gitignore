@@ -8,6 +8,7 @@ __pycache__/
 
 # Build outputs
 dist/
+dist-offline/
 dist-ssr/
 .vite/
 coverage/

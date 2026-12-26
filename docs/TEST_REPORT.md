@@ -1,5 +1,7 @@
 # 测试与验证报告（TEST_REPORT）
 
+> **V2.1 本地测试报告另见 [V2.1_LOCAL_TEST_REPORT.md](V2.1_LOCAL_TEST_REPORT.md)**。本文件保留 V1/V1.0.1 阶段的历史验证记录，不代表 V2.1 已上线或已云端联调。
+
 - **最近更新时间**：2026-12-20
 - **当前验证范围**：阶段 1（素材处理）、阶段 2（1F 场景与宠物动画）、阶段 3（完整本地 Mock + IndexedDB + BroadcastChannel 玩法）
 

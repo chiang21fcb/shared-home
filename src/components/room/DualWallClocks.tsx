@@ -23,8 +23,9 @@ const SingleClockFace: React.FC<{
   time: LocalTimeSnapshot;
   dialColor: string;
   dialRimShadow: string;
+  clickRadius: number;
   onClick: () => void;
-}> = ({ cx, cy, r, time, dialColor, dialRimShadow, onClick }) => {
+}> = ({ cx, cy, r, time, dialColor, dialRimShadow, clickRadius, onClick }) => {
   // Continuous hour & minute hand angles (0 deg = 12 o'clock)
   const minuteDeg = (time.minute + time.second / 60) * 6;
   const hourDeg = ((time.hour % 12) + time.minute / 60 + time.second / 3600) * 30;
@@ -84,7 +85,7 @@ const SingleClockFace: React.FC<{
       <circle cx={cx} cy={cy} r={0.9} fill="#D9A773" />
 
       {/* Generous invisible hit circle for touch ergonomics */}
-      <circle cx={cx} cy={cy} r={DUAL_CLOCKS_LAYOUT.cn.clickRadius} fill="transparent" />
+      <circle cx={cx} cy={cy} r={clickRadius} fill="transparent" />
     </g>
   );
 };
@@ -110,6 +111,7 @@ export const DualWallClocks: React.FC<DualWallClocksProps> = React.memo(
           time={cnTime}
           dialColor={dialColor}
           dialRimShadow={dialRimShadow}
+          clickRadius={DUAL_CLOCKS_LAYOUT.cn.clickRadius}
           onClick={onClickClocks}
         />
         <SingleClockFace
@@ -119,6 +121,7 @@ export const DualWallClocks: React.FC<DualWallClocksProps> = React.memo(
           time={clTime}
           dialColor={dialColor}
           dialRimShadow={dialRimShadow}
+          clickRadius={DUAL_CLOCKS_LAYOUT.cl.clickRadius}
           onClick={onClickClocks}
         />
       </svg>

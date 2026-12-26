@@ -12,8 +12,16 @@ import {
   recordProcessedAction,
 } from '@/game/world/initialState';
 import { evaluatePetUnlocks, grantMilestoneIfNew } from '@/game/pets/petEngine';
+import {
+  countAdoptedPets,
+  recordPacingRescueCompleted,
+  syncPetPacing,
+} from '@/game/pets/petPacingEngine';
 import { ensureMorningBaskets } from '@/game/baskets/basketEngine';
 import { syncRelayPotStatus } from '@/game/cooking/cookingEngine';
+import { syncPackMailboxForTime } from '@/game/v2/packsEngine';
+import { awardClosedLoopStamp } from '@/game/v2/stampCard';
+import { checkChristmasEveSantaNote, recordDualStarShimmer } from '@/game/v22/christmasEngine';
 
 /** Pets that love sunbathing next door when 48h+ pass without care (never G01 loyal guardian unless it's the only pet!) */
 const GREEDY_SUNBATHING_PRIORITY: PetId[] = [
@@ -57,6 +65,7 @@ export function computeCareStage(snapshot: RoomSnapshot, nowMs: number): CareSta
 export function syncWorldForTime(snapshot: RoomSnapshot, nowMs: number): RoomSnapshot {
   let next = ensureMorningBaskets(snapshot, nowMs);
   next = syncRelayPotStatus(next, nowMs);
+  next = syncPackMailboxForTime(next, nowMs);
   const copy = cloneSnapshot(next);
   let mutated = false;
 
@@ -97,8 +106,10 @@ export function syncWorldForTime(snapshot: RoomSnapshot, nowMs: number): RoomSna
     }
   }
 
-  // Stage 3 (48h ~ 72h+, NEVER escalates past this!): 1~2 greedy pets visit neighbor + paw note on sofa
-  if (hoursSinceCare >= GAME_BALANCE.careAwayHours && !copy.care.episodeRescued) {
+  // Stage 3 (48h ~ 72h+, NEVER escalates past this!): 1~2 greedy pets visit neighbor + paw note on sofa.
+  // V2.2.1 guarantee: when only 1 pet lives in the home (G01 / sole resident), NEVER leave the house empty!
+  const totalAdopted = countAdoptedPets(copy);
+  if (hoursSinceCare >= GAME_BALANCE.careAwayHours && !copy.care.episodeRescued && totalAdopted > 1) {
     const currentlyAway = Object.values(copy.pets).filter((p) => p.isAway);
     const unlockedGreedy = GREEDY_SUNBATHING_PRIORITY.filter(
       (id) => copy.pets[id]?.unlockedAt !== null
@@ -133,6 +144,13 @@ export function syncWorldForTime(snapshot: RoomSnapshot, nowMs: number): RoomSna
       mutated = true;
     }
   }
+
+  // V2.2 seasonal Santa Eve note check (per seat IANA local date Dec 24)
+  if (checkChristmasEveSantaNote(copy, 'cn', nowMs)) mutated = true;
+  if (checkChristmasEveSantaNote(copy, 'cl', nowMs)) mutated = true;
+
+  // V2.2.1 slow-care pet pacing (trace/visiting/ready transitions + milestones; never auto-adopts!)
+  if (syncPetPacing(copy, nowMs)) mutated = true;
 
   if (mutated) {
     copy.updatedAt = nowMs;
@@ -173,9 +191,23 @@ function finalizeRescueIfAllClear(
   next.care.currentEpisodeId = null;
   next.stats.totalRescuesCompleted += 1;
 
-  appendRoomEvent(next, actor, 'rescue_home', `${actionId}_rescue`, nowMs, {
+  const rescueEvent = appendRoomEvent(next, actor, 'rescue_home', `${actionId}_rescue`, nowMs, {
     episodeId: next.care.rescueNote.episodeId,
+    rescuedBy: actor,
+    relatedFootprintId: next.care.lastCareFootprintId,
   });
+  // One rescue episode = one closed-loop stamp, capped at 4 per Shanghai week. Fulfillment itself
+  // (all care issues cleared + fridge note) is never blocked by quota.
+  awardClosedLoopStamp(
+    next,
+    actor,
+    `rescue:${next.care.rescueNote.episodeId}`,
+    rescueEvent.id,
+    nowMs
+  );
+  if (next.care.rescueNote.episodeId) {
+    recordPacingRescueCompleted(next, actor, next.care.rescueNote.episodeId, nowMs);
+  }
 
   const milestoneUnlocked = grantMilestoneIfNew(
     next,
@@ -315,6 +347,7 @@ export function recordBothOnlineEasterEgg(
     actionId,
     nowMs
   );
+  recordDualStarShimmer(next, { cnOnline: true, clOnline: true }, nowMs);
   next.stateVersion += 1;
   next.updatedAt = nowMs;
   return { snapshot: next, triggered: true, milestoneUnlocked };

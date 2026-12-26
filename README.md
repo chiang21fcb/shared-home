@@ -1,8 +1,12 @@
-# 我们的小家 · Nuestro Hogar
+# 晨暮小家 · Casa Mañana（原 我们的小家 / Nuestro Hogar）
 
-一款为隔着半个地球（中国上海 `Asia/Shanghai` × 智利圣地亚哥 `America/Santiago`）的两位好友打造的温馨手绘风跨时差双人共享小家 + 电子宠物 PWA 网页游戏（首期 1F 完整版）。
+一款为隔着半个地球（中国上海 `Asia/Shanghai` × 智利圣地亚哥 `America/Santiago`）的两位好友打造的温馨手绘风跨时差双人共享小家 + 电子宠物 PWA 网页游戏（1F 完整版 + V2.1 本地玩法）。
 
 > 「在我睡着时，对方来过这个家；等我醒来打开它，能真切感受到 TA 留下的痕迹与期待。」
+
+> **当前仓库状态（2026-12-26）**：V2.2.1 · **慢慢成为一家人（方案 B 温馨慢养，`schemaVersion = 4`）** 已在 V2.2 基础上完成本地开发、120 天确定性模拟、访客热区修复与全量验收（`validate:assets:v22` PASS、`typecheck` 0 错误、Vitest **73/73**、V2.2.1 Chromium CDP E2E **46/46**），**停在本地等待实际试玩确认**。未连接线上 Supabase、未执行 SQL 迁移、未 commit/push、未部署。
+>
+> V2.2.1 慢养报告与试玩地址见 [docs/V2.2.1_PET_PACING.md](docs/V2.2.1_PET_PACING.md)；V2.2 试玩与测试报告见 [docs/V2.2_LOCAL_PLAY.md](docs/V2.2_LOCAL_PLAY.md) / [docs/V2.2_LOCAL_TEST_REPORT.md](docs/V2.2_LOCAL_TEST_REPORT.md)；非执行态云端合同（含 §8 V2.2.1 约束）见 [docs/V2.2_BACKEND_CONTRACT.md](docs/V2.2_BACKEND_CONTRACT.md)。
 
 ---
 
@@ -53,7 +57,25 @@ npm run dev
   - 两端通过 `IndexedDB + BroadcastChannel` 实时同步房间状态与双人同时在线状态。
 - **开发专用时差调试面板**：仅在 `npm run dev` 下显示于右下角 `🛠 DEV 时差调试台`，可快进时间、测试智利夏/冬令时、强制霞光、解锁图鉴、触发 24h/48h/72h 轻惩罚与导入导出本地存档；**正式生产构建（`npm run build`）已完全剥离调试入口**。
 
-### 3. 云端 Supabase 模式启动（阶段 4）
+### 3. V2.1 本地离线验收模式（推荐本次试用，不连云端）
+
+```bash
+# 在 WSL 项目根目录；本机 WSL Node 22 工具链
+export PATH="/mnt/c/Users/蒋宇翔/Desktop/m/test/.tools/node/bin:$PATH"
+npm run validate:assets:v2
+npm run test:local
+npm run build:local
+
+npm run dev:local       # http://127.0.0.1:5180/shared-home/ （带 DEV 调试面板）
+npm run preview:local   # http://127.0.0.1:4180/shared-home/ （生产式本地 PWA）
+```
+
+- 双标签：同一浏览器、同一端口下分别打开 `?seat=cn` 与 `?seat=cl`，各自 sessionStorage 固定，刷新不互抢。
+- 本地模式使用独立房间/IndexedDB/BroadcastChannel/身份与 PWA 缓存命名空间，路径统一为 `/shared-home/`；不会读取或导入 V1 本地库与真实云端存档。
+- V2.1 新玩法（48h 晨暮足迹、10 格同心章、点单/心愿/余料、第一弹 16 张卡册与留包、配件试衣间、8 步导览）只在本地能力开启时展示。
+- 本地隔离与云端接口差异详见 [docs/V2.1_LOCAL_DEV.md](docs/V2.1_LOCAL_DEV.md)。
+
+### 4. 云端 Supabase 模式启动（阶段 4 / V1 保留）
 
 复制 `.env.example` 为 `.env.local` 并填入你的公开 Supabase 项目信息（严禁填入 `service_role` 密钥）：
 
@@ -79,6 +101,13 @@ npm run build
 
 # 预览生产构建产物
 npm run preview
+
+# V2.1 本地离线资产校验 / 测试 / 构建 / 预览
+npm run validate:assets:v2
+npm run test:local
+npm run build:local
+npm run preview:local
+npm run dev:local
 ```
 
 ---
@@ -87,7 +116,7 @@ npm run preview
 
 ```text
 ├── public/
-│   ├── assets/                 # 110 张正式压缩 WebP 素材与 assets_manifest.json（总计 3.59 MB）
+│   ├── assets/                 # V2.1：128 正式 + 12 分层 WebP（3.73 MB）与 assets_manifest.json
 │   └── icons/                  # PWA 主屏图标（阶段 5）
 ├── src/
 │   ├── app/                    # 顶层应用入口 App.tsx
@@ -122,8 +151,17 @@ npm run preview
 - [AGENTS.md](AGENTS.md)：核心工程约束与安全边界
 - [docs/PROGRESS.md](docs/PROGRESS.md)：分阶段施工进度与验收记录
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)：已落地的核心数值与业务规则
-- [docs/ASSETS.md](docs/ASSETS.md)：110 张素材处理参数、压缩数据与增补指南
+- [docs/ASSETS.md](docs/ASSETS.md)：V2.1 新版素材接入手册 + V1 素材处理历史（110 张旧包已不用于运行时）
 - [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)：Supabase 建库、SQL、RLS、匿名登录与邀请链接运维指南
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)：GitHub Pages 自动部署、PWA 缓存更新与真机检查指南
-- [docs/TEST_REPORT.md](docs/TEST_REPORT.md)：自动化测试、多视口、4 浏览器真实云端联调与 PWA 验证报告
+- [docs/TEST_REPORT.md](docs/TEST_REPORT.md)：V1 自动化测试、多视口、4 浏览器真实云端联调与 PWA 验证报告（历史）
+- [docs/V2.2.1_PET_PACING.md](docs/V2.2.1_PET_PACING.md)：V2.2.1 慢慢成为一家人（方案 B 温馨慢养）规则、模拟、验收与试玩地址
+- [docs/V2.2_LOCAL_PLAY.md](docs/V2.2_LOCAL_PLAY.md)：V2.2 本地试玩、关闭与重置方法
+- [docs/V2.2_LOCAL_TEST_REPORT.md](docs/V2.2_LOCAL_TEST_REPORT.md)：V2.2 本地验证与 147/147 E2E 测试报告
+- [docs/V2.2_LOCAL_DEV.md](docs/V2.2_LOCAL_DEV.md)：V2.2 本地架构、隔离设计与缺陷修复记录
+- [docs/V2.2_ASSETS_REPORT.md](docs/V2.2_ASSETS_REPORT.md)：V2.2 63 张资产验收与 1F 坐标报告
+- [docs/V2.2_BACKEND_CONTRACT.md](docs/V2.2_BACKEND_CONTRACT.md)：V2.2 非执行态 Supabase 后端合同（草案位于 `supabase/drafts/v22/`）
+- [docs/V2.1_LOCAL_PLAY.md](docs/V2.1_LOCAL_PLAY.md)：V2.1 本地试玩与关闭/重置方法（历史）
+- [docs/V2.1_LOCAL_TEST_REPORT.md](docs/V2.1_LOCAL_TEST_REPORT.md)：V2.1 本地测试报告与已知边界
+- [docs/V2.1_LOCAL_DEV.md](docs/V2.1_LOCAL_DEV.md)：V2.1 本地实现、隔离、素材与云端差异记录
 - [docs/FRIEND_ONBOARDING_CARD.md](docs/FRIEND_ONBOARDING_CARD.md)：发给智利好友的西班牙语入门小卡片（含中文对照）

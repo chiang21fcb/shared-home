@@ -10,15 +10,20 @@ import {
 import { RECIPE_LIST } from '@/data/recipes';
 import { STAMPS } from '@/data/stamps';
 import { StampPicker, StorybookDrawer } from '@/components/ui/StorybookDrawer';
+import { OrdersPanel } from '@/components/together/TogetherPanels';
 import { pickText, t } from '@/i18n';
-import type { IngredientId, Locale, PlayerId, RoomSnapshot, StampId } from '@/types/game';
+import type { IngredientId, Locale, PlayerId, RecipeId, RoomSnapshot, StampId } from '@/types/game';
 
 interface FridgeDrawerProps {
   snapshot: RoomSnapshot;
   seat: PlayerId;
   locale: Locale;
+  nowMs: number;
+  v2Enabled: boolean;
   onPostSticky: (content: string, stampId: StampId | null) => Promise<boolean>;
   onReplyRescueStamp: (stampId: StampId) => Promise<void>;
+  onPlaceOrder: (recipeId: RecipeId) => Promise<boolean>;
+  onWithdrawOrder: () => Promise<boolean>;
   onClose: () => void;
 }
 
@@ -33,11 +38,15 @@ export const FridgeDrawer: React.FC<FridgeDrawerProps> = ({
   snapshot,
   seat,
   locale,
+  nowMs,
+  v2Enabled,
   onPostSticky,
   onReplyRescueStamp,
+  onPlaceOrder,
+  onWithdrawOrder,
   onClose,
 }) => {
-  const [tab, setTab] = useState<'ingredients' | 'notes'>('ingredients');
+  const [tab, setTab] = useState<'ingredients' | 'notes' | 'orders'>('ingredients');
   const [selectedIng, setSelectedIng] = useState<IngredientId | null>(null);
   const [noteText, setNoteText] = useState('');
   const [pickedStamp, setPickedStamp] = useState<StampId | null>(null);
@@ -142,9 +151,27 @@ export const FridgeDrawer: React.FC<FridgeDrawerProps> = ({
         >
           {t(locale, 'fridge.notesTab')} ({fridgeNotes.length + (snapshot.care.rescueNote.active ? 1 : 0)})
         </button>
+        {v2Enabled && (
+          <button
+            type="button"
+            className={`story-tab ${tab === 'orders' ? 'active' : ''}`}
+            onClick={() => setTab('orders')}
+          >
+            {t(locale, 'fridge.ordersTab')}
+          </button>
+        )}
       </div>
 
-      {tab === 'ingredients' ? (
+      {tab === 'orders' && v2Enabled ? (
+        <OrdersPanel
+          snapshot={snapshot}
+          seat={seat}
+          locale={locale}
+          nowMs={nowMs}
+          onPlaceOrder={onPlaceOrder}
+          onWithdrawOrder={onWithdrawOrder}
+        />
+      ) : tab === 'ingredients' ? (
         <>
           {selectedIng && (
             <div className="story-card highlight" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>

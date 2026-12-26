@@ -28,6 +28,7 @@ import type {
   PresenceSnapshot,
 } from '@/services/repositories/gameRepository';
 import { getSupabaseClient } from '@/services/supabase/supabaseClient';
+import { migrateSnapshot } from '@/game/world/migrateSnapshot';
 
 // Strictly isolated read-only offline cache DB (NEVER shares store with LocalGameRepository!)
 const CLOUD_CACHE_DB = 'shared-home-cloud-cache-v1';
@@ -55,6 +56,9 @@ function getDeviceLabel(): string {
 
 export class SupabaseGameRepository implements GameRepository {
   readonly mode = 'supabase' as const;
+  readonly supportsV2 = false;
+  readonly supportsV22 = false;
+  readonly supportsV221 = false;
   private cacheDbPromise: Promise<IDBPDatabase | null> | null = null;
   private cachedSnapshot: RoomSnapshot | null = null;
   private boundInfo: BoundSeatInfo = { bound: false };
@@ -218,7 +222,22 @@ export class SupabaseGameRepository implements GameRepository {
       }
       throw new CloudSyncError('RPC_ERROR', msg);
     }
-    return data as T;
+    return this.normalizeCloudPayload(data as T);
+  }
+
+  /** Keeps the preserved V1 Supabase path safe for V2-aware UI reads without writing V2 data to cloud. */
+  private normalizeCloudPayload<T>(payload: T): T {
+    if (!payload || typeof payload !== 'object') return payload;
+    const now = Date.now();
+    const obj = payload as unknown as { snapshot?: Partial<RoomSnapshot>; roomId?: string; inventory?: unknown };
+    if (obj.snapshot && typeof obj.snapshot === 'object') {
+      obj.snapshot = migrateSnapshot(obj.snapshot, now, { seedV2Content: false });
+      return payload;
+    }
+    if (obj.roomId && obj.inventory) {
+      return migrateSnapshot(obj as Partial<RoomSnapshot>, now, { seedV2Content: false }) as T;
+    }
+    return payload;
   }
 
   private notifyPartnerStateChanged(): void {
@@ -242,7 +261,7 @@ export class SupabaseGameRepository implements GameRepository {
       }
       const cached = await this.readOfflineCache();
       if (cached) {
-        return cached;
+        return this.normalizeCloudPayload(cached);
       }
       throw err;
     }
@@ -467,6 +486,25 @@ export class SupabaseGameRepository implements GameRepository {
     await this.writeOfflineCache(res.snapshot);
     if (res.triggered) this.notifyPartnerStateChanged();
     return res;
+  }
+
+  /** V2.2 is strictly local-only in this release; cloud never fakes V2.2 write success. */
+  async importMigratedCopy(_rawSnapshot: unknown, _nowMs: number) {
+    return {
+      ok: false,
+      report: {
+        fromSchemaVersion: 2,
+        toSchemaVersion: 3,
+        mappedCards: 0,
+        mappedPacks: 0,
+        mappedEvents: 0,
+        mappedFootprints: 0,
+        removedWornAccessories: 0,
+        warnings: [],
+        conflicts: ['V2.2 cloud backend is not enabled in this local release'],
+      },
+      errorKey: 'error.cloudV22Unsupported' as const,
+    };
   }
 
   announcePresence(actor: PlayerId | null): void {

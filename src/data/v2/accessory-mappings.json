@@ -1,0 +1,278 @@
+{
+  "version": "2.1.1",
+  "totalCombinations": {
+    "base": 216,
+    "withMirror": 432
+  },
+  "placementFormula": "Align accessory pivotNorm directly onto pet attachPoint (after offset & optional baseFlipX/mirror), scaling dynamically by scaleDriver / featureSpanNorm * scaleFactor.",
+  "accessories": {
+    "acc_sunglasses": {
+      "id": "acc_sunglasses",
+      "zhName": "海风墨镜",
+      "slot": "eye",
+      "path": "assets/accessories/acc_sunglasses.webp",
+      "attachPoint": "eyeAnchor",
+      "scaleDriver": "eyeDistNorm",
+      "baseFlipX": true,
+      "pivotNorm": {
+        "x": 0.6051,
+        "y": 0.5225
+      },
+      "featureSpanNorm": 0.3328,
+      "baseAngleDeg": -7.85,
+      "scaleFactor": 1.06,
+      "rotation": 0.0,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "layerOrder": "above_face",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "lenses": "Semi-transparent blue tint (~56% alpha) covers both eyes cleanly while temple arms extend back toward ears."
+      },
+      "sleepPlacement": {
+        "mode": "beside_pet",
+        "offsetFromGroundNorm": {
+          "x": 0.25,
+          "y": -0.02
+        },
+        "scale": 0.28,
+        "rotation": 8.0
+      },
+      "overrides": {
+        "g01": {
+          "scaleMul": 1.05,
+          "offsetY": 0.005
+        },
+        "g02": {
+          "scaleMul": 1.05,
+          "offsetX": 0.005
+        },
+        "g03": {
+          "scaleMul": 1.04
+        },
+        "g05": {
+          "scaleMul": 1.04
+        },
+        "g06": {
+          "scaleMul": 1.04
+        }
+      }
+    },
+    "acc_matcha_scarf": {
+      "id": "acc_matcha_scarf",
+      "zhName": "抹茶围巾",
+      "slot": "neck",
+      "path": "assets/accessories/acc_matcha_scarf.webp",
+      "useSplitLayers": true,
+      "splitLayers": {
+        "back": "layers/acc_matcha_scarf_back.webp",
+        "front": "layers/acc_matcha_scarf_front.webp"
+      },
+      "attachPoint": "neckAnchor",
+      "scaleDriver": "neckWidthNorm",
+      "baseFlipX": false,
+      "pivotNorm": {
+        "x": 0.4658,
+        "y": 0.3676
+      },
+      "featureSpanNorm": 0.2344,
+      "scaleFactor": 0.56,
+      "rotation": 0.0,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "layerOrder": "split_behind_and_above_neck",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "splitWrap": "Render acc_matcha_scarf_back behind pet sprite and acc_matcha_scarf_front in front so neck passes through the collar ring.",
+        "g02Collar": "Swap G02 base sprite to pet_g02_dachshund_<pose>_nocollar.webp."
+      },
+      "sleepPlacement": {
+        "mode": "worn_soft",
+        "sleepScaleMul": 0.9,
+        "rotation": 6.0
+      },
+      "overrides": {
+        "g02": {
+          "useNoCollarSprite": true,
+          "scaleMul": 0.96,
+          "offsetX": -0.005,
+          "offsetY": 0.005
+        },
+        "g04": {
+          "scaleMul": 0.95,
+          "offsetY": 0.005
+        },
+        "c06": {
+          "scaleMul": 0.92,
+          "offsetY": 0.01
+        }
+      }
+    },
+    "acc_red_bow": {
+      "id": "acc_red_bow",
+      "zhName": "红色蝴蝶结",
+      "slot": "neck",
+      "path": "assets/accessories/acc_red_bow.webp",
+      "attachPoint": "neckAnchor",
+      "scaleDriver": "neckWidthNorm",
+      "baseFlipX": false,
+      "pivotNorm": {
+        "x": 0.5,
+        "y": 0.46
+      },
+      "featureSpanNorm": 0.48,
+      "scaleFactor": 0.54,
+      "rotation": 0.0,
+      "offsetX": 0.02,
+      "offsetY": 0.015,
+      "layerOrder": "above_neck",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "g02Collar": "Swap G02 base sprite to pet_g02_dachshund_<pose>_nocollar.webp."
+      },
+      "sleepPlacement": {
+        "mode": "worn_soft",
+        "sleepScaleMul": 0.88,
+        "rotation": 8.0
+      },
+      "overrides": {
+        "g02": {
+          "useNoCollarSprite": true,
+          "scaleMul": 1.02,
+          "offsetX": 0.005,
+          "offsetY": 0.012
+        }
+      }
+    },
+    "acc_straw_hat": {
+      "id": "acc_straw_hat",
+      "zhName": "草帽",
+      "slot": "head",
+      "path": "assets/accessories/acc_straw_hat.webp",
+      "attachPoint": "headAnchor",
+      "scaleDriver": "headWidthNorm",
+      "baseFlipX": false,
+      "pivotNorm": {
+        "x": 0.5,
+        "y": 0.67
+      },
+      "featureSpanNorm": 0.56,
+      "scaleFactor": 0.88,
+      "rotation": -3.0,
+      "offsetX": 0.0,
+      "offsetY": 0.028,
+      "layerOrder": "above_head",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "uprightEars": "Brim rests on crown between ear bases without covering eyes."
+      },
+      "sleepPlacement": {
+        "mode": "beside_pet",
+        "offsetFromGroundNorm": {
+          "x": 0.28,
+          "y": -0.02
+        },
+        "scale": 0.36,
+        "rotation": 14.0
+      },
+      "overrides": {
+        "g01": {
+          "scaleMul": 1.05,
+          "offsetY": 0.018
+        },
+        "g02": {
+          "scaleMul": 1.04,
+          "offsetY": 0.018
+        },
+        "g04": {
+          "scaleMul": 0.9,
+          "offsetY": 0.01
+        }
+      }
+    },
+    "acc_chef_hat": {
+      "id": "acc_chef_hat",
+      "zhName": "厨师帽",
+      "slot": "head",
+      "path": "assets/accessories/acc_chef_hat.webp",
+      "attachPoint": "headAnchor",
+      "scaleDriver": "headWidthNorm",
+      "baseFlipX": false,
+      "pivotNorm": {
+        "x": 0.49,
+        "y": 0.74
+      },
+      "featureSpanNorm": 0.44,
+      "scaleFactor": 0.68,
+      "rotation": 4.0,
+      "offsetX": 0.0,
+      "offsetY": 0.03,
+      "layerOrder": "above_head",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "uprightEars": "Chef band rests snugly between upright ears."
+      },
+      "sleepPlacement": {
+        "mode": "beside_pet",
+        "offsetFromGroundNorm": {
+          "x": 0.28,
+          "y": -0.02
+        },
+        "scale": 0.33,
+        "rotation": 20.0
+      },
+      "overrides": {
+        "g01": {
+          "scaleMul": 1.04,
+          "offsetY": 0.014
+        },
+        "g02": {
+          "scaleMul": 1.02,
+          "offsetY": 0.014
+        }
+      }
+    },
+    "acc_star_beret": {
+      "id": "acc_star_beret",
+      "zhName": "星尘贝雷帽",
+      "slot": "head",
+      "path": "assets/accessories/acc_star_beret.webp",
+      "attachPoint": "headAnchor",
+      "scaleDriver": "headWidthNorm",
+      "baseFlipX": false,
+      "pivotNorm": {
+        "x": 0.52,
+        "y": 0.68
+      },
+      "featureSpanNorm": 0.54,
+      "scaleFactor": 0.8,
+      "rotation": -8.0,
+      "offsetX": -0.012,
+      "offsetY": 0.026,
+      "layerOrder": "above_head",
+      "mirrorRule": "mirror_anchor_and_pivot_x_negate_rotation_toggle_flipX",
+      "occlusionRules": {
+        "uprightEars": "Tilted jauntily toward back-left ear so front ear remains visible."
+      },
+      "sleepPlacement": {
+        "mode": "beside_pet",
+        "offsetFromGroundNorm": {
+          "x": 0.27,
+          "y": -0.02
+        },
+        "scale": 0.32,
+        "rotation": 10.0
+      },
+      "overrides": {
+        "g01": {
+          "scaleMul": 1.05,
+          "offsetY": 0.018
+        },
+        "g02": {
+          "scaleMul": 1.04,
+          "offsetY": 0.018
+        }
+      }
+    }
+  }
+}

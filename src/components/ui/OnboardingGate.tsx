@@ -3,6 +3,7 @@ import { getAssetUrl } from '@/data/assets';
 import { APP_CONFIG, PLAYERS } from '@/data/config';
 import { formatClockTime, getWorldTimeSnapshot } from '@/services/time/gameClock';
 import { detectBrowserPreferredLocale } from '@/stores/useGameStore';
+import { IS_OFFLINE_APP } from '@/services/runtime/offlineEntry';
 import type { InvitePreview } from '@/services/repositories/gameRepository';
 import { pickText, t } from '@/i18n';
 import type { Locale, PlayerId } from '@/types/game';
@@ -198,6 +199,10 @@ export const OnboardingGate: React.FC<OnboardingGateProps> = ({
         <p style={{ margin: 0, fontSize: 13.5, color: '#6F5442', lineHeight: 1.55 }}>
           {t(locale, 'onboarding.desc')}
         </p>
+
+        {IS_OFFLINE_APP && (
+          <div className="onboarding-local-hint">{t(locale, 'onboarding.localV2Hint')}</div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {(['cn', 'cl'] as PlayerId[]).map((pid) => {

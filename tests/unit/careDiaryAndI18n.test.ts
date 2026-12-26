@@ -21,9 +21,16 @@ describe('Care & Rescue, Asynchronous Pet Diary, I18n Parity & Asset Manifest In
     let snap = createInitialRoomSnapshot(t0);
     for (const id of ALL_INGREDIENT_IDS) snap.inventory[id] = 4;
 
-    // Unlock C02 (greedy cat) first
-    snap = cookStandardDish(snap, 'cn', 'd01', 'init_cook', t0).snapshot;
-    expect(snap.pets.c02.unlockedAt).not.toBeNull();
+    // Seed C02 (greedy cat) as an already-adopted household resident to verify 24/48/72h+ care stages.
+    // (In V2.2.1 a single D01 must NOT directly unlock C02!)
+    const afterOneDish = cookStandardDish(snap, 'cn', 'd01', 'init_cook', t0).snapshot;
+    expect(afterOneDish.pets.c02.unlockedAt).toBeNull();
+    snap = afterOneDish;
+    snap.pets.c02.unlockedAt = t0;
+    snap.pets.c02.unlockedBy = 'cn';
+    snap.pets.c02.bond = 10;
+    snap.pets.c02.stage = 1;
+    snap.petPacing.totalAdopted = 2;
     const bondBefore = snap.pets.c02.bond;
 
     // 25 hours unattended -> Stage 2: dust bunny + thirsty herbs (NOT away yet)
@@ -69,10 +76,12 @@ describe('Care & Rescue, Asynchronous Pet Diary, I18n Parity & Asset Manifest In
     expect(rescued.snapshot.care.rescueNote.active).toBe(true);
     expect(rescued.snapshot.collectibles.some((c) => c.id === 'first_rescue')).toBe(true);
 
-    // Completing a relay now also satisfies Border Collie G06 (rescue + relay)!
+    // Completing a relay advances G06 mutual-help cumulative progress (rescue + relay = 2/12)
+    // and must NOT instantly unlock G06!
     const relStart = startRelayCooking(rescued.snapshot, 'cn', 'd18', 'rel_bc_s', t100 + 5000);
     const relDone = collectRelayCooking(relStart.snapshot, 'cl', 'rel_bc_e', t100 + 5 * 3600000);
-    expect(relDone.snapshot.pets.g06.unlockedAt).not.toBeNull();
+    expect(relDone.snapshot.pets.g06.unlockedAt).toBeNull();
+    expect(relDone.snapshot.petPacing.counters.mutualHelpKeys).toHaveLength(2);
   });
 
   it('builds truthful pet-voice diary strictly from unread partner events with priority, dedup, and per-player read cursor', () => {
@@ -119,15 +128,20 @@ describe('Care & Rescue, Asynchronous Pet Diary, I18n Parity & Asset Manifest In
     }
   });
 
-  it('verifies asset manifest completeness (110 assets, 36 pets with valid ground anchors & scales)', () => {
-    expect(ASSET_MANIFEST.total).toBe(110);
-    expect(ASSET_MANIFEST.assets.length).toBe(110);
+  it('verifies V2.1 asset manifest completeness (128 + 12 assets, 36 pets with valid ground anchors & scales)', () => {
+    expect(ASSET_MANIFEST.total).toBe(128);
+    expect(ASSET_MANIFEST.assets.length).toBe(128);
+    expect(ASSET_MANIFEST.layeredTotal).toBe(12);
+    expect(ASSET_MANIFEST.layeredAssets?.length).toBe(12);
     const pets = ASSET_MANIFEST.assets.filter((a) => a.category === 'pets');
     expect(pets.length).toBe(36);
     for (const p of pets) {
       expect(p.anchorY).toBeGreaterThan(0.5);
       expect(p.anchorY).toBeLessThanOrEqual(1.0);
-      expect(p.canvasHeightMultiplier).toBeGreaterThan(0.5);
+      expect(p.scaleGroup).toBeTruthy();
     }
+    expect(ASSET_MANIFEST.assets.filter((a) => a.category === 'accessories').length).toBe(6);
+    expect(ASSET_MANIFEST.assets.filter((a) => a.category === 'cards').length).toBe(10);
+    expect(ASSET_MANIFEST.assets.filter((a) => a.category === 'v21').length).toBe(2);
   });
 });

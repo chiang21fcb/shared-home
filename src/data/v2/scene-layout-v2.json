@@ -1,0 +1,1758 @@
+{
+  "version": "2.1",
+  "designResolution": {
+    "width": 1344,
+    "height": 756
+  },
+  "dayNightAlignment": {
+    "globalShiftPx": {
+      "dx": -0.011,
+      "dy": -0.03
+    },
+    "edgeCorrelation": 0.8678,
+    "maxLocalBlockShiftPx": 0.58,
+    "verdict": "PASS — sub-pixel aligned (<0.6px), seamless cross-fade ready"
+  },
+  "windows": {
+    "bigLivingWindow": {
+      "grid": "4x4 (16 panes — updated from V1 12 panes)",
+      "paneCount": 16,
+      "bounds": {
+        "x": 292,
+        "y": 268,
+        "width": 204,
+        "height": 200
+      },
+      "panes": [
+        {
+          "rect": {
+            "x": 308,
+            "y": 283,
+            "width": 37,
+            "height": 39
+          },
+          "polygon": [
+            [
+              310,
+              283
+            ],
+            [
+              308,
+              285
+            ],
+            [
+              308,
+              319
+            ],
+            [
+              316,
+              321
+            ],
+            [
+              343,
+              320
+            ],
+            [
+              343,
+              283
+            ]
+          ],
+          "svgPath": "M 310 283 L 308 285 L 308 319 L 316 321 L 343 320 L 343 283 Z",
+          "areaPx": 1418
+        },
+        {
+          "rect": {
+            "x": 353,
+            "y": 283,
+            "width": 41,
+            "height": 39
+          },
+          "polygon": [
+            [
+              353,
+              285
+            ],
+            [
+              353,
+              320
+            ],
+            [
+              392,
+              320
+            ],
+            [
+              392,
+              283
+            ],
+            [
+              355,
+              283
+            ]
+          ],
+          "svgPath": "M 353 285 L 353 320 L 392 320 L 392 283 L 355 283 Z",
+          "areaPx": 1547
+        },
+        {
+          "rect": {
+            "x": 403,
+            "y": 283,
+            "width": 40,
+            "height": 38
+          },
+          "polygon": [
+            [
+              403,
+              284
+            ],
+            [
+              404,
+              320
+            ],
+            [
+              442,
+              320
+            ],
+            [
+              441,
+              283
+            ]
+          ],
+          "svgPath": "M 403 284 L 404 320 L 442 320 L 441 283 Z",
+          "areaPx": 1509
+        },
+        {
+          "rect": {
+            "x": 453,
+            "y": 283,
+            "width": 36,
+            "height": 38
+          },
+          "polygon": [
+            [
+              453,
+              284
+            ],
+            [
+              453,
+              320
+            ],
+            [
+              488,
+              320
+            ],
+            [
+              488,
+              285
+            ],
+            [
+              484,
+              283
+            ]
+          ],
+          "svgPath": "M 453 284 L 453 320 L 488 320 L 488 285 L 484 283 Z",
+          "areaPx": 1354
+        },
+        {
+          "rect": {
+            "x": 308,
+            "y": 330,
+            "width": 37,
+            "height": 37
+          },
+          "polygon": [
+            [
+              309,
+              330
+            ],
+            [
+              309,
+              365
+            ],
+            [
+              342,
+              365
+            ],
+            [
+              344,
+              331
+            ]
+          ],
+          "svgPath": "M 309 330 L 309 365 L 342 365 L 344 331 Z",
+          "areaPx": 1319
+        },
+        {
+          "rect": {
+            "x": 353,
+            "y": 330,
+            "width": 40,
+            "height": 36
+          },
+          "polygon": [
+            [
+              353,
+              331
+            ],
+            [
+              355,
+              365
+            ],
+            [
+              392,
+              364
+            ],
+            [
+              392,
+              330
+            ]
+          ],
+          "svgPath": "M 353 331 L 355 365 L 392 364 L 392 330 Z",
+          "areaPx": 1412
+        },
+        {
+          "rect": {
+            "x": 404,
+            "y": 330,
+            "width": 39,
+            "height": 36
+          },
+          "polygon": [
+            [
+              404,
+              331
+            ],
+            [
+              405,
+              365
+            ],
+            [
+              442,
+              364
+            ],
+            [
+              442,
+              331
+            ]
+          ],
+          "svgPath": "M 404 331 L 405 365 L 442 364 L 442 331 Z",
+          "areaPx": 1389
+        },
+        {
+          "rect": {
+            "x": 453,
+            "y": 330,
+            "width": 37,
+            "height": 37
+          },
+          "polygon": [
+            [
+              453,
+              331
+            ],
+            [
+              454,
+              365
+            ],
+            [
+              488,
+              365
+            ],
+            [
+              488,
+              330
+            ]
+          ],
+          "svgPath": "M 453 331 L 454 365 L 488 365 L 488 330 Z",
+          "areaPx": 1318
+        },
+        {
+          "rect": {
+            "x": 309,
+            "y": 377,
+            "width": 35,
+            "height": 37
+          },
+          "polygon": [
+            [
+              309,
+              377
+            ],
+            [
+              310,
+              412
+            ],
+            [
+              341,
+              413
+            ],
+            [
+              343,
+              411
+            ],
+            [
+              343,
+              377
+            ]
+          ],
+          "svgPath": "M 309 377 L 310 412 L 341 413 L 343 411 L 343 377 Z",
+          "areaPx": 1282
+        },
+        {
+          "rect": {
+            "x": 354,
+            "y": 377,
+            "width": 39,
+            "height": 37
+          },
+          "polygon": [
+            [
+              355,
+              377
+            ],
+            [
+              355,
+              412
+            ],
+            [
+              391,
+              412
+            ],
+            [
+              392,
+              378
+            ]
+          ],
+          "svgPath": "M 355 377 L 355 412 L 391 412 L 392 378 Z",
+          "areaPx": 1420
+        },
+        {
+          "rect": {
+            "x": 404,
+            "y": 377,
+            "width": 39,
+            "height": 37
+          },
+          "polygon": [
+            [
+              405,
+              377
+            ],
+            [
+              405,
+              413
+            ],
+            [
+              442,
+              412
+            ],
+            [
+              442,
+              377
+            ]
+          ],
+          "svgPath": "M 405 377 L 405 413 L 442 412 L 442 377 Z",
+          "areaPx": 1437
+        },
+        {
+          "rect": {
+            "x": 453,
+            "y": 377,
+            "width": 36,
+            "height": 37
+          },
+          "polygon": [
+            [
+              454,
+              377
+            ],
+            [
+              453,
+              413
+            ],
+            [
+              488,
+              413
+            ],
+            [
+              488,
+              377
+            ]
+          ],
+          "svgPath": "M 454 377 L 453 413 L 488 413 L 488 377 Z",
+          "areaPx": 1331
+        },
+        {
+          "rect": {
+            "x": 310,
+            "y": 424,
+            "width": 33,
+            "height": 34
+          },
+          "polygon": [
+            [
+              310,
+              425
+            ],
+            [
+              310,
+              431
+            ],
+            [
+              314,
+              433
+            ],
+            [
+              315,
+              440
+            ],
+            [
+              324,
+              457
+            ],
+            [
+              342,
+              456
+            ],
+            [
+              341,
+              424
+            ]
+          ],
+          "svgPath": "M 310 425 L 310 431 L 314 433 L 315 440 L 324 457 L 342 456 L 341 424 Z",
+          "areaPx": 907
+        },
+        {
+          "rect": {
+            "x": 354,
+            "y": 424,
+            "width": 39,
+            "height": 33
+          },
+          "polygon": [
+            [
+              355,
+              425
+            ],
+            [
+              355,
+              456
+            ],
+            [
+              362,
+              456
+            ],
+            [
+              372,
+              450
+            ],
+            [
+              392,
+              447
+            ],
+            [
+              391,
+              424
+            ]
+          ],
+          "svgPath": "M 355 425 L 355 456 L 362 456 L 372 450 L 392 447 L 391 424 Z",
+          "areaPx": 1090
+        },
+        {
+          "rect": {
+            "x": 404,
+            "y": 424,
+            "width": 39,
+            "height": 27
+          },
+          "polygon": [
+            [
+              404,
+              425
+            ],
+            [
+              405,
+              447
+            ],
+            [
+              424,
+              447
+            ],
+            [
+              442,
+              450
+            ],
+            [
+              441,
+              424
+            ]
+          ],
+          "svgPath": "M 404 425 L 405 447 L 424 447 L 442 450 L 441 424 Z",
+          "areaPx": 964
+        },
+        {
+          "rect": {
+            "x": 453,
+            "y": 423,
+            "width": 36,
+            "height": 26
+          },
+          "polygon": [
+            [
+              453,
+              424
+            ],
+            [
+              454,
+              448
+            ],
+            [
+              488,
+              447
+            ],
+            [
+              487,
+              424
+            ]
+          ],
+          "svgPath": "M 453 424 L 454 448 L 488 447 L 487 424 Z",
+          "areaPx": 878
+        }
+      ],
+      "occluders": {
+        "greenCushion": {
+          "polygon": [
+            [
+              272,
+              439
+            ],
+            [
+              312,
+              434
+            ],
+            [
+              325,
+              474
+            ],
+            [
+              285,
+              483
+            ]
+          ],
+          "svgPath": "M 272 439 L 312 434 L 325 474 L 285 483 Z"
+        },
+        "sofaBack": {
+          "polygon": [
+            [
+              355,
+              452
+            ],
+            [
+              435,
+              448
+            ],
+            [
+              512,
+              452
+            ],
+            [
+              520,
+              482
+            ],
+            [
+              350,
+              482
+            ]
+          ],
+          "svgPath": "M 355 452 Q 435 444 512 452 L 520 482 L 350 482 Z"
+        }
+      }
+    },
+    "kitchenArchWindow": {
+      "grid": "2x3 arched (6 panes)",
+      "paneCount": 6,
+      "bounds": {
+        "x": 1120,
+        "y": 274,
+        "width": 65,
+        "height": 148
+      },
+      "panes": [
+        {
+          "rect": {
+            "x": 1144,
+            "y": 294,
+            "width": 11,
+            "height": 31
+          },
+          "polygon": [
+            [
+              1154,
+              294
+            ],
+            [
+              1151,
+              295
+            ],
+            [
+              1147,
+              302
+            ],
+            [
+              1144,
+              314
+            ],
+            [
+              1144,
+              324
+            ],
+            [
+              1152,
+              323
+            ],
+            [
+              1154,
+              321
+            ]
+          ],
+          "svgPath": "M 1154 294 L 1151 295 L 1147 302 L 1144 314 L 1144 324 L 1152 323 L 1154 321 Z",
+          "areaPx": 263
+        },
+        {
+          "rect": {
+            "x": 1165,
+            "y": 288,
+            "width": 14,
+            "height": 33
+          },
+          "polygon": [
+            [
+              1166,
+              288
+            ],
+            [
+              1165,
+              289
+            ],
+            [
+              1166,
+              320
+            ],
+            [
+              1177,
+              319
+            ],
+            [
+              1178,
+              314
+            ],
+            [
+              1175,
+              297
+            ],
+            [
+              1173,
+              292
+            ],
+            [
+              1170,
+              289
+            ]
+          ],
+          "svgPath": "M 1166 288 L 1165 289 L 1166 320 L 1177 319 L 1178 314 L 1175 297 L 1173 292 L 1170 289 Z",
+          "areaPx": 362
+        },
+        {
+          "rect": {
+            "x": 1166,
+            "y": 331,
+            "width": 14,
+            "height": 30
+          },
+          "polygon": [
+            [
+              1170,
+              331
+            ],
+            [
+              1166,
+              333
+            ],
+            [
+              1166,
+              360
+            ],
+            [
+              1178,
+              360
+            ],
+            [
+              1179,
+              356
+            ],
+            [
+              1178,
+              331
+            ]
+          ],
+          "svgPath": "M 1170 331 L 1166 333 L 1166 360 L 1178 360 L 1179 356 L 1178 331 Z",
+          "areaPx": 405
+        },
+        {
+          "rect": {
+            "x": 1144,
+            "y": 334,
+            "width": 11,
+            "height": 27
+          },
+          "polygon": [
+            [
+              1145,
+              334
+            ],
+            [
+              1144,
+              335
+            ],
+            [
+              1144,
+              359
+            ],
+            [
+              1145,
+              360
+            ],
+            [
+              1152,
+              360
+            ],
+            [
+              1153,
+              359
+            ],
+            [
+              1153,
+              339
+            ],
+            [
+              1154,
+              335
+            ],
+            [
+              1153,
+              334
+            ]
+          ],
+          "svgPath": "M 1145 334 L 1144 335 L 1144 359 L 1145 360 L 1152 360 L 1153 359 L 1153 339 L 1154 335 L 1153 334 Z",
+          "areaPx": 271
+        },
+        {
+          "rect": {
+            "x": 1144,
+            "y": 371,
+            "width": 11,
+            "height": 29
+          },
+          "polygon": [
+            [
+              1146,
+              371
+            ],
+            [
+              1144,
+              372
+            ],
+            [
+              1144,
+              398
+            ],
+            [
+              1153,
+              399
+            ],
+            [
+              1154,
+              398
+            ],
+            [
+              1153,
+              372
+            ]
+          ],
+          "svgPath": "M 1146 371 L 1144 372 L 1144 398 L 1153 399 L 1154 398 L 1153 372 Z",
+          "areaPx": 288
+        },
+        {
+          "rect": {
+            "x": 1165,
+            "y": 371,
+            "width": 15,
+            "height": 32
+          },
+          "polygon": [
+            [
+              1167,
+              371
+            ],
+            [
+              1165,
+              379
+            ],
+            [
+              1166,
+              400
+            ],
+            [
+              1178,
+              402
+            ],
+            [
+              1178,
+              372
+            ]
+          ],
+          "svgPath": "M 1167 371 L 1165 379 L 1166 400 L 1178 402 L 1178 372 Z",
+          "areaPx": 423
+        }
+      ]
+    },
+    "backdoorGlass": {
+      "grid": "2x3 perspective (6 panes)",
+      "paneCount": 6,
+      "bounds": {
+        "x": 1228,
+        "y": 306,
+        "width": 48,
+        "height": 158
+      },
+      "panes": [
+        {
+          "rect": {
+            "x": 1235,
+            "y": 315,
+            "width": 11,
+            "height": 40
+          },
+          "polygon": [
+            [
+              1245,
+              315
+            ],
+            [
+              1237,
+              316
+            ],
+            [
+              1235,
+              319
+            ],
+            [
+              1236,
+              354
+            ],
+            [
+              1245,
+              353
+            ]
+          ],
+          "svgPath": "M 1245 315 L 1237 316 L 1235 319 L 1236 354 L 1245 353 Z",
+          "areaPx": 427
+        },
+        {
+          "rect": {
+            "x": 1256,
+            "y": 312,
+            "width": 13,
+            "height": 42
+          },
+          "polygon": [
+            [
+              1259,
+              312
+            ],
+            [
+              1256,
+              315
+            ],
+            [
+              1256,
+              352
+            ],
+            [
+              1266,
+              353
+            ],
+            [
+              1268,
+              347
+            ],
+            [
+              1268,
+              314
+            ],
+            [
+              1267,
+              312
+            ]
+          ],
+          "svgPath": "M 1259 312 L 1256 315 L 1256 352 L 1266 353 L 1268 347 L 1268 314 L 1267 312 Z",
+          "areaPx": 531
+        },
+        {
+          "rect": {
+            "x": 1235,
+            "y": 365,
+            "width": 11,
+            "height": 40
+          },
+          "polygon": [
+            [
+              1236,
+              365
+            ],
+            [
+              1236,
+              402
+            ],
+            [
+              1237,
+              404
+            ],
+            [
+              1244,
+              404
+            ],
+            [
+              1245,
+              365
+            ]
+          ],
+          "svgPath": "M 1236 365 L 1236 402 L 1237 404 L 1244 404 L 1245 365 Z",
+          "areaPx": 412
+        },
+        {
+          "rect": {
+            "x": 1256,
+            "y": 364,
+            "width": 12,
+            "height": 43
+          },
+          "polygon": [
+            [
+              1257,
+              364
+            ],
+            [
+              1257,
+              405
+            ],
+            [
+              1266,
+              406
+            ],
+            [
+              1267,
+              364
+            ]
+          ],
+          "svgPath": "M 1257 364 L 1257 405 L 1266 406 L 1267 364 Z",
+          "areaPx": 484
+        },
+        {
+          "rect": {
+            "x": 1236,
+            "y": 415,
+            "width": 10,
+            "height": 39
+          },
+          "polygon": [
+            [
+              1237,
+              415
+            ],
+            [
+              1236,
+              449
+            ],
+            [
+              1237,
+              452
+            ],
+            [
+              1244,
+              453
+            ],
+            [
+              1245,
+              417
+            ]
+          ],
+          "svgPath": "M 1237 415 L 1236 449 L 1237 452 L 1244 453 L 1245 417 Z",
+          "areaPx": 370
+        },
+        {
+          "rect": {
+            "x": 1257,
+            "y": 417,
+            "width": 11,
+            "height": 41
+          },
+          "polygon": [
+            [
+              1258,
+              417
+            ],
+            [
+              1257,
+              454
+            ],
+            [
+              1259,
+              456
+            ],
+            [
+              1266,
+              457
+            ],
+            [
+              1267,
+              419
+            ]
+          ],
+          "svgPath": "M 1258 417 L 1257 454 L 1259 456 L 1266 457 L 1267 419 Z",
+          "areaPx": 435
+        }
+      ]
+    }
+  },
+  "clocks": {
+    "cn": {
+      "type": "circle",
+      "cx": 959.4,
+      "cy": 319.8,
+      "innerRadius": 23.0,
+      "outerRadius": 29.0,
+      "clickRadius": 34.0
+    },
+    "cl": {
+      "type": "circle",
+      "cx": 1031.4,
+      "cy": 319.8,
+      "innerRadius": 23.0,
+      "outerRadius": 29.0,
+      "clickRadius": 34.0
+    }
+  },
+  "props": {
+    "stairSign": {
+      "rect": {
+        "x": 84,
+        "y": 452,
+        "width": 39,
+        "height": 34
+      },
+      "rotateDeg": -14
+    },
+    "backdoorSign": {
+      "rect": {
+        "x": 1300,
+        "y": 382,
+        "width": 36,
+        "height": 32
+      },
+      "rotateDeg": 0
+    },
+    "displayCabinet": {
+      "rect": {
+        "x": 150,
+        "y": 404,
+        "width": 108,
+        "height": 192
+      },
+      "usableShelfArea": {
+        "x": 192,
+        "y": 436,
+        "width": 58,
+        "height": 120
+      },
+      "trinketSlots": [
+        {
+          "slot": 0,
+          "x": 200,
+          "y": 468,
+          "size": 18,
+          "shelf": "top"
+        },
+        {
+          "slot": 1,
+          "x": 215,
+          "y": 468,
+          "size": 18,
+          "shelf": "top"
+        },
+        {
+          "slot": 2,
+          "x": 230,
+          "y": 468,
+          "size": 18,
+          "shelf": "top"
+        },
+        {
+          "slot": 3,
+          "x": 244,
+          "y": 468,
+          "size": 18,
+          "shelf": "top"
+        },
+        {
+          "slot": 4,
+          "x": 198,
+          "y": 508,
+          "size": 17,
+          "shelf": "mid"
+        },
+        {
+          "slot": 5,
+          "x": 210,
+          "y": 508,
+          "size": 17,
+          "shelf": "mid"
+        },
+        {
+          "slot": 6,
+          "x": 222,
+          "y": 508,
+          "size": 17,
+          "shelf": "mid"
+        },
+        {
+          "slot": 7,
+          "x": 234,
+          "y": 508,
+          "size": 17,
+          "shelf": "mid"
+        },
+        {
+          "slot": 8,
+          "x": 245,
+          "y": 508,
+          "size": 17,
+          "shelf": "mid"
+        },
+        {
+          "slot": 9,
+          "x": 204,
+          "y": 496,
+          "size": 15,
+          "shelf": "mid_back"
+        },
+        {
+          "slot": 10,
+          "x": 198,
+          "y": 548,
+          "size": 17,
+          "shelf": "low"
+        },
+        {
+          "slot": 11,
+          "x": 210,
+          "y": 548,
+          "size": 17,
+          "shelf": "low"
+        },
+        {
+          "slot": 12,
+          "x": 222,
+          "y": 548,
+          "size": 17,
+          "shelf": "low"
+        },
+        {
+          "slot": 13,
+          "x": 234,
+          "y": 548,
+          "size": 17,
+          "shelf": "low"
+        },
+        {
+          "slot": 14,
+          "x": 245,
+          "y": 548,
+          "size": 17,
+          "shelf": "low"
+        },
+        {
+          "slot": 15,
+          "x": 228,
+          "y": 536,
+          "size": 15,
+          "shelf": "low_back"
+        }
+      ]
+    },
+    "sofa": {
+      "rect": {
+        "x": 315,
+        "y": 448,
+        "width": 221,
+        "height": 128
+      },
+      "cushionSeatRect": {
+        "x": 344,
+        "y": 506,
+        "width": 160,
+        "height": 34
+      }
+    },
+    "floorLamp": {
+      "rect": {
+        "x": 518,
+        "y": 358,
+        "width": 66,
+        "height": 214
+      },
+      "bulbCenter": {
+        "cx": 550,
+        "cy": 395
+      },
+      "base": {
+        "x": 550,
+        "y": 569
+      }
+    },
+    "frontDoor": {
+      "rect": {
+        "x": 604,
+        "y": 284,
+        "width": 46,
+        "height": 266
+      }
+    },
+    "entrywayRug": {
+      "rect": {
+        "x": 614,
+        "y": 520,
+        "width": 91,
+        "height": 31
+      },
+      "polygon": [
+        [
+          645,
+          520
+        ],
+        [
+          705,
+          520
+        ],
+        [
+          685,
+          551
+        ],
+        [
+          614,
+          551
+        ]
+      ],
+      "svgPath": "M 645 520 L 705 520 L 685 551 L 614 551 Z"
+    },
+    "morningBaskets": {
+      "cn": {
+        "cx": 642,
+        "bottom": 554,
+        "width": 54
+      },
+      "cl": {
+        "cx": 688,
+        "bottom": 558,
+        "width": 52
+      }
+    },
+    "mailbox": {
+      "rect": {
+        "x": 666,
+        "y": 451,
+        "width": 42,
+        "height": 46
+      }
+    },
+    "entrywayParcelGift": {
+      "assetId": "obj_parcel_gift",
+      "cx": 726,
+      "bottom": 556,
+      "width": 48,
+      "hotspot": {
+        "x": 702,
+        "y": 512,
+        "width": 48,
+        "height": 46
+      }
+    },
+    "reverseSeasonHooks": {
+      "rail": {
+        "x": 679,
+        "y": 342,
+        "width": 100,
+        "height": 22
+      },
+      "hotspot": {
+        "x": 674,
+        "y": 334,
+        "width": 114,
+        "height": 96
+      },
+      "leftSlot": {
+        "cx": 706,
+        "top": 346,
+        "width": 58
+      },
+      "rightSlot": {
+        "cx": 754,
+        "top": 346,
+        "width": 58
+      }
+    },
+    "diningTable": {
+      "tabletopRect": {
+        "x": 802,
+        "y": 490,
+        "width": 198,
+        "height": 42
+      },
+      "fullFootprintRect": {
+        "x": 738,
+        "y": 472,
+        "width": 324,
+        "height": 152
+      },
+      "cloche": {
+        "cx": 902,
+        "bottom": 524,
+        "width": 88
+      },
+      "attractingDish": {
+        "cx": 852,
+        "bottom": 512,
+        "width": 50
+      }
+    },
+    "fridge": {
+      "rect": {
+        "x": 805,
+        "y": 334,
+        "width": 112,
+        "height": 205
+      },
+      "noteZone": {
+        "x": 816,
+        "y": 346,
+        "width": 92,
+        "height": 146
+      },
+      "rescueNote": {
+        "x": 838,
+        "y": 354,
+        "width": 48
+      },
+      "stickyNotes": [
+        {
+          "x": 824,
+          "y": 422,
+          "rotateDeg": -4
+        },
+        {
+          "x": 864,
+          "y": 426,
+          "rotateDeg": 3
+        },
+        {
+          "x": 828,
+          "y": 460,
+          "rotateDeg": 2
+        },
+        {
+          "x": 866,
+          "y": 464,
+          "rotateDeg": -3
+        }
+      ],
+      "stamps": [
+        {
+          "x": 880,
+          "y": 358,
+          "size": 26
+        },
+        {
+          "x": 826,
+          "y": 384,
+          "size": 24
+        },
+        {
+          "x": 878,
+          "y": 392,
+          "size": 24
+        },
+        {
+          "x": 850,
+          "y": 492,
+          "size": 26
+        }
+      ]
+    },
+    "cuttingBoard": {
+      "rect": {
+        "x": 1038,
+        "y": 386,
+        "width": 40,
+        "height": 66
+      }
+    },
+    "kitchenStove": {
+      "rect": {
+        "x": 926,
+        "y": 446,
+        "width": 118,
+        "height": 48
+      }
+    },
+    "relayPot": {
+      "paintedPotBbox": {
+        "x": 1120,
+        "y": 434,
+        "width": 55,
+        "height": 39
+      },
+      "hotspot": {
+        "x": 1106,
+        "y": 418,
+        "width": 84,
+        "height": 68
+      },
+      "activeOverlay": {
+        "cx": 1147,
+        "bottom": 478,
+        "width": 78
+      }
+    },
+    "herbs": {
+      "cx": 1148,
+      "bottom": 416,
+      "width": 62,
+      "hotspot": {
+        "x": 1112,
+        "y": 356,
+        "width": 72,
+        "height": 64
+      }
+    },
+    "dustBunnySpots": [
+      {
+        "x": 278,
+        "y": 594
+      },
+      {
+        "x": 618,
+        "y": 576
+      },
+      {
+        "x": 1122,
+        "y": 598
+      }
+    ],
+    "sofaPawNote": {
+      "cx": 390,
+      "bottom": 526,
+      "width": 46
+    }
+  },
+  "navigation": {
+    "walkableBounds": {
+      "minX": 220,
+      "maxX": 1210,
+      "minY": 565,
+      "maxY": 675
+    },
+    "walkablePolygon": [
+      [
+        220,
+        588
+      ],
+      [
+        590,
+        580
+      ],
+      [
+        608,
+        565
+      ],
+      [
+        730,
+        565
+      ],
+      [
+        740,
+        622
+      ],
+      [
+        1065,
+        622
+      ],
+      [
+        1072,
+        578
+      ],
+      [
+        1205,
+        585
+      ],
+      [
+        1210,
+        675
+      ],
+      [
+        220,
+        675
+      ]
+    ],
+    "noWalkFurnitureObstacles": [
+      {
+        "id": "display_cabinet",
+        "polygon": [
+          [
+            148,
+            550
+          ],
+          [
+            260,
+            550
+          ],
+          [
+            260,
+            598
+          ],
+          [
+            148,
+            598
+          ]
+        ]
+      },
+      {
+        "id": "sofa",
+        "polygon": [
+          [
+            312,
+            530
+          ],
+          [
+            538,
+            530
+          ],
+          [
+            538,
+            578
+          ],
+          [
+            312,
+            578
+          ]
+        ]
+      },
+      {
+        "id": "dining_table_and_chairs",
+        "polygon": [
+          [
+            738,
+            550
+          ],
+          [
+            1062,
+            550
+          ],
+          [
+            1062,
+            624
+          ],
+          [
+            738,
+            624
+          ]
+        ]
+      },
+      {
+        "id": "kitchen_counter",
+        "polygon": [
+          [
+            916,
+            480
+          ],
+          [
+            1206,
+            480
+          ],
+          [
+            1206,
+            574
+          ],
+          [
+            916,
+            574
+          ]
+        ]
+      }
+    ],
+    "petAnchors": [
+      {
+        "id": "entry_1",
+        "tag": "entry_rug",
+        "x": 640,
+        "y": 598,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "entry_2",
+        "tag": "entry_rug",
+        "x": 588,
+        "y": 618,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "living_1",
+        "tag": "living_rug",
+        "x": 398,
+        "y": 614,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "living_2",
+        "tag": "living_rug",
+        "x": 318,
+        "y": 626,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "living_3",
+        "tag": "living_rug",
+        "x": 482,
+        "y": 624,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "sofa_front_1",
+        "tag": "sofa_front",
+        "x": 374,
+        "y": 588,
+        "allowDogs": true,
+        "allowLargeDogs": false
+      },
+      {
+        "id": "sofa_front_2",
+        "tag": "sofa_front",
+        "x": 456,
+        "y": 590,
+        "allowDogs": true,
+        "allowLargeDogs": false
+      },
+      {
+        "id": "sofa_seat_1",
+        "tag": "sofa_seat",
+        "x": 424,
+        "y": 526,
+        "allowDogs": false,
+        "allowLargeDogs": false,
+        "sleepPreferred": true
+      },
+      {
+        "id": "lamp_1",
+        "tag": "lamp_side",
+        "x": 556,
+        "y": 596,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "window_1",
+        "tag": "window_area",
+        "x": 280,
+        "y": 604,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "dining_1",
+        "tag": "dining_side",
+        "x": 798,
+        "y": 648,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "dining_2",
+        "tag": "dining_side",
+        "x": 916,
+        "y": 650,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "fridge_1",
+        "tag": "fridge_front",
+        "x": 732,
+        "y": 592,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "kitchen_1",
+        "tag": "kitchen_front",
+        "x": 1094,
+        "y": 628,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      },
+      {
+        "id": "kitchen_2",
+        "tag": "kitchen_front",
+        "x": 1164,
+        "y": 640,
+        "allowDogs": true,
+        "allowLargeDogs": true
+      }
+    ],
+    "depthZOrder": [
+      {
+        "z": 1,
+        "layer": "window_sky_layers (masked by 16-pane big window, 6-pane arch window, 6-pane backdoor)"
+      },
+      {
+        "z": 2,
+        "layer": "bg_1f_day / bg_1f_night cross-fade"
+      },
+      {
+        "z": 3,
+        "layer": "wall_props (clocks, hooks, fridge notes/stamps, cabinet trinkets, herbs, relay pot)"
+      },
+      {
+        "z": 4,
+        "layer": "sofa_seat_sleeping_cats (y ~ 526) + sofa_paw_note"
+      },
+      {
+        "z": 5,
+        "layer": "dining_table_props (layered meal cloche, attracting dish) + entryway_baskets + parcel_gift"
+      },
+      {
+        "z": 6,
+        "layer": "floor_pets_and_accessories (dynamic z = Math.round(groundY), ranging 565..675)"
+      },
+      {
+        "z": 7,
+        "layer": "pet_speech_bubbles & dust_bunnies"
+      },
+      {
+        "z": 8,
+        "layer": "wood_plaques (stairSign, backdoorSign) & UI overlays"
+      }
+    ]
+  }
+}

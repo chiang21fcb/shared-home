@@ -14,6 +14,16 @@ import {
   recordProcessedAction,
 } from '@/game/world/initialState';
 import { evaluatePetUnlocks, grantMilestoneIfNew } from '@/game/pets/petEngine';
+import {
+  recordPacingDishCooked,
+  recordPacingRelayCompleted,
+} from '@/game/pets/petPacingEngine';
+import {
+  bindOrderToRelayStart,
+  fulfillRelayOrderOnCollect,
+} from '@/game/v2/orders';
+import { awardClosedLoopStamp } from '@/game/v2/stampCard';
+import { tryAwardTreeStar } from '@/game/v22/christmasEngine';
 
 export function canCookRecipe(
   inventory: Record<IngredientId, number>,
@@ -114,10 +124,12 @@ export function cookStandardDish(
   };
 
   recordProcessedAction(next, actionId);
-  appendRoomEvent(next, actor, 'cook_meal', actionId, nowMs, {
+  const cookEvent = appendRoomEvent(next, actor, 'cook_meal', actionId, nowMs, {
     recipeId,
     isFirstDiscovery,
   });
+  tryAwardTreeStar(next, actor, 'cook', nowMs, { instanceId: cookEvent.id });
+  recordPacingDishCooked(next, actor, recipeId, nowMs);
 
   // Cooking a hot dish recalls any sunbathing away pets right away!
   const recalledPets: PetId[] = [];
@@ -132,6 +144,7 @@ export function cookStandardDish(
     if (recalledPets.length > 0) {
       next.care.pawNoteActive = false;
       next.care.lastCareAt = nowMs;
+      next.care.lastCareFootprintId = `fp_${cookEvent.id}`;
     }
   }
 
@@ -223,6 +236,7 @@ export function startRelayCooking(
     next.inventory[ingId] = Math.max(0, (next.inventory[ingId] ?? 0) - 1);
   }
 
+  const boundOrderId = bindOrderToRelayStart(snapshot, actor, recipeId, nowMs);
   next.relayPot = {
     id: `relay_${nowMs.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     recipeId,
@@ -232,12 +246,15 @@ export function startRelayCooking(
     collectedAt: null,
     collectedBy: null,
     status: durationMs <= 0 ? 'warming' : 'cooking',
+    orderId: boundOrderId,
   };
 
   recordProcessedAction(next, actionId);
   appendRoomEvent(next, actor, 'start_relay', actionId, nowMs, {
     recipeId,
+    relayJobId: next.relayPot.id,
     readyAt: next.relayPot.readyAt,
+    orderId: boundOrderId,
   });
 
   next.stateVersion += 1;
@@ -320,8 +337,13 @@ export function collectRelayCooking(
     cookCount: (prevUnlock?.cookCount ?? 0) + 1,
   };
 
+  // The pot can fulfill exactly one order version bound at start time. The relay's single
+  // loop stamp is awarded below; an order completed by the same pot never adds a second one.
+  const fulfilledOrder = fulfillRelayOrderOnCollect(next, actor, job, job.id, nowMs, false);
+
   next.stats.totalRelaysCompleted += 1;
   next.care.lastCareAt = nowMs;
+  if (fulfilledOrder) next.stats.totalOrdersFulfilled += 1;
 
   // Hot relay dish also recalls any away pets!
   if (recipe.isHotDish) {
@@ -335,11 +357,23 @@ export function collectRelayCooking(
   }
 
   recordProcessedAction(next, actionId);
-  appendRoomEvent(next, actor, 'finish_relay', actionId, nowMs, {
+  const finishEvent = appendRoomEvent(next, actor, 'finish_relay', actionId, nowMs, {
     recipeId,
+    relayJobId: job.id,
     startedBy: job.startedBy,
     flavorTone,
+    orderId: fulfilledOrder?.orderId ?? null,
   });
+  // One completed pot = one closed-loop stamp, even when it also fulfills a partner order.
+  awardClosedLoopStamp(next, actor, `relay:${job.id}`, finishEvent.id, nowMs);
+  recordPacingRelayCompleted(
+    next,
+    actor,
+    job.id,
+    recipeId,
+    fulfilledOrder?.orderId ?? null,
+    nowMs
+  );
 
   const milestoneUnlocked = grantMilestoneIfNew(
     next,

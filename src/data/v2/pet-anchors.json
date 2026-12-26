@@ -1,0 +1,4985 @@
+{
+  "version": "2.1.1",
+  "coordinateSpace": "512x512 output WebP canvas (visually calibrated per-pet & per-pose; both px and 0..1 norm provided)",
+  "referenceLargeDogVisualHeight1344x756": 114,
+  "displayScaleGroups": {
+    "large_dog": {
+      "scale": 1.0,
+      "pets": [
+        "g01",
+        "g05",
+        "g06"
+      ]
+    },
+    "medium_dog": {
+      "scale": 0.82,
+      "pets": [
+        "g03"
+      ]
+    },
+    "small_dog": {
+      "scale": 0.65,
+      "pets": [
+        "g02",
+        "g04"
+      ]
+    },
+    "cat": {
+      "scale": 0.6,
+      "pets": [
+        "c01",
+        "c02",
+        "c03",
+        "c04",
+        "c05",
+        "c06"
+      ]
+    }
+  },
+  "pets": {
+    "c01": {
+      "petId": "c01",
+      "zhName": "暹罗猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c01_siamese_happy",
+          "petId": "c01",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 90,
+            "y": 51,
+            "width": 331,
+            "height": 412
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 215.9,
+              "y": 462.0
+            },
+            "norm": {
+              "x": 0.4217,
+              "y": 0.9023
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 251.1,
+              "y": 263.9
+            },
+            "norm": {
+              "x": 0.4905,
+              "y": 0.5154
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 299.5,
+              "y": 161.3
+            },
+            "norm": {
+              "x": 0.585,
+              "y": 0.315
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 261.1,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.51,
+              "y": 0.32
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 337.9,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.31
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 299.5,
+              "y": 161.3
+            },
+            "norm": {
+              "x": 0.585,
+              "y": 0.315
+            }
+          },
+          "eyeDistNorm": 0.1503,
+          "eyeAngleDeg": -3.81,
+          "neckAnchor": {
+            "px": {
+              "x": 281.6,
+              "y": 235.5
+            },
+            "norm": {
+              "x": 0.55,
+              "y": 0.46
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 281.6
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.55
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 226.5,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.4424,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 338.3,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.6608,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.998,
+          "rotation": -3.81
+        },
+        "idle": {
+          "assetId": "pet_c01_siamese_idle",
+          "petId": "c01",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 90,
+            "y": 51,
+            "width": 283,
+            "height": 411
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 223.2,
+              "y": 462.0
+            },
+            "norm": {
+              "x": 0.436,
+              "y": 0.9023
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 244.7,
+              "y": 265.5
+            },
+            "norm": {
+              "x": 0.4779,
+              "y": 0.5186
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 81.9
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.16
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 291.8,
+              "y": 156.2
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.305
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 250.9,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.49,
+              "y": 0.31
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 332.8,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.31
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.31
+            }
+          },
+          "eyeDistNorm": 0.16,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 276.5,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.54,
+              "y": 0.45
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.54
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 226.5,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.4424,
+              "y": 0.11
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 338.3,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.6608,
+              "y": 0.11
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "sleep": {
+          "assetId": "pet_c01_siamese_sleep",
+          "petId": "c01",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 56,
+            "y": 115,
+            "width": 404,
+            "height": 281
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 219.0,
+              "y": 395.0
+            },
+            "norm": {
+              "x": 0.4277,
+              "y": 0.7715
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 249.6,
+              "y": 269.1
+            },
+            "norm": {
+              "x": 0.4875,
+              "y": 0.5256
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 363.5,
+              "y": 194.6
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.38
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 361.0,
+              "y": 248.3
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.485
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 322.6,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.63,
+              "y": 0.52
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 399.4,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.78,
+              "y": 0.54
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 361.0,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.53
+            }
+          },
+          "eyeDistNorm": 0.1513,
+          "eyeAngleDeg": 7.59,
+          "neckAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 302.1
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.59
+            }
+          },
+          "neckWidthNorm": 0.2,
+          "chestAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 348.2
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.68
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 305.5,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.5966,
+              "y": 0.33
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 413.3,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.8072,
+              "y": 0.33
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.92,
+          "rotation": 7.59
+        }
+      }
+    },
+    "c02": {
+      "petId": "c02",
+      "zhName": "大橘猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c02_orange_happy",
+          "petId": "c02",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 57,
+            "y": 57,
+            "width": 398,
+            "height": 398
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 175.2,
+              "y": 454.0
+            },
+            "norm": {
+              "x": 0.3421,
+              "y": 0.8867
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 251.5,
+              "y": 251.8
+            },
+            "norm": {
+              "x": 0.4913,
+              "y": 0.4918
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 317.4,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.325
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 276.5,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.54,
+              "y": 0.33
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 358.4,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.31
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.32
+            }
+          },
+          "eyeDistNorm": 0.1612,
+          "eyeAngleDeg": -7.13,
+          "neckAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 245.8
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.48
+            }
+          },
+          "neckWidthNorm": 0.25,
+          "chestAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 291.8
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.57
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 233.3,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.4556,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 361.1,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.7052,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.32,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.015,
+          "rotation": -7.13
+        },
+        "idle": {
+          "assetId": "pet_c02_orange_idle",
+          "petId": "c02",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 74,
+            "y": 58,
+            "width": 334,
+            "height": 404
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 213.2,
+              "y": 461.0
+            },
+            "norm": {
+              "x": 0.4164,
+              "y": 0.9004
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 259.2,
+              "y": 278.1
+            },
+            "norm": {
+              "x": 0.5063,
+              "y": 0.5432
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 325.1,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.635,
+              "y": 0.325
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 281.6,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.55,
+              "y": 0.34
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 368.6,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.33
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 325.1,
+              "y": 171.5
+            },
+            "norm": {
+              "x": 0.635,
+              "y": 0.335
+            }
+          },
+          "eyeDistNorm": 0.1703,
+          "eyeAngleDeg": -3.37,
+          "neckAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 245.8
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.48
+            }
+          },
+          "neckWidthNorm": 0.25,
+          "chestAnchor": {
+            "px": {
+              "x": 312.3,
+              "y": 291.8
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.57
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 236.2,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.4614,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 368.0,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.7188,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.33,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": -3.37
+        },
+        "sleep": {
+          "assetId": "pet_c02_orange_sleep",
+          "petId": "c02",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 53,
+            "y": 90,
+            "width": 406,
+            "height": 337
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 225.3,
+              "y": 426.0
+            },
+            "norm": {
+              "x": 0.44,
+              "y": 0.832
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 256.3,
+              "y": 274.9
+            },
+            "norm": {
+              "x": 0.5006,
+              "y": 0.537
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 368.6,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.27
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 361.0,
+              "y": 220.2
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.43
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 317.4,
+              "y": 215.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.42
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 404.5,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.79,
+              "y": 0.45
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 361.0,
+              "y": 222.7
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.435
+            }
+          },
+          "eyeDistNorm": 0.1726,
+          "eyeAngleDeg": 10.01,
+          "neckAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 302.1
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.59
+            }
+          },
+          "neckWidthNorm": 0.25,
+          "chestAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 348.2
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.68
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 302.0,
+              "y": 112.6
+            },
+            "norm": {
+              "x": 0.5898,
+              "y": 0.22
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 425.8,
+              "y": 112.6
+            },
+            "norm": {
+              "x": 0.8316,
+              "y": 0.22
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.31,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.92,
+          "rotation": 10.01
+        }
+      }
+    },
+    "c03": {
+      "petId": "c03",
+      "zhName": "奶牛猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c03_tuxedo_happy",
+          "petId": "c03",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 48,
+            "y": 52,
+            "width": 416,
+            "height": 409
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 165.0,
+              "y": 460.0
+            },
+            "norm": {
+              "x": 0.3222,
+              "y": 0.8984
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 264.2,
+              "y": 252.7
+            },
+            "norm": {
+              "x": 0.5161,
+              "y": 0.4936
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 81.9
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.16
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 353.3,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.3
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 317.4,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.3
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 389.1,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.76,
+              "y": 0.27
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 145.9
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.285
+            }
+          },
+          "eyeDistNorm": 0.1432,
+          "eyeAngleDeg": -12.09,
+          "neckAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 225.3
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.44
+            }
+          },
+          "neckWidthNorm": 0.2,
+          "chestAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.53
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 269.6,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.5266,
+              "y": 0.11
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 377.4,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.7372,
+              "y": 0.11
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.024,
+          "rotation": -12.09
+        },
+        "idle": {
+          "assetId": "pet_c03_tuxedo_idle",
+          "petId": "c03",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 76,
+            "y": 51,
+            "width": 328,
+            "height": 419
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 243.8,
+              "y": 469.0
+            },
+            "norm": {
+              "x": 0.4761,
+              "y": 0.916
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 261.9,
+              "y": 278.6
+            },
+            "norm": {
+              "x": 0.5115,
+              "y": 0.544
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 299.5,
+              "y": 161.3
+            },
+            "norm": {
+              "x": 0.585,
+              "y": 0.315
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 261.1,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.51,
+              "y": 0.31
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 337.9,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.31
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 299.5,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.585,
+              "y": 0.31
+            }
+          },
+          "eyeDistNorm": 0.15,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 235.5
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.46
+            }
+          },
+          "neckWidthNorm": 0.2,
+          "chestAnchor": {
+            "px": {
+              "x": 312.3,
+              "y": 281.6
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.55
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 236.7,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.4624,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 348.6,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.6808,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "sleep": {
+          "assetId": "pet_c03_tuxedo_sleep",
+          "petId": "c03",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 37,
+            "y": 133,
+            "width": 439,
+            "height": 254
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 234.3,
+              "y": 386.0
+            },
+            "norm": {
+              "x": 0.4575,
+              "y": 0.7539
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 252.4,
+              "y": 275.9
+            },
+            "norm": {
+              "x": 0.493,
+              "y": 0.5389
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 368.6,
+              "y": 204.8
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.4
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 373.8,
+              "y": 261.1
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.51
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 332.8,
+              "y": 281.6
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.55
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 414.7,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.81,
+              "y": 0.56
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 373.8,
+              "y": 284.2
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.555
+            }
+          },
+          "eyeDistNorm": 0.1603,
+          "eyeAngleDeg": 3.58,
+          "neckAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 317.4
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.62
+            }
+          },
+          "neckWidthNorm": 0.21,
+          "chestAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 363.5
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.71
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 308.4,
+              "y": 179.2
+            },
+            "norm": {
+              "x": 0.6024,
+              "y": 0.35
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 420.2,
+              "y": 179.2
+            },
+            "norm": {
+              "x": 0.8208,
+              "y": 0.35
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.92,
+          "rotation": 3.58
+        }
+      }
+    },
+    "c04": {
+      "petId": "c04",
+      "zhName": "三花猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c04_calico_happy",
+          "petId": "c04",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 77,
+            "y": 49,
+            "width": 296,
+            "height": 391
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 220.7,
+              "y": 440.0
+            },
+            "norm": {
+              "x": 0.4311,
+              "y": 0.8594
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 247.0,
+              "y": 270.0
+            },
+            "norm": {
+              "x": 0.4824,
+              "y": 0.5273
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 309.8,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.605,
+              "y": 0.31
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 271.4,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.53,
+              "y": 0.32
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 348.2,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.27
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 309.8,
+              "y": 151.0
+            },
+            "norm": {
+              "x": 0.605,
+              "y": 0.295
+            }
+          },
+          "eyeDistNorm": 0.1581,
+          "eyeAngleDeg": -18.43,
+          "neckAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.45
+            }
+          },
+          "neckWidthNorm": 0.18,
+          "chestAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.54
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 228.7,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.4466,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 336.5,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.6572,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.06,
+          "rotation": -18.43
+        },
+        "idle": {
+          "assetId": "pet_c04_calico_idle",
+          "petId": "c04",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 120,
+            "y": 50,
+            "width": 261,
+            "height": 421
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 220.7,
+              "y": 471.0
+            },
+            "norm": {
+              "x": 0.431,
+              "y": 0.9199
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 259.4,
+              "y": 274.6
+            },
+            "norm": {
+              "x": 0.5065,
+              "y": 0.5364
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 76.8
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.15
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 320.0,
+              "y": 148.5
+            },
+            "norm": {
+              "x": 0.625,
+              "y": 0.29
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 281.6,
+              "y": 148.5
+            },
+            "norm": {
+              "x": 0.55,
+              "y": 0.29
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 358.4,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.28
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 320.0,
+              "y": 145.9
+            },
+            "norm": {
+              "x": 0.625,
+              "y": 0.285
+            }
+          },
+          "eyeDistNorm": 0.1503,
+          "eyeAngleDeg": -3.81,
+          "neckAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 220.2
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.43
+            }
+          },
+          "neckWidthNorm": 0.18,
+          "chestAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.52
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 241.9,
+              "y": 51.2
+            },
+            "norm": {
+              "x": 0.4724,
+              "y": 0.1
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 353.7,
+              "y": 51.2
+            },
+            "norm": {
+              "x": 0.6908,
+              "y": 0.1
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": -3.81
+        },
+        "sleep": {
+          "assetId": "pet_c04_calico_sleep",
+          "petId": "c04",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 71,
+            "y": 135,
+            "width": 378,
+            "height": 252
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 215.5,
+              "y": 387.0
+            },
+            "norm": {
+              "x": 0.421,
+              "y": 0.7559
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 246.9,
+              "y": 268.2
+            },
+            "norm": {
+              "x": 0.4823,
+              "y": 0.5238
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 373.8,
+              "y": 194.6
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.38
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 366.1,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.715,
+              "y": 0.49
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 327.7,
+              "y": 256.0
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.5
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 404.5,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.79,
+              "y": 0.53
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 366.1,
+              "y": 263.7
+            },
+            "norm": {
+              "x": 0.715,
+              "y": 0.515
+            }
+          },
+          "eyeDistNorm": 0.153,
+          "eyeAngleDeg": 11.31,
+          "neckAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 307.2
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.6
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 353.3
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.69
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 315.7,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.6166,
+              "y": 0.33
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 423.5,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.8272,
+              "y": 0.33
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.92,
+          "rotation": 11.31
+        }
+      }
+    },
+    "c05": {
+      "petId": "c05",
+      "zhName": "黑猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c05_black_happy",
+          "petId": "c05",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 53,
+            "y": 55,
+            "width": 407,
+            "height": 411
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 252.0,
+              "y": 466.0
+            },
+            "norm": {
+              "x": 0.4923,
+              "y": 0.9102
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 260.6,
+              "y": 267.2
+            },
+            "norm": {
+              "x": 0.509,
+              "y": 0.5219
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 363.5,
+              "y": 112.6
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.22
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 381.4,
+              "y": 189.4
+            },
+            "norm": {
+              "x": 0.745,
+              "y": 0.37
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 337.9,
+              "y": 189.4
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.37
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 425.0,
+              "y": 184.3
+            },
+            "norm": {
+              "x": 0.83,
+              "y": 0.36
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 381.4,
+              "y": 186.9
+            },
+            "norm": {
+              "x": 0.745,
+              "y": 0.365
+            }
+          },
+          "eyeDistNorm": 0.1703,
+          "eyeAngleDeg": -3.37,
+          "neckAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.52
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 348.2,
+              "y": 312.3
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.61
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 301.2,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.5882,
+              "y": 0.17
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 417.0,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.8144,
+              "y": 0.17
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.29,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 0.99,
+          "rotation": -3.37
+        },
+        "idle": {
+          "assetId": "pet_c05_black_idle",
+          "petId": "c05",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 60,
+            "y": 58,
+            "width": 366,
+            "height": 407
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 240.2,
+              "y": 465.0
+            },
+            "norm": {
+              "x": 0.4692,
+              "y": 0.9082
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 271.9,
+              "y": 281.4
+            },
+            "norm": {
+              "x": 0.5311,
+              "y": 0.5496
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 322.6,
+              "y": 97.3
+            },
+            "norm": {
+              "x": 0.63,
+              "y": 0.19
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 337.9,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.34
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 297.0,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.34
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 378.9,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.74,
+              "y": 0.34
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.34
+            }
+          },
+          "eyeDistNorm": 0.16,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.49
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 297.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.58
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 258.0,
+              "y": 71.7
+            },
+            "norm": {
+              "x": 0.504,
+              "y": 0.14
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 377.9,
+              "y": 71.7
+            },
+            "norm": {
+              "x": 0.738,
+              "y": 0.14
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.3,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "sleep": {
+          "assetId": "pet_c05_black_sleep",
+          "petId": "c05",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 60,
+            "y": 113,
+            "width": 392,
+            "height": 287
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 225.0,
+              "y": 399.0
+            },
+            "norm": {
+              "x": 0.4395,
+              "y": 0.7793
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 247.8,
+              "y": 261.0
+            },
+            "norm": {
+              "x": 0.4839,
+              "y": 0.5097
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 358.4,
+              "y": 194.6
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.38
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 361.0,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.49
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 322.6,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.63,
+              "y": 0.52
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 399.4,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.78,
+              "y": 0.54
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 361.0,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.53
+            }
+          },
+          "eyeDistNorm": 0.1513,
+          "eyeAngleDeg": 7.59,
+          "neckAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 307.2
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.6
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 297.0,
+              "y": 353.3
+            },
+            "norm": {
+              "x": 0.58,
+              "y": 0.69
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 296.0,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.5782,
+              "y": 0.33
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 411.9,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.8044,
+              "y": 0.33
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.29,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.008,
+          "rotation": 7.59
+        }
+      }
+    },
+    "c06": {
+      "petId": "c06",
+      "zhName": "英短蓝猫",
+      "displayScale": 0.6,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_c06_britishblue_happy",
+          "petId": "c06",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 58,
+            "y": 51,
+            "width": 406,
+            "height": 420
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 202.7,
+              "y": 471.0
+            },
+            "norm": {
+              "x": 0.3959,
+              "y": 0.9199
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 270.9,
+              "y": 278.9
+            },
+            "norm": {
+              "x": 0.5292,
+              "y": 0.5448
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 332.8,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.325
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 286.7,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.32
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 378.9,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.74,
+              "y": 0.32
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 332.8,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.32
+            }
+          },
+          "eyeDistNorm": 0.18,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 245.8
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.48
+            }
+          },
+          "neckWidthNorm": 0.29,
+          "chestAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 291.8
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.57
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 242.2,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.473,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 382.0,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.746,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.35,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "idle": {
+          "assetId": "pet_c06_britishblue_idle",
+          "petId": "c06",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 58,
+            "y": 51,
+            "width": 375,
+            "height": 420
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 219.3,
+              "y": 471.0
+            },
+            "norm": {
+              "x": 0.4283,
+              "y": 0.9199
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 267.0,
+              "y": 281.8
+            },
+            "norm": {
+              "x": 0.5215,
+              "y": 0.5504
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 332.8,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.33
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 286.7,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.33
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 378.9,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.74,
+              "y": 0.33
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 332.8,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.33
+            }
+          },
+          "eyeDistNorm": 0.18,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.49
+            }
+          },
+          "neckWidthNorm": 0.29,
+          "chestAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 297.0
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.58
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 242.2,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.473,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 382.0,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.746,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.35,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "sleep": {
+          "assetId": "pet_c06_britishblue_sleep",
+          "petId": "c06",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 50,
+            "y": 123,
+            "width": 393,
+            "height": 292
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 234.5,
+              "y": 415.0
+            },
+            "norm": {
+              "x": 0.4581,
+              "y": 0.8105
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 261.1,
+              "y": 285.9
+            },
+            "norm": {
+              "x": 0.51,
+              "y": 0.5585
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 348.2,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.31
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 353.3,
+              "y": 233.0
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.455
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 307.2,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.45
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 399.4,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.78,
+              "y": 0.45
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.45
+            }
+          },
+          "eyeDistNorm": 0.18,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 332.8,
+              "y": 307.2
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.6
+            }
+          },
+          "neckWidthNorm": 0.29,
+          "chestAnchor": {
+            "px": {
+              "x": 343.0,
+              "y": 353.3
+            },
+            "norm": {
+              "x": 0.67,
+              "y": 0.69
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 275.0,
+              "y": 133.1
+            },
+            "norm": {
+              "x": 0.5372,
+              "y": 0.26
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 410.8,
+              "y": 133.1
+            },
+            "norm": {
+              "x": 0.8024,
+              "y": 0.26
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.34,
+          "facingDirection": "right",
+          "displayScale": 0.6,
+          "poseScale": 1.031,
+          "rotation": 0.0
+        }
+      }
+    },
+    "g01": {
+      "petId": "g01",
+      "zhName": "金毛寻回犬",
+      "displayScale": 1.0,
+      "earType": "floppy",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_g01_yellowdog_happy",
+          "petId": "g01",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 43,
+            "y": 47,
+            "width": 410,
+            "height": 425
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 198.8,
+              "y": 471.0
+            },
+            "norm": {
+              "x": 0.3882,
+              "y": 0.9199
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 266.8,
+              "y": 251.8
+            },
+            "norm": {
+              "x": 0.5211,
+              "y": 0.4919
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.11
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 327.7,
+              "y": 140.8
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.275
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 291.8,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.24
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 363.5,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.24
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.24
+            }
+          },
+          "eyeDistNorm": 0.14,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 225.3
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.44
+            }
+          },
+          "neckWidthNorm": 0.26,
+          "chestAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.53
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 245.8,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.48,
+              "y": 0.3
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 383.4,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.7488,
+              "y": 0.28
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.016,
+          "rotation": 0.0
+        },
+        "idle": {
+          "assetId": "pet_g01_yellowdog_idle",
+          "petId": "g01",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 61,
+            "y": 46,
+            "width": 363,
+            "height": 432
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 211.0,
+              "y": 478.0
+            },
+            "norm": {
+              "x": 0.4121,
+              "y": 0.9336
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 268.1,
+              "y": 274.1
+            },
+            "norm": {
+              "x": 0.5235,
+              "y": 0.5354
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 56.3
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.11
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 330.2,
+              "y": 140.8
+            },
+            "norm": {
+              "x": 0.645,
+              "y": 0.275
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 291.8,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.24
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 368.6,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.24
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 330.2,
+              "y": 122.9
+            },
+            "norm": {
+              "x": 0.645,
+              "y": 0.24
+            }
+          },
+          "eyeDistNorm": 0.15,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 225.3
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.44
+            }
+          },
+          "neckWidthNorm": 0.26,
+          "chestAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.53
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 245.8,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.48,
+              "y": 0.3
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 383.4,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.7488,
+              "y": 0.28
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.0,
+          "rotation": 0.0
+        },
+        "sleep": {
+          "assetId": "pet_g01_yellowdog_sleep",
+          "petId": "g01",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 34,
+            "y": 183,
+            "width": 438,
+            "height": 205
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 242.2,
+              "y": 387.0
+            },
+            "norm": {
+              "x": 0.473,
+              "y": 0.7559
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 256.2,
+              "y": 291.2
+            },
+            "norm": {
+              "x": 0.5004,
+              "y": 0.5688
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 368.6,
+              "y": 220.2
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.43
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 391.7,
+              "y": 256.0
+            },
+            "norm": {
+              "x": 0.765,
+              "y": 0.5
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 353.3,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.56
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 430.1,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.84,
+              "y": 0.56
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 391.7,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.765,
+              "y": 0.56
+            }
+          },
+          "eyeDistNorm": 0.15,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 276.5,
+              "y": 291.8
+            },
+            "norm": {
+              "x": 0.54,
+              "y": 0.57
+            }
+          },
+          "neckWidthNorm": 0.24,
+          "chestAnchor": {
+            "px": {
+              "x": 286.7,
+              "y": 337.9
+            },
+            "norm": {
+              "x": 0.56,
+              "y": 0.66
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 299.5,
+              "y": 317.4
+            },
+            "norm": {
+              "x": 0.585,
+              "y": 0.62
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 432.2,
+              "y": 307.2
+            },
+            "norm": {
+              "x": 0.8442,
+              "y": 0.6
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 0.92,
+          "rotation": 0.0
+        }
+      }
+    },
+    "g02": {
+      "petId": "g02",
+      "zhName": "德国腊肠犬",
+      "displayScale": 0.65,
+      "earType": "floppy",
+      "hasBuiltInCollar": true,
+      "collarlessLayerPrefix": "assets/layers/pet_g02_dachshund",
+      "poses": {
+        "happy": {
+          "assetId": "pet_g02_dachshund_happy",
+          "petId": "g02",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 33,
+            "y": 70,
+            "width": 458,
+            "height": 358
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 241.9,
+              "y": 428.0
+            },
+            "norm": {
+              "x": 0.4725,
+              "y": 0.8359
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 285.5,
+              "y": 252.9
+            },
+            "norm": {
+              "x": 0.5576,
+              "y": 0.494
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 384.0,
+              "y": 76.8
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.15
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 396.8,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.775,
+              "y": 0.325
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 363.5,
+              "y": 148.5
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.29
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 430.1,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.84,
+              "y": 0.28
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 396.8,
+              "y": 145.9
+            },
+            "norm": {
+              "x": 0.775,
+              "y": 0.285
+            }
+          },
+          "eyeDistNorm": 0.1304,
+          "eyeAngleDeg": -4.4,
+          "neckAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 256.0
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.5
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 363.5,
+              "y": 302.1
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.59
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 322.6,
+              "y": 176.6
+            },
+            "norm": {
+              "x": 0.63,
+              "y": 0.345
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 440.5,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.8604,
+              "y": 0.325
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.24,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 1.053,
+          "rotation": -4.4
+        },
+        "idle": {
+          "assetId": "pet_g02_dachshund_idle",
+          "petId": "g02",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 40,
+            "y": 69,
+            "width": 433,
+            "height": 377
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 255.2,
+              "y": 445.0
+            },
+            "norm": {
+              "x": 0.4984,
+              "y": 0.8691
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 284.1,
+              "y": 258.8
+            },
+            "norm": {
+              "x": 0.5549,
+              "y": 0.5054
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 373.8,
+              "y": 76.8
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.15
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 389.1,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.76,
+              "y": 0.325
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 353.3,
+              "y": 148.5
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.29
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 425.0,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.83,
+              "y": 0.28
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 389.1,
+              "y": 145.9
+            },
+            "norm": {
+              "x": 0.76,
+              "y": 0.285
+            }
+          },
+          "eyeDistNorm": 0.1404,
+          "eyeAngleDeg": -4.09,
+          "neckAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 256.0
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.5
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 363.5,
+              "y": 302.1
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.59
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 312.3,
+              "y": 176.6
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.345
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 430.3,
+              "y": 166.4
+            },
+            "norm": {
+              "x": 0.8404,
+              "y": 0.325
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.24,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 1.0,
+          "rotation": -4.09
+        },
+        "sleep": {
+          "assetId": "pet_g02_dachshund_sleep",
+          "petId": "g02",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 31,
+            "y": 141,
+            "width": 454,
+            "height": 240
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 211.6,
+              "y": 380.0
+            },
+            "norm": {
+              "x": 0.4132,
+              "y": 0.7422
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 243.7,
+              "y": 261.2
+            },
+            "norm": {
+              "x": 0.4759,
+              "y": 0.5102
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 389.1,
+              "y": 199.7
+            },
+            "norm": {
+              "x": 0.76,
+              "y": 0.39
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 404.5,
+              "y": 243.2
+            },
+            "norm": {
+              "x": 0.79,
+              "y": 0.475
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 373.8,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.52
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 435.2,
+              "y": 261.1
+            },
+            "norm": {
+              "x": 0.85,
+              "y": 0.51
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 404.5,
+              "y": 263.7
+            },
+            "norm": {
+              "x": 0.79,
+              "y": 0.515
+            }
+          },
+          "eyeDistNorm": 0.1204,
+          "eyeAngleDeg": -4.76,
+          "neckAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.56
+            }
+          },
+          "neckWidthNorm": 0.19,
+          "chestAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 332.8
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.65
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 327.7,
+              "y": 294.4
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.575
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 445.6,
+              "y": 284.2
+            },
+            "norm": {
+              "x": 0.8704,
+              "y": 0.555
+            }
+          },
+          "earType": "floppy",
+          "headWidthNorm": 0.24,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 1.03,
+          "rotation": -4.76
+        }
+      }
+    },
+    "g03": {
+      "petId": "g03",
+      "zhName": "赤柴犬",
+      "displayScale": 0.82,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_g03_shiba_happy",
+          "petId": "g03",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 61,
+            "y": 84,
+            "width": 362,
+            "height": 376
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 203.0,
+              "y": 460.0
+            },
+            "norm": {
+              "x": 0.3965,
+              "y": 0.8984
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 254.6,
+              "y": 262.9
+            },
+            "norm": {
+              "x": 0.4972,
+              "y": 0.5134
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 337.9,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.31
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 307.2,
+              "y": 143.4
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.28
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 368.6,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.27
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 140.8
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.275
+            }
+          },
+          "eyeDistNorm": 0.1204,
+          "eyeAngleDeg": -4.76,
+          "neckAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.45
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.54
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 263.7,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.515,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 363.5,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 0.82,
+          "poseScale": 1.06,
+          "rotation": -4.76
+        },
+        "idle": {
+          "assetId": "pet_g03_shiba_idle",
+          "petId": "g03",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 66,
+            "y": 50,
+            "width": 324,
+            "height": 422
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 220.9,
+              "y": 471.0
+            },
+            "norm": {
+              "x": 0.4315,
+              "y": 0.9199
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 255.6,
+              "y": 286.4
+            },
+            "norm": {
+              "x": 0.4993,
+              "y": 0.5593
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 312.3,
+              "y": 76.8
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.15
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 325.1,
+              "y": 151.0
+            },
+            "norm": {
+              "x": 0.635,
+              "y": 0.295
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 291.8,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.27
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 358.4,
+              "y": 133.1
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.26
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 325.1,
+              "y": 135.7
+            },
+            "norm": {
+              "x": 0.635,
+              "y": 0.265
+            }
+          },
+          "eyeDistNorm": 0.1304,
+          "eyeAngleDeg": -4.4,
+          "neckAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 225.3
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.44
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.53
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 258.6,
+              "y": 51.2
+            },
+            "norm": {
+              "x": 0.505,
+              "y": 0.1
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 358.4,
+              "y": 51.2
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.1
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 0.82,
+          "poseScale": 1.0,
+          "rotation": -4.4
+        },
+        "sleep": {
+          "assetId": "pet_g03_shiba_sleep",
+          "petId": "g03",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 69,
+            "y": 98,
+            "width": 377,
+            "height": 329
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 255.5,
+              "y": 426.0
+            },
+            "norm": {
+              "x": 0.499,
+              "y": 0.832
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 255.4,
+              "y": 262.3
+            },
+            "norm": {
+              "x": 0.4989,
+              "y": 0.5123
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 358.4,
+              "y": 184.3
+            },
+            "norm": {
+              "x": 0.7,
+              "y": 0.36
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 361.0,
+              "y": 233.0
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.455
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 327.7,
+              "y": 261.1
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.51
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 394.2,
+              "y": 261.1
+            },
+            "norm": {
+              "x": 0.77,
+              "y": 0.51
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 361.0,
+              "y": 261.1
+            },
+            "norm": {
+              "x": 0.705,
+              "y": 0.51
+            }
+          },
+          "eyeDistNorm": 0.13,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 281.6,
+              "y": 281.6
+            },
+            "norm": {
+              "x": 0.55,
+              "y": 0.55
+            }
+          },
+          "neckWidthNorm": 0.22,
+          "chestAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 327.7
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.64
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 304.6,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.595,
+              "y": 0.31
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 404.5,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.79,
+              "y": 0.31
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 0.82,
+          "poseScale": 0.928,
+          "rotation": 0.0
+        }
+      }
+    },
+    "g04": {
+      "petId": "g04",
+      "zhName": "柯基",
+      "displayScale": 0.65,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_g04_corgi_happy",
+          "petId": "g04",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 59,
+            "y": 53,
+            "width": 377,
+            "height": 386
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 232.2,
+              "y": 438.0
+            },
+            "norm": {
+              "x": 0.4535,
+              "y": 0.8555
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 275.0,
+              "y": 267.6
+            },
+            "norm": {
+              "x": 0.5371,
+              "y": 0.5227
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 117.8
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.23
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 353.3,
+              "y": 202.2
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.395
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 312.3,
+              "y": 189.4
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.37
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 394.2,
+              "y": 184.3
+            },
+            "norm": {
+              "x": 0.77,
+              "y": 0.36
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 186.9
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.365
+            }
+          },
+          "eyeDistNorm": 0.1603,
+          "eyeAngleDeg": -3.58,
+          "neckAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.56
+            }
+          },
+          "neckWidthNorm": 0.25,
+          "chestAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 332.8
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.65
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 277.7,
+              "y": 92.2
+            },
+            "norm": {
+              "x": 0.5424,
+              "y": 0.18
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 389.5,
+              "y": 92.2
+            },
+            "norm": {
+              "x": 0.7608,
+              "y": 0.18
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 1.06,
+          "rotation": -3.58
+        },
+        "idle": {
+          "assetId": "pet_g04_corgi_idle",
+          "petId": "g04",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 73,
+            "y": 50,
+            "width": 366,
+            "height": 412
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 238.5,
+              "y": 461.0
+            },
+            "norm": {
+              "x": 0.4658,
+              "y": 0.9004
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 272.6,
+              "y": 272.2
+            },
+            "norm": {
+              "x": 0.5324,
+              "y": 0.5317
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 117.8
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.23
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 353.3,
+              "y": 202.2
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.395
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 312.3,
+              "y": 189.4
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.37
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 394.2,
+              "y": 184.3
+            },
+            "norm": {
+              "x": 0.77,
+              "y": 0.36
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 186.9
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.365
+            }
+          },
+          "eyeDistNorm": 0.1603,
+          "eyeAngleDeg": -3.58,
+          "neckAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 286.7
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.56
+            }
+          },
+          "neckWidthNorm": 0.25,
+          "chestAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 332.8
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.65
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 277.7,
+              "y": 92.2
+            },
+            "norm": {
+              "x": 0.5424,
+              "y": 0.18
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 389.5,
+              "y": 92.2
+            },
+            "norm": {
+              "x": 0.7608,
+              "y": 0.18
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 1.0,
+          "rotation": -3.58
+        },
+        "sleep": {
+          "assetId": "pet_g04_corgi_sleep",
+          "petId": "g04",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 42,
+            "y": 124,
+            "width": 433,
+            "height": 266
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 254.4,
+              "y": 390.0
+            },
+            "norm": {
+              "x": 0.4969,
+              "y": 0.7617
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 264.5,
+              "y": 280.1
+            },
+            "norm": {
+              "x": 0.5166,
+              "y": 0.5471
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 363.5,
+              "y": 194.6
+            },
+            "norm": {
+              "x": 0.71,
+              "y": 0.38
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 368.6,
+              "y": 253.4
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.495
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 327.7,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.54
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 409.6,
+              "y": 271.4
+            },
+            "norm": {
+              "x": 0.8,
+              "y": 0.53
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 368.6,
+              "y": 273.9
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.535
+            }
+          },
+          "eyeDistNorm": 0.1603,
+          "eyeAngleDeg": -3.58,
+          "neckAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 312.3
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.61
+            }
+          },
+          "neckWidthNorm": 0.24,
+          "chestAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 358.4
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.7
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 305.5,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.5966,
+              "y": 0.33
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 413.3,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.8072,
+              "y": 0.33
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.27,
+          "facingDirection": "right",
+          "displayScale": 0.65,
+          "poseScale": 0.92,
+          "rotation": -3.58
+        }
+      }
+    },
+    "g05": {
+      "petId": "g05",
+      "zhName": "萨摩耶",
+      "displayScale": 1.0,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_g05_samoyed_happy",
+          "petId": "g05",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 40,
+            "y": 45,
+            "width": 422,
+            "height": 414
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 194.7,
+              "y": 458.0
+            },
+            "norm": {
+              "x": 0.3803,
+              "y": 0.8945
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 259.7,
+              "y": 255.1
+            },
+            "norm": {
+              "x": 0.5072,
+              "y": 0.4983
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 353.3,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.33
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 317.4,
+              "y": 163.8
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.32
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 389.1,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.76,
+              "y": 0.31
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 353.3,
+              "y": 161.3
+            },
+            "norm": {
+              "x": 0.69,
+              "y": 0.315
+            }
+          },
+          "eyeDistNorm": 0.1404,
+          "eyeAngleDeg": -4.09,
+          "neckAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.49
+            }
+          },
+          "neckWidthNorm": 0.28,
+          "chestAnchor": {
+            "px": {
+              "x": 337.9,
+              "y": 297.0
+            },
+            "norm": {
+              "x": 0.66,
+              "y": 0.58
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 277.7,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.5424,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 389.5,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.7608,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.051,
+          "rotation": -4.09
+        },
+        "idle": {
+          "assetId": "pet_g05_samoyed_idle",
+          "petId": "g05",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 44,
+            "y": 43,
+            "width": 388,
+            "height": 435
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 236.8,
+              "y": 477.0
+            },
+            "norm": {
+              "x": 0.4626,
+              "y": 0.9316
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 264.0,
+              "y": 286.3
+            },
+            "norm": {
+              "x": 0.5156,
+              "y": 0.5591
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 332.8,
+              "y": 87.0
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.17
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 348.2,
+              "y": 169.0
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.33
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 312.3,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.61,
+              "y": 0.31
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 384.0,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.3
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 348.2,
+              "y": 156.2
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.305
+            }
+          },
+          "eyeDistNorm": 0.1404,
+          "eyeAngleDeg": -4.09,
+          "neckAnchor": {
+            "px": {
+              "x": 322.6,
+              "y": 250.9
+            },
+            "norm": {
+              "x": 0.63,
+              "y": 0.49
+            }
+          },
+          "neckWidthNorm": 0.28,
+          "chestAnchor": {
+            "px": {
+              "x": 332.8,
+              "y": 297.0
+            },
+            "norm": {
+              "x": 0.65,
+              "y": 0.58
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 272.6,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.5324,
+              "y": 0.12
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 384.4,
+              "y": 61.4
+            },
+            "norm": {
+              "x": 0.7508,
+              "y": 0.12
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.0,
+          "rotation": -4.09
+        },
+        "sleep": {
+          "assetId": "pet_g05_samoyed_sleep",
+          "petId": "g05",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 42,
+            "y": 86,
+            "width": 427,
+            "height": 344
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 233.2,
+              "y": 430.0
+            },
+            "norm": {
+              "x": 0.4555,
+              "y": 0.8398
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 254.8,
+              "y": 260.7
+            },
+            "norm": {
+              "x": 0.4977,
+              "y": 0.5092
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 368.6,
+              "y": 184.3
+            },
+            "norm": {
+              "x": 0.72,
+              "y": 0.36
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 386.6,
+              "y": 238.1
+            },
+            "norm": {
+              "x": 0.755,
+              "y": 0.465
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 348.2,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.52
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 425.0,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.83,
+              "y": 0.52
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 386.6,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.755,
+              "y": 0.52
+            }
+          },
+          "eyeDistNorm": 0.15,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 291.8,
+              "y": 291.8
+            },
+            "norm": {
+              "x": 0.57,
+              "y": 0.57
+            }
+          },
+          "neckWidthNorm": 0.27,
+          "chestAnchor": {
+            "px": {
+              "x": 302.1,
+              "y": 337.9
+            },
+            "norm": {
+              "x": 0.59,
+              "y": 0.66
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 308.4,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.6024,
+              "y": 0.31
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 420.2,
+              "y": 158.7
+            },
+            "norm": {
+              "x": 0.8208,
+              "y": 0.31
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.28,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 0.981,
+          "rotation": 0.0
+        }
+      }
+    },
+    "g06": {
+      "petId": "g06",
+      "zhName": "边境牧羊犬",
+      "displayScale": 1.0,
+      "earType": "upright",
+      "hasBuiltInCollar": false,
+      "collarlessLayerPrefix": null,
+      "poses": {
+        "happy": {
+          "assetId": "pet_g06_bordercollie_happy",
+          "petId": "g06",
+          "pose": "happy",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 40,
+            "y": 39,
+            "width": 432,
+            "height": 435
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 207.6,
+              "y": 474.0
+            },
+            "norm": {
+              "x": 0.4054,
+              "y": 0.9258
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 277.9,
+              "y": 276.4
+            },
+            "norm": {
+              "x": 0.5427,
+              "y": 0.5397
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 71.7
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.14
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 350.7,
+              "y": 151.0
+            },
+            "norm": {
+              "x": 0.685,
+              "y": 0.295
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 317.4,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.27
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 384.0,
+              "y": 133.1
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.26
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 350.7,
+              "y": 135.7
+            },
+            "norm": {
+              "x": 0.685,
+              "y": 0.265
+            }
+          },
+          "eyeDistNorm": 0.1304,
+          "eyeAngleDeg": -4.4,
+          "neckAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 230.4
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.45
+            }
+          },
+          "neckWidthNorm": 0.24,
+          "chestAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 276.5
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.54
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 273.9,
+              "y": 46.1
+            },
+            "norm": {
+              "x": 0.535,
+              "y": 0.09
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 373.8,
+              "y": 46.1
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.09
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.0,
+          "rotation": -4.4
+        },
+        "idle": {
+          "assetId": "pet_g06_bordercollie_idle",
+          "petId": "g06",
+          "pose": "idle",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 60,
+            "y": 39,
+            "width": 371,
+            "height": 435
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 227.5,
+              "y": 473.0
+            },
+            "norm": {
+              "x": 0.4444,
+              "y": 0.9238
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 274.9,
+              "y": 281.1
+            },
+            "norm": {
+              "x": 0.5369,
+              "y": 0.5491
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 71.7
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.14
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 350.7,
+              "y": 153.6
+            },
+            "norm": {
+              "x": 0.685,
+              "y": 0.3
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 317.4,
+              "y": 138.2
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.27
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 384.0,
+              "y": 133.1
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.26
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 350.7,
+              "y": 135.7
+            },
+            "norm": {
+              "x": 0.685,
+              "y": 0.265
+            }
+          },
+          "eyeDistNorm": 0.1304,
+          "eyeAngleDeg": -4.4,
+          "neckAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 235.5
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.46
+            }
+          },
+          "neckWidthNorm": 0.24,
+          "chestAnchor": {
+            "px": {
+              "x": 327.7,
+              "y": 281.6
+            },
+            "norm": {
+              "x": 0.64,
+              "y": 0.55
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 273.9,
+              "y": 46.1
+            },
+            "norm": {
+              "x": 0.535,
+              "y": 0.09
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 373.8,
+              "y": 46.1
+            },
+            "norm": {
+              "x": 0.73,
+              "y": 0.09
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 1.0,
+          "rotation": -4.4
+        },
+        "sleep": {
+          "assetId": "pet_g06_bordercollie_sleep",
+          "petId": "g06",
+          "pose": "sleep",
+          "canvasSize": {
+            "width": 512,
+            "height": 512
+          },
+          "visibleBoundingBox": {
+            "x": 35,
+            "y": 131,
+            "width": 444,
+            "height": 253
+          },
+          "groundAnchor": {
+            "px": {
+              "x": 236.4,
+              "y": 383.0
+            },
+            "norm": {
+              "x": 0.4616,
+              "y": 0.748
+            }
+          },
+          "bodyCenter": {
+            "px": {
+              "x": 252.0,
+              "y": 273.6
+            },
+            "norm": {
+              "x": 0.4923,
+              "y": 0.5343
+            }
+          },
+          "headAnchor": {
+            "px": {
+              "x": 378.9,
+              "y": 199.7
+            },
+            "norm": {
+              "x": 0.74,
+              "y": 0.39
+            }
+          },
+          "headCenter": {
+            "px": {
+              "x": 384.0,
+              "y": 248.3
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.485
+            }
+          },
+          "eyeLeft": {
+            "px": {
+              "x": 348.2,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.68,
+              "y": 0.52
+            }
+          },
+          "eyeRight": {
+            "px": {
+              "x": 419.8,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.82,
+              "y": 0.52
+            }
+          },
+          "eyeAnchor": {
+            "px": {
+              "x": 384.0,
+              "y": 266.2
+            },
+            "norm": {
+              "x": 0.75,
+              "y": 0.52
+            }
+          },
+          "eyeDistNorm": 0.14,
+          "eyeAngleDeg": 0.0,
+          "neckAnchor": {
+            "px": {
+              "x": 307.2,
+              "y": 297.0
+            },
+            "norm": {
+              "x": 0.6,
+              "y": 0.58
+            }
+          },
+          "neckWidthNorm": 0.24,
+          "chestAnchor": {
+            "px": {
+              "x": 317.4,
+              "y": 343.0
+            },
+            "norm": {
+              "x": 0.62,
+              "y": 0.67
+            }
+          },
+          "earLeft": {
+            "px": {
+              "x": 325.1,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.635,
+              "y": 0.34
+            }
+          },
+          "earRight": {
+            "px": {
+              "x": 425.0,
+              "y": 174.1
+            },
+            "norm": {
+              "x": 0.83,
+              "y": 0.34
+            }
+          },
+          "earType": "upright",
+          "headWidthNorm": 0.25,
+          "facingDirection": "right",
+          "displayScale": 1.0,
+          "poseScale": 0.92,
+          "rotation": 0.0
+        }
+      }
+    }
+  }
+}
