@@ -4,9 +4,11 @@
 
 > 「在我睡着时，对方来过这个家；等我醒来打开它，能真切感受到 TA 留下的痕迹与期待。」
 
-> **当前仓库状态（2026-12-26）**：V2.2.1 · **慢慢成为一家人（方案 B 温馨慢养，`schemaVersion = 4`）** 已在 V2.2 基础上完成本地开发、120 天确定性模拟、访客热区修复与全量验收（`validate:assets:v22` PASS、`typecheck` 0 错误、Vitest **73/73**、V2.2.1 Chromium CDP E2E **46/46**），**停在本地等待实际试玩确认**。未连接线上 Supabase、未执行 SQL 迁移、未 commit/push、未部署。
+> **当前仓库状态（2026-12-26 · 分支 `release/v2.2.1-cloud`）**：**V2.2.1 云端上线候选版（Cloud RC，`schemaVersion = 4`）** 已在冻结基线 `6e99ec3` 上完成前端云端契约/仓库/Store 接入、正式增量迁移 SQL（`0007..0015`）与静态检查、受控单房重置脚本（`supabase/admin/`）、纯函数共享接礼物服务端校验器与 Edge Function（`verify-catch-run`）、统一 PWA/CI/生产构建审计。**当前仅在本地完成代码与静态/协议模拟验证，尚未 `git push`、尚未在远程 Supabase 执行 SQL、尚未部署 Edge Function 或 GitHub Pages。**
 >
-> V2.2.1 慢养报告与试玩地址见 [docs/V2.2.1_PET_PACING.md](docs/V2.2.1_PET_PACING.md)；V2.2 试玩与测试报告见 [docs/V2.2_LOCAL_PLAY.md](docs/V2.2_LOCAL_PLAY.md) / [docs/V2.2_LOCAL_TEST_REPORT.md](docs/V2.2_LOCAL_TEST_REPORT.md)；非执行态云端合同（含 §8 V2.2.1 约束）见 [docs/V2.2_BACKEND_CONTRACT.md](docs/V2.2_BACKEND_CONTRACT.md)。
+> 云端文档索引：[架构说明](docs/V2.2.1_CLOUD_ARCHITECTURE.md) · [功能矩阵（73 项）](docs/V2.2.1_CLOUD_FEATURE_MATRIX.md) · [连接器执行提示词](docs/V2.2.1_CLOUD_EXECUTION_PROMPT.md) · [部署手册](docs/V2.2.1_PRODUCTION_DEPLOYMENT.md) · [数据库迁移](docs/V2.2.1_DATABASE_MIGRATION.md) · [安全审阅](docs/V2.2.1_SECURITY_REVIEW.md) · [备份与回滚](docs/V2.2.1_BACKUP_AND_ROLLBACK.md) · [真机验收清单](docs/V2.2.1_REAL_DEVICE_CHECKLIST.md) · [Cloud RC 测试报告](docs/V2.2.1_CLOUD_TEST_REPORT.md)。
+>
+> 本地离线试玩参考：[V2.2.1 慢养报告](docs/V2.2.1_PET_PACING.md) · [V2.2 试玩指南](docs/V2.2_LOCAL_PLAY.md) · [V2.2 本地报告](docs/V2.2_LOCAL_TEST_REPORT.md)。
 
 ---
 
@@ -102,12 +104,17 @@ npm run build
 # 预览生产构建产物
 npm run preview
 
-# V2.1 本地离线资产校验 / 测试 / 构建 / 预览
+# V2.1 / V2.2 / V2.2.1 本地离线资产校验 / 测试 / 构建 / 预览
 npm run validate:assets:v2
+npm run validate:assets:v22
 npm run test:local
 npm run build:local
 npm run preview:local
 npm run dev:local
+
+# V2.2.1 云端静态审计（不连远程 DB/网络）
+node scripts/cloud/verify-sql-static.mjs
+node scripts/cloud/audit-prod-build.mjs dist-offline
 ```
 
 ---
@@ -155,6 +162,15 @@ npm run dev:local
 - [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)：Supabase 建库、SQL、RLS、匿名登录与邀请链接运维指南
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)：GitHub Pages 自动部署、PWA 缓存更新与真机检查指南
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md)：V1 自动化测试、多视口、4 浏览器真实云端联调与 PWA 验证报告（历史）
+- [docs/V2.2.1_CLOUD_ARCHITECTURE.md](docs/V2.2.1_CLOUD_ARCHITECTURE.md)：V2.2.1 云端隔离、能力门控、同步、脱敏缓存与接礼物校验架构
+- [docs/V2.2.1_CLOUD_FEATURE_MATRIX.md](docs/V2.2.1_CLOUD_FEATURE_MATRIX.md)：V2.2.1 73 项全量业务功能云端对照矩阵
+- [docs/V2.2.1_CLOUD_EXECUTION_PROMPT.md](docs/V2.2.1_CLOUD_EXECUTION_PROMPT.md)：供 GitHub / Supabase 连接器智能体使用的发布执行提示词
+- [docs/V2.2.1_PRODUCTION_DEPLOYMENT.md](docs/V2.2.1_PRODUCTION_DEPLOYMENT.md)：Staging → 备份 → 生产迁移 → Edge Function → Pages 分步部署手册
+- [docs/V2.2.1_DATABASE_MIGRATION.md](docs/V2.2.1_DATABASE_MIGRATION.md)：正式增量迁移 `0007..0015` 说明
+- [docs/V2.2.1_SECURITY_REVIEW.md](docs/V2.2.1_SECURITY_REVIEW.md)：RLS、私密表隔离、Realtime 与小游戏反作弊安全审阅
+- [docs/V2.2.1_BACKUP_AND_ROLLBACK.md](docs/V2.2.1_BACKUP_AND_ROLLBACK.md)：备份、受控单房重置与无损回滚方案
+- [docs/V2.2.1_REAL_DEVICE_CHECKLIST.md](docs/V2.2.1_REAL_DEVICE_CHECKLIST.md)：iOS / Android PWA 与桌面真机跨时区验收清单
+- [docs/V2.2.1_CLOUD_TEST_REPORT.md](docs/V2.2.1_CLOUD_TEST_REPORT.md)：V2.2.1 Cloud RC 验证报告（明确区分本地模拟与未执行真实云端项）
 - [docs/V2.2.1_PET_PACING.md](docs/V2.2.1_PET_PACING.md)：V2.2.1 慢慢成为一家人（方案 B 温馨慢养）规则、模拟、验收与试玩地址
 - [docs/V2.2_LOCAL_PLAY.md](docs/V2.2_LOCAL_PLAY.md)：V2.2 本地试玩、关闭与重置方法
 - [docs/V2.2_LOCAL_TEST_REPORT.md](docs/V2.2_LOCAL_TEST_REPORT.md)：V2.2 本地验证与 147/147 E2E 测试报告

@@ -85,4 +85,16 @@
 - [x] **亲密度经济与成长档案**：每宠全家共享上海 `06:00` 每日上限 `+8`、6 阶段文案、6 类唯一永久里程碑与信箱合并「收入档案」、诚实无历史标注
 - [x] **独立离线命名空间与迁移**：`casa-manana-v221-offline-db` + `casa-manana-v221-offline-webp-v1`（自动清理 V1/V2.1/V2.2 旧缓存）；支持 `schemaVersion 1/2/3 → 4` 可选副本幂等升级
 - [x] **访客热区修复**：`ScenePropsLayer` 收紧访客热区（右缘 `<= 611 < 615` CN 清晨篮），`PetSpriteLayer` 增加门口避让区（半径 `135`）避免已入住宠物遮挡
+- [x] **厨房拱窗天色同步（方案 1）**：`WindowSkyLayer` 使厨房小拱窗与大窗、后门保持同一视角昼夜季节，校准 6 格 `ARCH_WINDOW_LAYOUT` 消除漏边，已实测通过
 - [x] **最终验证**：`validate:assets:v22` PASS、`typecheck` 0 错误、Vitest **10/10 文件 73/73 PASS**（120 天模拟：双人常规 **Day 83** 集齐、高频 **Day 78**、单人 6/12）、`build:local` PASS（88 precache / 3346.19 KiB）、Chromium CDP E2E **46/46 PASS**（`4188` 35/35 + `5190` 11/11，详见 `docs/V2.2.1_PET_PACING.md`）
+
+## V2.2.1 Cloud RC · 云端适配候选版（✅ 本地分支完成，待 Staging 真库联调与发布；未推送/未部署）
+
+- [x] **本地基线冻结**：独立分支 `release/v2.2.1-cloud`（基线 `6e99ec3`，源自 `origin/main` `2c7239e`）
+- [x] **云端契约、仓库与状态机**：新增 `src/types/cloud.ts`、`src/services/supabase/v221RpcContract.ts`（83 客户端 RPC + 1 `service_role_only`），完整接线 `SupabaseGameRepository`（动态 `rpc_get_backend_capabilities()` 门控、单调 `stateVersion`、最小化 Realtime `{version, ts}`、脱敏只读离线缓存、缺配置硬拦截禁静默回退本地）
+- [x] **正式增量数据库迁移与管理脚本**：新增 `supabase/migrations/0007..0015`（`0001..0006` 零改动，48 新表、116 函数 `search_path` + `REVOKE ALL`、84/84 RPC 1:1 对齐）、`supabase/admin/` 独立单房重置工具、`supabase/tests/v221_cloud_db_checks.sql` 及 `scripts/cloud/verify-sql-static.mjs`（11/11 PASS，0 warnings）
+- [x] **服务端接礼物回放校验**：抽取零依赖纯引擎 `catchGameCore.ts`（与 `supabase/functions/verify-catch-run/catchGameCore.ts` 字节完全一致），完成 `verify-catch-run` Edge Function 及 `supabase/config.toml.example`，并接通 `App.tsx` 与 `CatchGameModal` `requireServerRun`
+- [x] **统一 PWA、CI 与构建审计**：生产与离线构建均剔除废弃配饰/参考资产（修复 `--outDir` 清理漏项）、新增 `scripts/cloud/audit-prod-build.mjs`、升级 `.github/workflows/deploy.yml`（新增 CI 检查与部署前环境变量/私钥防线）、完善 `CloudStatusBanner`、`PwaUpdateNotice`（`deferUpdate` 保护对局与同步）与防 `?seat=` 伪造 `OnboardingGate`
+- [x] **本地验证门禁（方案 A）**：`validate:assets:v22` PASS、`typecheck` 0 错误、`verify-sql-static.mjs` **11/11 PASS**、`npm test` & `npm run test:local` **12/12 文件 91/91 PASS**、3 种构建（离线/缺配置/模拟生产）审计全 PASS、轻量 Chromium 冒烟 **4/4 PASS**（详见 `docs/V2.2.1_CLOUD_TEST_REPORT.md`）
+- [x] **上线运维与交接文档**：新增 `V2.2.1_CLOUD_FEATURE_MATRIX.md`、`V2.2.1_CLOUD_ARCHITECTURE.md`、`V2.2.1_DATABASE_MIGRATION.md`、`V2.2.1_SECURITY_REVIEW.md`、`V2.2.1_BACKUP_AND_ROLLBACK.md`、`V2.2.1_PRODUCTION_DEPLOYMENT.md`、`V2.2.1_REAL_DEVICE_CHECKLIST.md`、`V2.2.1_CLOUD_EXECUTION_PROMPT.md` 及 `V2.2.1_CLOUD_TEST_REPORT.md`
+- [ ] **尚未执行（严禁虚标）**：重型本地 HTTP Supabase 协议 Mock 7 场景双浏览器 E2E（方案 A 跳过）、隔离 Staging PostgreSQL 迁移与 RLS 实跑、Deno `deno check` 与 Edge Function 部署、真实 GitHub Pages 推送部署、iOS/Android 真机 PWA 验收
