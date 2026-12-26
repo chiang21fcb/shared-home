@@ -30,11 +30,17 @@ import {
   type CatchGamePhase,
   type CatchGameRunSummary,
   type CatchGameState,
+  type CatchInputEvent,
   type CatchMoveDirection,
 } from '@/game/v22/catchGameEngine';
 import '@/styles/catchGame.css';
 
 export type CatchLocale = 'zh-CN' | 'es-CL';
+
+/** Completed run summary enriched with optional `inputEvents` alias matching replay verifier contract. */
+export type CatchGameRunSummaryWithReplay = CatchGameRunSummary & {
+  inputEvents: CatchInputEvent[];
+};
 
 export interface CatchGameChallengeInput {
   challengeId: string;
@@ -211,12 +217,21 @@ export interface CatchGameModalProps {
   partnerBest?: number | null;
   activeChallenge?: CatchGameChallengeInput | null;
   forcedSeed?: number;
+  issuedRun?: { runId: string; seed: number; rulesVersion: string } | null;
+  requireServerRun?: boolean;
+  onRequestRun?: (
+    mode: CatchGameMode,
+    challengeId?: string | null
+  ) =>
+    | { runId: string; seed: number; rulesVersion: string }
+    | null
+    | Promise<{ runId: string; seed: number; rulesVersion: string } | null>;
   debugShowHitboxes?: boolean;
   reducedMotion?: boolean;
   vibrationEnabled?: boolean;
   autoStartMode?: CatchGameMode;
-  onFinishRun?: (run: CatchGameRunSummary) => void;
-  onSendChallenge?: (run: CatchGameRunSummary) => void | boolean | Promise<void | boolean>;
+  onFinishRun?: (run: CatchGameRunSummaryWithReplay) => void;
+  onSendChallenge?: (run: CatchGameRunSummaryWithReplay) => void | boolean | Promise<void | boolean>;
   onClose?: () => void;
   labels?: Partial<CatchGameLabels>;
   className?: string;
@@ -271,6 +286,9 @@ export const CatchGameModal: React.FC<CatchGameModalProps> = ({
   partnerBest = null,
   activeChallenge = null,
   forcedSeed,
+  issuedRun = null,
+  requireServerRun = false,
+  onRequestRun,
   debugShowHitboxes = false,
   reducedMotion,
   vibrationEnabled = false,
@@ -307,7 +325,7 @@ export const CatchGameModal: React.FC<CatchGameModalProps> = ({
   const lastHudSyncMsRef = useRef<number>(0);
 
   const [hud, setHud] = useState<HudSnapshot>(() => toHudSnapshot(engineRef.current));
-  const [summary, setSummary] = useState<CatchGameRunSummary | null>(null);
+  const [summary, setSummary] = useState<CatchGameRunSummaryWithReplay | null>(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [challengeStatus, setChallengeStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [liveMsg, setLiveMsg] = useState('');
@@ -655,17 +673,27 @@ export const CatchGameModal: React.FC<CatchGameModalProps> = ({
     clearTargetX(engineRef.current);
   }, []);
 
-  const startRun = useCallback(
-    (mode: CatchGameMode) => {
+  const applyStartRun = useCallback(
+    (
+      mode: CatchGameMode,
+      effectiveIssued: { runId: string; seed: number; rulesVersion: string } | null
+    ) => {
       const isChallenge = mode === 'challenge' && activeChallenge !== null;
-      const seed = isChallenge
-        ? activeChallenge.seed
-        : forcedSeed !== undefined
-          ? forcedSeed
-          : generateRandomCatchSeed();
-      const rulesVersion = isChallenge ? activeChallenge.rulesVersion : CATCH_RULES_VERSION;
+      const seed = effectiveIssued
+        ? effectiveIssued.seed
+        : isChallenge
+          ? activeChallenge.seed
+          : forcedSeed !== undefined
+            ? forcedSeed
+            : generateRandomCatchSeed();
+      const rulesVersion = effectiveIssued
+        ? effectiveIssued.rulesVersion
+        : isChallenge
+          ? activeChallenge.rulesVersion
+          : CATCH_RULES_VERSION;
       const nextState = createCatchGameState({
         mode: isChallenge ? 'challenge' : 'free',
+        runId: effectiveIssued?.runId,
         seed,
         rulesVersion,
         challengeId: isChallenge ? activeChallenge.challengeId : null,
@@ -686,6 +714,36 @@ export const CatchGameModal: React.FC<CatchGameModalProps> = ({
       modalRef.current?.focus({ preventScroll: true });
     },
     [activeChallenge, clearAllInputs, drawFrame, forcedSeed, personalBest, syncDomDataHooks, t.ariaStarted]
+  );
+
+  const startRun = useCallback(
+    (mode: CatchGameMode) => {
+      const isChallenge = mode === 'challenge' && activeChallenge !== null;
+      if (!onRequestRun) {
+        if (requireServerRun && !issuedRun) {
+          return;
+        }
+        applyStartRun(mode, issuedRun);
+        return;
+      }
+      Promise.resolve(
+        onRequestRun(isChallenge ? 'challenge' : 'free', isChallenge ? activeChallenge.challengeId : null)
+      )
+        .then((requested) => {
+          const effective = requested ?? issuedRun;
+          if (requireServerRun && !effective) {
+            return;
+          }
+          applyStartRun(mode, effective);
+        })
+        .catch(() => {
+          if (requireServerRun && !issuedRun) {
+            return;
+          }
+          applyStartRun(mode, issuedRun);
+        });
+    },
+    [activeChallenge, applyStartRun, issuedRun, onRequestRun, requireServerRun]
   );
 
   // Optional auto-start prop (for direct cartridge launch or E2E)
@@ -871,8 +929,12 @@ export const CatchGameModal: React.FC<CatchGameModalProps> = ({
           setLiveMsg(t.ariaStarted);
         }
         if (events.finished) {
-          const finalSummary = buildCatchRunSummary(state);
-          if (finalSummary) {
+          const baseSummary = buildCatchRunSummary(state);
+          if (baseSummary) {
+            const finalSummary: CatchGameRunSummaryWithReplay = {
+              ...baseSummary,
+              inputEvents: baseSummary.inputLog.map((e) => ({ ...e })),
+            };
             setSummary(finalSummary);
             setLiveMsg(t.ariaFinished.replace('{score}', String(finalSummary.score)));
             if (!finishedReportedRef.current.has(finalSummary.runId)) {

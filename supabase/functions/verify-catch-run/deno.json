@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "lib": ["deno.window", "ES2022"]
+  },
+  "imports": {}
+}

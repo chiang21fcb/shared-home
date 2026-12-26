@@ -1,0 +1,14 @@
+# Example Supabase CLI configuration for Casa Mañana V2.2.1 cloud deployment.
+# Copy to supabase/config.toml locally only when configuring your own Supabase project.
+# Never commit real project IDs, API keys, service_role secrets, or invite tokens.
+
+project_id = "your-project-ref-placeholder"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[functions.verify-catch-run]
+# Enforce JWT verification at the Edge gateway in addition to in-function auth checks.
+verify_jwt = true
