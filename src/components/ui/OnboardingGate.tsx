@@ -39,7 +39,7 @@ export const OnboardingGate: React.FC<OnboardingGateProps> = ({
         : detectBrowserPreferredLocale()
   );
 
-  // Cloud Mode with verified invite link: confirm ONLY the authorized seat!
+  // Cloud Mode: strictly invite-bound seat ONLY — never read ?seat= or expose arbitrary seat switching!
   if (storageMode === 'supabase') {
     const invitedSeat = invitePreview?.valid ? invitePreview.playerId ?? null : null;
     const activeLocale: Locale = invitedSeat
@@ -166,6 +166,9 @@ export const OnboardingGate: React.FC<OnboardingGateProps> = ({
               >
                 {busy ? '…' : t(activeLocale, 'cloud.inviteSubmit')}
               </button>
+              <div style={{ fontSize: 11.5, color: '#7D6351', textAlign: 'center', lineHeight: 1.45 }}>
+                {t(activeLocale, 'cloud.noSeatSpoofHint')}
+              </div>
             </>
           )}
         </div>

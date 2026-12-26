@@ -20,6 +20,10 @@ import { PetDetailDrawer } from '@/components/pets/PetDetailDrawer';
 import { SettingsDrawer } from '@/components/ui/SettingsDrawer';
 import { PawNoteDrawer } from '@/components/ui/PawNoteDrawer';
 import { PwaUpdateNotice } from '@/components/ui/PwaUpdateNotice';
+import {
+  CloudMissingConfigScreen,
+  CloudStatusBanner,
+} from '@/components/ui/CloudStatusBanner';
 import { GoodsWarehouseDrawer } from '@/components/v22/GoodsWarehouseDrawer';
 import { HomeGoodInteractDrawer } from '@/components/v22/HomeGoodInteractDrawer';
 import { WeatherEffectOverlay } from '@/components/v22/WeatherEffectOverlay';
@@ -37,7 +41,7 @@ import { toCatchRunInput, type CatchGameRunSummary } from '@/game/v22/catchGameE
 import { getPetDisplayName } from '@/game/pets/petEngine';
 import { formatClockTime } from '@/services/time/gameClock';
 import { useGameStore } from '@/stores/useGameStore';
-import { pickText, t } from '@/i18n';
+import { pickText, t, type MessageKey } from '@/i18n';
 import type {
   IngredientId,
   MugDrinkId,
@@ -118,10 +122,21 @@ export const App: React.FC = () => {
     mailboxPopping,
     toasts,
     isOffline,
+    cloudState,
+    cloudConfigMissing,
+    cloudPendingWrites,
+    cloudCapabilities,
+    cloudRetrySync,
   } = store;
 
+  const isCloudMode = store.repository.mode === 'supabase';
   const bothOnline = presence.bothOnline || devForceBothOnline;
-  const v2Enabled = store.repository.supportsV2 === true;
+  // Touch cloudCapabilities so React re-renders as soon as dynamic capability negotiation resolves.
+  const v2Enabled = isCloudMode
+    ? Boolean(cloudCapabilities?.supportsV2)
+    : store.repository.supportsV2 === true;
+  const deferPwaUpdate =
+    activeDrawer === 'catch_game' || cloudPendingWrites > 0 || cloudState === 'syncing';
   const currentMember = seat && snapshot ? snapshot.members[seat] : null;
   const dayCount = snapshot ? (worldTime.epochMs - snapshot.createdAt) / (24 * 60 * 60 * 1000) : 0;
   const autoMap = dayCount < 3;
@@ -410,11 +425,20 @@ export const App: React.FC = () => {
     };
   }, [pendingCatchChallenge, locale]);
 
+  if (cloudConfigMissing) {
+    return (
+      <CloudMissingConfigScreen
+        locale={locale}
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+
   if (!initialized) {
     return (
       <div className="home-shell is-day" style={{ alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: '#5C4332' }}>
-          {store.repository.mode === 'supabase'
+          {isCloudMode
             ? t(locale, 'cloud.checking')
             : `${t(locale, 'app.name')} · …`}
         </div>
@@ -425,6 +449,13 @@ export const App: React.FC = () => {
   if (!seat || !snapshot) {
     return (
       <>
+        {isCloudMode && (
+          <CloudStatusBanner
+            cloudState={cloudState}
+            locale={locale}
+            onRetry={() => void cloudRetrySync()}
+          />
+        )}
         <OnboardingGate
           storageMode={store.repository.mode}
           pendingInviteToken={store.pendingInviteToken}
@@ -435,7 +466,7 @@ export const App: React.FC = () => {
           onRedeemInvite={(token) => void store.redeemPendingInvite(token)}
           onPreviewManualToken={(raw) => void store.previewManualInvite(raw)}
         />
-        <PwaUpdateNotice locale={locale} />
+        <PwaUpdateNotice locale={locale} deferUpdate={deferPwaUpdate} />
       </>
     );
   }
@@ -608,7 +639,9 @@ export const App: React.FC = () => {
             return res;
           })
         : store.recordCatchRun(runInput).then((res) => {
-            if (res.ok && res.data?.starAwarded) {
+            if (!res.ok && res.errorKey) {
+              store.pushToast(t(locale, res.errorKey), 'gentle');
+            } else if (res.ok && res.data?.starAwarded) {
               store.pushToast(
                 pickText({ 'zh-CN': '✨ 获得 1 颗圣诞树星星！', 'es-CL': '✨ ¡Ganaste 1 estrella para el árbol!' }, locale),
                 'celebrate'
@@ -706,6 +739,15 @@ export const App: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {/* Gentle Cloud Connection Banner (hidden when healthy connected or in offline local mode) */}
+      {isCloudMode && (
+        <CloudStatusBanner
+          cloudState={cloudState}
+          locale={locale}
+          onRetry={() => void cloudRetrySync()}
+        />
+      )}
 
       {/* Gentle Floating Toasts */}
       {toasts.length > 0 && (
@@ -1160,6 +1202,24 @@ export const App: React.FC = () => {
           partnerBest={snapshot.catchGame.personalBest[partnerId] ?? null}
           activeChallenge={activeCatchChallengeInput}
           forcedSeed={catchForcedSeed ?? undefined}
+          requireServerRun={isCloudMode}
+          onRequestRun={
+            isCloudMode
+              ? async (_mode, challengeId) => {
+                  const res = await store.startCatchRun(challengeId ?? null);
+                  if (!res.ok || !res.runId || !res.seed || !res.rulesVersion) {
+                    const key = (res.errorKey ?? 'error.catchInvalidRun') as MessageKey;
+                    store.pushToast(t(locale, key), 'gentle');
+                    return null;
+                  }
+                  return {
+                    runId: res.runId,
+                    seed: res.seed,
+                    rulesVersion: res.rulesVersion,
+                  };
+                }
+              : undefined
+          }
           debugShowHitboxes={catchDebugShowHitboxes}
           reducedMotion={prefersReducedMotion}
           onFinishRun={handleFinishCatchRun}
@@ -1262,8 +1322,8 @@ export const App: React.FC = () => {
         </>
       )}
 
-      {/* Gentle PWA update prompt (appears only when a fresh deployed build is ready) */}
-      <PwaUpdateNotice locale={locale} />
+      {/* Gentle PWA update prompt (appears only when a fresh build is ready & safe to reload) */}
+      <PwaUpdateNotice locale={locale} deferUpdate={deferPwaUpdate} />
 
       {/* DEV-only Timezone & Gameplay Debugger (lazy loaded, stripped in production build!) */}
       {DevTimezonePanel && (

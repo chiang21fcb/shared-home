@@ -12,9 +12,12 @@ export default defineConfig(({ mode }) => {
     : process.env.VITE_BASE_PATH?.trim() || './';
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   const pwaScope = base === './' ? './' : base;
-  const webpCacheName = isOffline ? 'casa-manana-v221-offline-webp-v1' : 'shared-home-webp-v2';
+  const webpCacheName = isOffline
+    ? 'casa-manana-v221-offline-webp-v1'
+    : 'casa-manana-v221-cloud-webp-v1';
 
   const outDir = isOffline ? 'dist-offline' : 'dist';
+  let resolvedOutDir = outDir;
 
   return {
     base,
@@ -27,30 +30,33 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
-      // Remove retired V2.1 accessory/scarf/no-collar sprites from offline build output only
-      // (never mutates read-only source assets in public/assets/).
-      ...(isOffline
-        ? [
-            {
-              name: 'exclude-retired-v21-accessories',
-              closeBundle() {
-                const absOut = path.resolve(__dirname, outDir);
-                const accDir = path.join(absOut, 'assets', 'accessories');
-                if (fs.existsSync(accDir)) {
-                  fs.rmSync(accDir, { recursive: true, force: true });
-                }
-                const layersDir = path.join(absOut, 'assets', 'layers');
-                if (fs.existsSync(layersDir)) {
-                  for (const entry of fs.readdirSync(layersDir)) {
-                    if (entry.startsWith('acc_') || entry.includes('_nocollar')) {
-                      fs.rmSync(path.join(layersDir, entry), { force: true });
-                    }
-                  }
-                }
-              },
-            },
-          ]
-        : []),
+      // Remove retired V2.1 accessory/scarf/no-collar sprites from ALL build outputs
+      // (both offline and cloud prod; never mutates read-only source assets in public/assets/).
+      {
+        name: 'exclude-retired-v21-accessories',
+        configResolved(cfg) {
+          resolvedOutDir = cfg.build.outDir || outDir;
+        },
+        closeBundle() {
+          const absOut = path.resolve(__dirname, resolvedOutDir);
+          const accDir = path.join(absOut, 'assets', 'accessories');
+          if (fs.existsSync(accDir)) {
+            fs.rmSync(accDir, { recursive: true, force: true });
+          }
+          const layersDir = path.join(absOut, 'assets', 'layers');
+          if (fs.existsSync(layersDir)) {
+            for (const entry of fs.readdirSync(layersDir)) {
+              if (entry.startsWith('acc_') || entry.includes('_nocollar')) {
+                fs.rmSync(path.join(layersDir, entry), { force: true });
+              }
+            }
+          }
+          const refPetsDir = path.join(absOut, 'assets', 'ref_pets_check');
+          if (fs.existsSync(refPetsDir)) {
+            fs.rmSync(refPetsDir, { recursive: true, force: true });
+          }
+        },
+      },
       VitePWA({
         registerType: 'prompt',
         injectRegister: 'auto',
@@ -75,7 +81,7 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           cleanupOutdatedCaches: true,
-          importScripts: isOffline ? ['sw-offline-cleanup.js'] : [],
+          importScripts: ['sw-offline-cleanup.js'],
           globPatterns: [
             '**/*.{js,css,html,svg,png}',
             'assets/bg/*.webp',
@@ -90,45 +96,38 @@ export default defineConfig(({ mode }) => {
             'assets/layers/obj_pot_steam.webp',
             'assets/layers/obj_pot_sparkles.webp',
             'assets/v21/obj_parcel_gift.webp',
-            // V2.2 offline home goods, festive essentials & catch game assets
-            ...(isOffline
-              ? [
-                  'assets/v22/goods/*.webp',
-                  'assets/v22/decor/*.webp',
-                  'assets/v22/fest/winter_garland.webp',
-                  'assets/v22/fest/winter_wreath.webp',
-                  'assets/v22/fest/winter_tree_1.webp',
-                  'assets/v22/fest/sock_*.webp',
-                  'assets/v22/wrap/*.webp',
-                  'assets/v22/catch/*.webp',
-                ]
-              : []),
+            // V2.2 home goods, festive essentials & catch game first-paint assets (offline & cloud)
+            'assets/v22/goods/*.webp',
+            'assets/v22/decor/*.webp',
+            'assets/v22/fest/winter_garland.webp',
+            'assets/v22/fest/winter_wreath.webp',
+            'assets/v22/fest/winter_tree_1.webp',
+            'assets/v22/fest/sock_*.webp',
+            'assets/v22/wrap/*.webp',
+            'assets/v22/catch/*.webp',
           ],
-          globIgnores: isOffline
-            ? [
-                'assets/accessories/**',
-                'assets/layers/acc_*',
-                'assets/layers/*_nocollar*',
-              ]
-            : [],
+          globIgnores: [
+            'assets/accessories/**',
+            'assets/layers/acc_*',
+            'assets/layers/*_nocollar*',
+            'assets/ref_pets_check/**',
+          ],
           navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/\/rest\//, /\/auth\//, /\/realtime\//],
+          navigateFallbackDenylist: [/\/rest\//, /\/auth\//, /\/realtime\//, /\/functions\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
               handler: 'NetworkOnly',
             },
             {
-              // Branch outside the function because Workbox serializes urlPattern.toString() into sw.js.
-              urlPattern: isOffline
-                ? ({ request, url }) =>
-                    request.destination === 'image' &&
-                    url.pathname.endsWith('.webp') &&
-                    !url.pathname.includes('/assets/accessories/') &&
-                    !url.pathname.includes('/assets/layers/acc_') &&
-                    !url.pathname.includes('nocollar')
-                : ({ request, url }) =>
-                    request.destination === 'image' && url.pathname.endsWith('.webp'),
+              // Pure self-contained function (no outer closure variables) because Workbox
+              // serializes urlPattern.toString() verbatim into sw.js.
+              urlPattern: ({ request, url }) =>
+                request.destination === 'image' &&
+                url.pathname.endsWith('.webp') &&
+                !url.pathname.includes('/assets/accessories/') &&
+                !url.pathname.includes('/assets/layers/acc_') &&
+                !url.pathname.includes('nocollar'),
               handler: 'CacheFirst',
               options: {
                 cacheName: webpCacheName,

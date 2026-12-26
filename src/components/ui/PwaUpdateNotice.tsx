@@ -5,9 +5,14 @@ import type { Locale } from '@/types/game';
 
 interface PwaUpdateNoticeProps {
   locale: Locale;
+  /** When true (e.g. active 45s catch game or cloud write/sync in flight), defer showing the reload banner. */
+  deferUpdate?: boolean;
 }
 
-export const PwaUpdateNotice: React.FC<PwaUpdateNoticeProps> = ({ locale }) => {
+export const PwaUpdateNotice: React.FC<PwaUpdateNoticeProps> = ({
+  locale,
+  deferUpdate = false,
+}) => {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
@@ -24,7 +29,7 @@ export const PwaUpdateNotice: React.FC<PwaUpdateNoticeProps> = ({ locale }) => {
     },
   });
 
-  if (!needRefresh) return null;
+  if (!needRefresh || deferUpdate) return null;
 
   return (
     <div
@@ -56,7 +61,10 @@ export const PwaUpdateNotice: React.FC<PwaUpdateNoticeProps> = ({ locale }) => {
           type="button"
           className="story-btn primary"
           style={{ padding: '6px 11px', fontSize: 12 }}
-          onClick={() => void updateServiceWorker(true)}
+          disabled={deferUpdate}
+          onClick={() => {
+            if (!deferUpdate) void updateServiceWorker(true);
+          }}
         >
           {t(locale, 'settings.refreshNow')}
         </button>

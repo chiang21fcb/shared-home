@@ -1,21 +1,23 @@
-name: Deploy Shared Home to GitHub Pages
+name: CI & Deploy Shared Home to GitHub Pages
+
+# IMPORTANT: Database migrations (supabase/migrations/*) are strictly separated from
+# GitHub Pages deployment and are NEVER executed automatically by this workflow.
 
 on:
   push:
-    branches: ['main']
+    branches: ['**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
+  group: 'pages-${{ github.ref }}'
   cancel-in-progress: false
 
 jobs:
-  build-and-test:
+  ci-check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,20 +38,71 @@ jobs:
       - name: Run Vitest unit tests
         run: npm test
 
-      - name: Build production PWA bundle for GitHub Pages
+      - name: Validate V2.2 official asset manifest
+        run: npm run validate:assets:v22
+
+      - name: Static SQL migration & RPC contract audit
+        run: node scripts/cloud/verify-sql-static.mjs
+
+      - name: Offline local build smoke audit
+        run: |
+          npm run build:local
+          node scripts/cloud/audit-prod-build.mjs dist-offline --expected-base=/shared-home/
+
+      - name: Missing-config cloud build check (must stay explicit, no DEV leak)
         env:
-          # Defaults to '/<repo-name>/' (e.g. '/shared-home/'), or set repo variable VITE_BASE_PATH='/' for a custom domain!
+          VITE_BASE_PATH: /shared-home/
+          VITE_SUPABASE_URL: ''
+          VITE_SUPABASE_PUBLISHABLE_KEY: ''
+        run: |
+          npm run build
+          node scripts/cloud/audit-prod-build.mjs dist --expected-base=/shared-home/ --check-missing-config
+
+  build-for-pages:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: ci-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Guard required production Supabase public env vars
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "ERROR: Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY for production Pages deploy."
+            exit 1
+          fi
+          case "$VITE_SUPABASE_PUBLISHABLE_KEY" in
+            sb_secret_*|*service_role*)
+              echo "ERROR: Refusing to build with a secret/service_role key!"
+              exit 1
+              ;;
+          esac
+
+      - name: Build production cloud PWA bundle for GitHub Pages
+        env:
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH != '' && vars.VITE_BASE_PATH || format('/{0}/', github.event.repository.name) }}
-          # Public Supabase URL & Publishable Key ONLY (NEVER put sb_secret_ or service_role here!)
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           npm run build
-          # Verify zero DEV debugger strings leaked into production dist/
-          if grep -rq "DEV 时差调试台" dist/; then
-            echo "ERROR: DEV debugger leaked into production build!"
-            exit 1
-          fi
+          node scripts/cloud/audit-prod-build.mjs dist --expected-base="$VITE_BASE_PATH"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -60,11 +113,15 @@ jobs:
           path: './dist'
 
   deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build-and-test
+    needs: build-for-pages
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

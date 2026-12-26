@@ -267,8 +267,8 @@ export const zhCN = {
   'settings.storageLocal': '本地存档（双标签页共享）',
   'settings.storageCloud': 'Supabase 双人云端实时同步',
   'settings.inviteCopyHint': '正式上线后，每位成员各自使用专属邀请链接进入。',
-  'settings.pwaUpdate': '小家悄悄添了一点新东西，准备好后刷新看看吧。',
-  'settings.refreshNow': '立即刷新',
+  'settings.pwaUpdate': '家里有新变化，重新打开看看吧。',
+  'settings.refreshNow': '重新打开',
 
   // Common errors / notices
   'error.notEnoughIngredients': '冰箱里的食材还不够做这道菜哦。',
@@ -289,6 +289,21 @@ export const zhCN = {
   'cloud.inviteSubmit': '校验口令并进入',
   'cloud.inviteInvalid': '邀请链接或口令无效、已过期或已被撤销，请联系好友重新生成。',
   'cloud.checking': '正在连接云端小家并校验本机钥匙…',
+  'cloud.noSeatSpoofHint': '云端模式仅认专属邀请链接绑定，地址栏参数无法切换身份。',
+  'cloud.status.connecting': '正在连接云端小家…',
+  'cloud.status.unbound': '等待绑定专属邀请',
+  'cloud.status.bound': '本机钥匙已绑定',
+  'cloud.status.connected': '已与小家实时相连',
+  'cloud.status.syncing': '正在同步刚刚的小动作…',
+  'cloud.status.offline': '当前离线，先看看家里（联网后再写入）',
+  'cloud.status.reconnecting': '网络有点颠簸，正在悄悄重连…',
+  'cloud.status.auth_expired': '本机钥匙已失效或已撤销，请用你的专属邀请链接重新进入。',
+  'cloud.status.backend_outdated': '云端小家正在等新版升级，暂不可写入，避免影响彼此记录。',
+  'cloud.status.service_unavailable': '云端小家暂时打不开，请稍候重试。',
+  'cloud.missingConfig.title': '尚未配置云端连接',
+  'cloud.missingConfig.body': '当前是正式云端版本，缺少连接地址或公开访问密钥，因此不会偷偷切换到本地存档。请管理员补充公开配置后重新构建。',
+  'cloud.missingConfig.retry': '刷新重试',
+  'cloud.retryBtn': '重试连接',
 
   // === V2.2 Navigation & Local Entry ===
   'hud.together': '同心手账',

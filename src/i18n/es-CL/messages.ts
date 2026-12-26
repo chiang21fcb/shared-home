@@ -284,8 +284,8 @@ export const esCL: Record<MessageKey, string> = {
   'settings.storageLocal': 'Guardado local (compartido entre dos pestañas)',
   'settings.storageCloud': 'Sincronización real en Supabase',
   'settings.inviteCopyHint': 'En producción cada persona entra con su propio enlace privado.',
-  'settings.pwaUpdate': 'La casita sumó un pequeño detalle nuevo; recarga cuando quieras verlo.',
-  'settings.refreshNow': 'Recargar ahora',
+  'settings.pwaUpdate': 'Hay novedades en la casita; vuelve a abrirla cuando gustes.',
+  'settings.refreshNow': 'Volver a abrir',
 
   // Common errors / notices
   'error.notEnoughIngredients': 'Todavía faltan ingredientes en el refri para esta receta.',
@@ -312,6 +312,21 @@ export const esCL: Record<MessageKey, string> = {
   'cloud.inviteInvalid':
     'El enlace o código no es válido, expiró o fue revocado. Pídele a tu amigo un enlace nuevo.',
   'cloud.checking': 'Conectando con la casita y verificando tu llave…',
+  'cloud.noSeatSpoofHint': 'En modo nube solo vale tu invitación privada; los parámetros de la URL no cambian tu identidad.',
+  'cloud.status.connecting': 'Conectando con la casita…',
+  'cloud.status.unbound': 'Esperando enlace de invitación',
+  'cloud.status.bound': 'Llave vinculada en este dispositivo',
+  'cloud.status.connected': 'Conectados en tiempo real',
+  'cloud.status.syncing': 'Guardando tu último detalle…',
+  'cloud.status.offline': 'Sin conexión: solo lectura hasta volver a internet',
+  'cloud.status.reconnecting': 'Reconectando con calma…',
+  'cloud.status.auth_expired': 'La llave de este dispositivo expiró o fue revocada. Abre de nuevo tu enlace privado.',
+  'cloud.status.backend_outdated': 'La nube espera una actualización; pausamos los cambios para cuidar sus recuerdos.',
+  'cloud.status.service_unavailable': 'No pudimos abrir la casita en la nube por ahora. Intenta más tarde.',
+  'cloud.missingConfig.title': 'Falta configurar la conexión a la nube',
+  'cloud.missingConfig.body': 'Esta versión en la nube no tiene configurada la dirección ni la llave pública, y no cambiará en silencio a guardado local. Pide configurarlas y volver a publicar.',
+  'cloud.missingConfig.retry': 'Reintentar',
+  'cloud.retryBtn': 'Reintentar',
 
   // === V2.2 Navegación y entrada local ===
   'hud.together': 'Cuaderno juntos',
