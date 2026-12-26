@@ -101,8 +101,8 @@ AS $$
   SELECT left(
     btrim(
       CASE WHEN p_allow_newlines
-        THEN regexp_replace(replace(COALESCE(p_raw, ''), chr(0), ''), E'\r\n?', E'\n', 'g')
-        ELSE regexp_replace(replace(COALESCE(p_raw, ''), chr(0), ''), E'[\\r\\n]+', ' ', 'g')
+        THEN regexp_replace(COALESCE(p_raw, ''), E'\r\n?', E'\n', 'g')
+        ELSE regexp_replace(COALESCE(p_raw, ''), E'[\\r\\n]+', ' ', 'g')
       END
     ),
     p_max_codepoints

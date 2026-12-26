@@ -121,9 +121,9 @@ BEGIN
 
   PERFORM public._sh_ensure_series_initialized(v_room_id);
   UPDATE public.series_cards SET reserved_pack_id = v_pack_cn, reserved_for = 'cn', reserved_kind = 'welcome'
-  WHERE room_id = v_room_id AND series_id = 'antipode-1' AND card_id = 'home_moon_lamp';
+  WHERE series_cards.room_id = v_room_id AND series_id = 'antipode-1' AND card_id = 'home_moon_lamp';
   UPDATE public.series_cards SET reserved_pack_id = v_pack_cl, reserved_for = 'cl', reserved_kind = 'welcome'
-  WHERE room_id = v_room_id AND series_id = 'antipode-1' AND card_id = 'home_mug_pair';
+  WHERE series_cards.room_id = v_room_id AND series_id = 'antipode-1' AND card_id = 'home_mug_pair';
 
   -- Home goods slots & default device states
   FOREACH v_slot IN ARRAY ARRAY['cabinet_top','sofa_side','table_side','kitchen_counter','entry_console','window_upper','wall_left','wall_right'] LOOP
